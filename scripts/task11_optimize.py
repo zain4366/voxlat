@@ -1,0 +1,89 @@
+"""Task 11: run the multi-objective optimization studies (RQ2, RQ3).
+
+Each (layout, method, seed) writes results/task11/<layout>/<method>_s<seed>.csv.gz + .json
+(partial results every ~2 min, so an interrupted run keeps its data). Runs are independent;
+``--parallel N`` runs N of them side by side (one core each).
+
+Examples (Windows, from the repo root, venv active)
+    # full study, both layouts, 5 seeds (see STATUS.md Task 11 for runtimes)
+    python scripts/task11_optimize.py --layout slots end_rings --method nsga2 qnehvi sobol --seeds 0 1 2 3 4 --parallel 4
+    # one quick check (~2 min)
+    python scripts/task11_optimize.py --quick
+Then: python scripts/task11_analysis.py
+"""
+
+from __future__ import annotations
+
+import argparse
+import itertools
+import os
+import sys
+import time
+import warnings
+
+
+def _job(args: tuple) -> str:
+    layout, method, seed, kw = args
+    warnings.simplefilter("ignore")
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    from voxlat.optimize.study import run_one
+
+    t = time.perf_counter()
+    p = run_one(layout, method, seed, **kw)
+    return f"{layout}/{method} seed {seed}: done in {time.perf_counter() - t:.0f} s -> {p}.csv.gz"
+
+
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--layout", nargs="+", default=["slots", "end_rings"], choices=["slots", "end_rings"])
+    ap.add_argument("--method", nargs="+", default=["nsga2", "qnehvi", "sobol"], choices=["nsga2", "qnehvi", "sobol"])
+    ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2, 3, 4])
+    ap.add_argument("--pop-size", type=int, default=100, help="NSGA-II population (default 100)")
+    ap.add_argument("--n-gen", type=int, default=100, help="NSGA-II generations (default 100 -> 10 000 proposals)")
+    ap.add_argument("--bo-budget", type=int, default=200, help="qNEHVI expensive evaluations (default 200)")
+    ap.add_argument("--n-init", type=int, default=32, help="qNEHVI initial Sobol evaluations (default 32)")
+    ap.add_argument("--q", type=int, default=4, help="qNEHVI batch size (default 4)")
+    ap.add_argument("--backend", default="auto", choices=["auto", "botorch", "numpy"], help="qNEHVI backend")
+    ap.add_argument("--sobol-budget", type=int, default=1000, help="random-search expensive evaluations (default 1000)")
+    ap.add_argument("--parallel", type=int, default=1, help="independent runs side by side (processes)")
+    ap.add_argument("--root", default=None, help="output root (default results/task11)")
+    ap.add_argument("--no-anchors", action="store_true", help="start every method without the 9 uniform anchors")
+    ap.add_argument("--skip-done", action="store_true", help="skip runs whose json says status=done")
+    ap.add_argument("--quick", action="store_true", help="tiny smoke run (slots, 1 seed, few evaluations)")
+    a = ap.parse_args(argv)
+    if a.quick:
+        a.layout, a.seeds, a.pop_size, a.n_gen, a.bo_budget, a.n_init, a.sobol_budget = (["slots"], [0], 12, 3, 16, 8, 16)
+        a.root = a.root or os.path.join("results", "task11_quick")
+    jobs = []
+    for layout, method, seed in itertools.product(a.layout, a.method, a.seeds):
+        kw = dict(root=a.root, anchors=not a.no_anchors)
+        if method == "nsga2":
+            kw.update(pop_size=a.pop_size, n_gen=a.n_gen)
+        elif method == "qnehvi":
+            kw.update(budget=a.bo_budget, n_init=a.n_init, q=a.q, backend=a.backend)
+        else:
+            kw.update(budget=a.sobol_budget)
+        if a.skip_done:
+            import json
+            from voxlat.optimize.study import study_dir
+
+            meta = study_dir(layout, a.root) / f"{method}_s{seed}.json"
+            if meta.is_file() and json.loads(meta.read_text()).get("status") == "done":
+                print(f"skip {layout}/{method} seed {seed} (done)")
+                continue
+        jobs.append((layout, method, seed, kw))
+    print(f"{len(jobs)} runs, {a.parallel} in parallel")
+    if a.parallel > 1:
+        from concurrent.futures import ProcessPoolExecutor, as_completed
+
+        with ProcessPoolExecutor(a.parallel) as ex:
+            futs = [ex.submit(_job, j) for j in jobs]
+            for f in as_completed(futs):
+                print(f.result(), flush=True)
+    else:
+        for j in jobs:
+            print(_job(j), flush=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

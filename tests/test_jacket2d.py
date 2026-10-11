@@ -566,3 +566,102 @@ def test_finite_gap_features_broadcast():
     f = c.factor("K_t", np.array([1.0, 2.0, 3.0]), np.array([0.0, 1.0, 0.5]), 0.35)
     assert f.shape == (3,)
     assert c.factor("K_t", 1.5, 0.0, 0.35) == pytest.approx(f[0] * 0 + c.factor("K_t", np.array([1.5]), 0.0, 0.35)[0])
+
+
+# -----------------------------------------------------------------------------------------
+# Task 11: end-ring manifold layout (axial flow, rings outside the heated length)
+# -----------------------------------------------------------------------------------------
+RINGS = dict(manifold_layout="end_rings")
+
+
+def test_end_ring_grid_and_heat_input():
+    g = build_grid(CFG, 2.5e-3, layout="end_rings")
+    assert g.layout == "end_rings"
+    assert np.all(g.kind[:, 0] == INLET) and np.all(g.kind[:, -1] == OUTLET)
+    assert np.all(g.kind[:, 1:-1] == LATTICE)
+    assert g.z_faces[1] == 0.0 and g.z_faces[-2] == pytest.approx(CFG.jacket.axial_length)
+    np.testing.assert_array_equal(g.heated, g.lattice)
+    # lattice planform x gap = the whole annulus volume (no slots)
+    A_lat = g.area[g.lattice].sum()
+    assert A_lat * g.gap == pytest.approx(math.pi * (CFG.jacket.lattice_outer_radius**2
+                                                     - CFG.jacket.lattice_inner_radius**2) * CFG.jacket.axial_length)
+    m = JacketModel(CFG, JacketOptions(spacing=2.5e-3, **RINGS), closures=uniform())
+    assert m._q_cell[0] == 0.0 and m._q_cell[-1] == 0.0
+    out = m.evaluate(0.35, 0.0, 4e-3)
+    assert out["heat_input"] == pytest.approx(CFG.motor.heat_to_jacket, rel=1e-12)
+    assert out["diagnostics"]["heat_to_manifold_plenums"] == {"inlet": 0.0, "outlet": 0.0}
+    with pytest.raises(ValueError):
+        build_grid(CFG, 2.5e-3, layout="spiral")
+
+
+def test_end_ring_uniform_flow_is_axial_and_exact():
+    m = JacketModel(CFG, JacketOptions(spacing=2.5e-3, inertia=False, **RINGS), closures=uniform(f_K=0.8))
+    out = m.evaluate(0.35, 0.0, 4e-3, return_fields=True)
+    U = CFG.operating.nominal_flow_rate / (m.grid.circumference * m.grid.gap)
+    dp = CFG.jacket.axial_length * CFG.coolant.dynamic_viscosity * U / (0.8 * K0)
+    assert out["delta_p"] == pytest.approx(dp, rel=1e-10)
+    f, lat = out["fields"], m.grid.lattice
+    np.testing.assert_allclose(f.U_z[lat], U, rtol=1e-9)
+    assert np.max(np.abs(f.U_s[lat])) < 1e-9 * U
+    assert out["mass_balance_error"] < 1e-12
+    assert all(math.isnan(x) for x in out["diagnostics"]["flow_split"])
+    # Darcy-Forchheimer over the flow sweep vs the 1-D reference
+    m2 = JacketModel(CFG, JacketOptions(spacing=2.5e-3, **RINGS), closures=uniform(f_K=0.75))
+    for Q in CFG.operating.flow_rate_sweep:
+        o = m2.evaluate(0.35, 0.0, 4e-3, flow_rate=Q)
+        ref = uniform_flow_reference(m2, 0.35, 0.0, 4e-3, flow_rate=Q)
+        assert o["delta_p"] == pytest.approx(ref["dp"], rel=1e-9)
+        assert ref["path_length"] == CFG.jacket.axial_length
+
+
+@pytest.mark.parametrize("spacing_z", [5e-3, 2.5e-3, 1.25e-3])
+def test_end_ring_epsilon_ntu_fixed_wall_temperature(spacing_z):
+    m = JacketModel(CFG, JacketOptions(spacing=2.5e-3, spacing_z=spacing_z, **NTU_OPTS, **RINGS), closures=uniform())
+    out = m.evaluate(0.35, 0.0, 4e-3)
+    ref = ntu_reference(m, 0.35, 0.0, 4e-3)
+    eps = (out["T_out"] - T_IN) / 10.0
+    n = m.grid.n_z - 2  # lattice rows between the rings
+    assert eps == pytest.approx(1 - (1 + ref["ntu"] / n) ** (-n), rel=1e-10)
+    assert eps < ref["effectiveness"]
+    assert out["energy_balance_error"] < 1e-9
+
+
+def test_end_ring_imposed_flux_bulk_solution():
+    """z-uniform flux, uniform lattice: T_w - T_f = q_in/U_eff (exact without in-plane conduction, whose
+    end layers at the adiabatic sleeve/lattice ends are the only deviation), T_f linear, no s variation."""
+    off = dict(sleeve_conduction=False, lattice_conduction=False, fluid_conduction=False)
+    m0 = JacketModel(CFG_FLAT, JacketOptions(spacing=2.5e-3, **off, **RINGS), closures=uniform())
+    o0 = m0.evaluate(0.35, 0.0, 4e-3, return_fields=True)
+    ref = ntu_reference(m0, 0.35, 0.0, 4e-3)
+    q_in = CFG_FLAT.mean_heat_flux * CFG_FLAT.jacket.stator_radius / m0.grid.r_mean
+    np.testing.assert_allclose((o0["fields"].T_w - o0["fields"].T_f)[m0.grid.lattice], q_in / ref["U_eff"], rtol=1e-8)
+    m = JacketModel(CFG_FLAT, JacketOptions(spacing=2.5e-3, **RINGS), closures=uniform())
+    out = m.evaluate(0.35, 0.0, 4e-3, return_fields=True)
+    f, g = out["fields"], m.grid
+    j = g.n_z // 2  # mid-length: end layers decayed
+    assert f.T_w[0, j] - f.T_f[0, j] == pytest.approx(q_in / ref["U_eff"], rel=1e-2)
+    assert np.max(np.ptp(f.T_wall[:, 1:-1], axis=0)) < 1e-8  # axisymmetric
+    rcp = CFG.coolant.density * CFG.coolant.specific_heat
+    assert out["T_out"] - T_IN == pytest.approx(CFG.motor.heat_to_jacket / (rcp * CFG.operating.nominal_flow_rate), rel=1e-10)
+    # hottest point = outlet end of the lattice; ring rows never enter the wall statistics
+    assert out["T_wall_max_z"] == pytest.approx(g.z_centres[-2])
+    assert out["T_wall_max"] == pytest.approx(out["T_wall_max_lattice"])
+    assert out["outer_wall_margin"] > 0 and out["structural"]["outer_wall_slot_bending"] == 0.0
+
+
+@needs_models
+def test_end_ring_balances_on_graded_designs_and_slots_unchanged():
+    m = JacketModel(options=JacketOptions(**RINGS))
+    rho, w, L = _graded_fields(m)
+    for Q in (CFG.operating.flow_rate_sweep[0], CFG.operating.flow_rate_sweep[-1]):
+        out = m.evaluate(rho, w, L, flow_rate=Q)
+        assert out["picard_converged"]
+        assert out["mass_balance_error"] < 1e-10
+        assert out["energy_balance_error"] < 1e-9
+        assert out["heat_input"] == pytest.approx(CFG.motor.heat_to_jacket, rel=1e-12)
+    # reference design: end rings remove the unfinned slot strips -> much lower R and dp
+    ring = m.evaluate(0.35, 0.0, 4e-3)
+    slot = evaluate(0.35, 0.0, 4e-3)
+    assert ring["thermal_resistance"] < 0.6 * slot["thermal_resistance"]
+    assert ring["delta_p"] < 0.05 * slot["delta_p"]
+    assert slot["thermal_resistance"] == pytest.approx(0.02437, rel=2e-3)  # Task 9 number unchanged

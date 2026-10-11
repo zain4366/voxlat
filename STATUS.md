@@ -17,7 +17,7 @@ Plan: project doc `claude/voxlat_task_plan.md`. Reference numbers: `configs/refe
 | 8 | Literature closures (Nu, Forchheimer) | **done** (2026-10-10) |
 | 9 | Homogenized jacket device model | **done** (2026-10-10) |
 | 10 | Baselines B1–B3 | **done** (2026-10-10) |
-| 11 | Multi-objective optimization (RQ2, RQ3) | not started |
+| 11 | Multi-objective optimization (RQ2, RQ3) | **done** (2026-10-11; reduced-budget sandbox runs, full-budget laptop run pending) |
 | 12 | PicoGK geometry export | not started |
 | 13 | Reproducibility pass + figure set | not started |
 | 14 | Manuscript draft (+ JOSS) | not started |
@@ -1630,7 +1630,7 @@ are for circular tubes and are applied to a 1.75 × 6 mm rectangle with D_h (ass
 **Runtime**: B1 0.05 s per evaluation (helical and circumferential); B2 0.2 s; B3 0.35 s.
 
 **Open issues / notes**
-1. Manifold decision above (supersedes Task 9 open issue 1 as the top item for Task 11).
+1. ~~Manifold decision above~~ → Task 11 optimizes both layouts (new end-ring option in the Task 9 model).
 2. Correlation caveats: Schmidt laminar/turbulent friction branches jump by up to 23 % at Re_crit for d/D = 0.01
    (5 % at 0.03; selected designs are laminar, Re ≤ 470 at 5 L/min, far below Re_crit ≈ 5500). Transition
    interpolation of Gnielinski (1986) implemented from the VDI description — **verify against VDI Heat Atlas G3**.
@@ -1660,8 +1660,201 @@ Data: `results/task10_*.csv`, `results/baselines/{B1,B1s,B2,B3}.json`, `results/
 **Tests**: `tests/test_baselines.py` 32 passed in 7 s; full suite `-m "not slow"` **440 passed + 4 skipped**
 (pyarrow ×2, pyamg ×2) in 2.3 min. Task 10 changes no existing solver code (only adds exports to `voxlat.device`).
 
-## Task 11 — Multi-objective optimization
-_not started_
+## Task 11 — Multi-objective optimization (RQ2, RQ3)  ✅
+
+**Decision taken without the user (Task 10 open issue 1).** The lattice's R is set by the unfinned sleeve under the axial
+manifold slots, so comparing it with B1 (end-ring manifolds) compares manifold topologies. Task 11 therefore runs the
+study on **both** layouts: `slots` (the reference config; compared like-for-like with B1s / B2 / B3) and a new
+`end_rings` option of the Task 9 model (compared with B1 on equal manifold terms). The default model is unchanged.
+
+**Built**
+- `src/voxlat/device/jacket2d.py`: `JacketOptions(manifold_layout="end_rings")` / `build_grid(..., layout=)`. Ring
+  plenums (one cell row below z = 0 and above z = L_ax, full circumference) **outside the heated length, exactly as B1**:
+  no heat input, inert sleeve rows (excluded from every wall statistic), adiabatic sleeve ends, no slot bending of the
+  outer wall, coolant volume excludes the rings. 1-D references (`uniform_flow_reference`, `ntu_reference`) cover both
+  layouts. `JacketGrid.layout`, `JacketGrid.heated`. Slot results unchanged (test pins R = 24.37 mK/W).
+- `src/voxlat/optimize/` (was empty):
+  - `parameterization.py` — tensor-product B-spline fields: s periodic uniform cubic (control i centred at θ = i·360/n_s),
+    z clamped uniform of degree min(3, n_z − 1) (4 → cubic Bézier, 2 → linear); unit controls mapped to the design
+    bounds (convex hull ⇒ bounds never violated). Default grids ρ* 8×4, w 8×4, L 4×2, a_z fixed 1 → **72 variables**.
+    `GradingSpec`, `GradingParameterization` (fields on the model grid, batched fields, `field_function(x, name)(s, z)`
+    for Task 12, `describe()`), `FastMinCellSize` (= Task 1 `min_cell_size`, same bilinear table, 20× faster),
+    exact gradient check (same face formula as the model), **feasibility repair** (below).
+  - `problem.py` — `JacketProblem` (repair → cheap checks → device model only for cheap-feasible designs; archive;
+    joblib option), `ObjectiveSpace` (fixed for every method and layout: f1 = R [mK/W], f2 = log10 P [W], f3 = m [kg],
+    normalized with lo = (5, −3, 0.28), hi = (40, 0.5, 0.42); HV reference point (1, 1, 1)).
+  - `hypervolume.py` — exact 2-/3-D hypervolume (slicing), column box decomposition of the non-dominated region,
+    exact HVI, **analytic EHVI** for independent Gaussian outcomes (box-wise product of 1-D expectations).
+  - `gp.py` — numpy exact GP: Matérn-5/2 ARD, MAP with BoTorch's current dimension-scaled lengthscale prior
+    (Hvarfner et al. 2024), analytic gradients, kriging-believer conditioning.
+  - `algorithms.py` — `run_nsga2` (pymoo NSGA2 defaults + repair as a pymoo `Repair`), `run_qnehvi` (BoTorch
+    qLogNEHVI if installed, else the numpy analytic-EHVI fallback; mass treated as a **known linear** objective, margin
+    as GP outcome constraint; discrete candidate pool = repaired Sobol + perturbations of the Pareto set + refinement),
+    `run_sobol`, `anchor_designs`.
+  - `study.py` — `run_one` (csv.gz + json run record, checkpoint every 2 min), `load_runs`, `hv_curves`,
+    `combined_front`, `representative_designs`, `equal_pump_power`, `design_record`, `evaluate_x`.
+- `scripts/task11_optimize.py` (CLI, `--parallel`, `--skip-done`, `--quick`, `--no-anchors`),
+  `scripts/task11_uniform_references.py` (uniform gyroid / diamond grids on both layouts, ~2 min),
+  `scripts/task11_analysis.py` (figures, tables, design JSONs, ~5 min).
+- Tests: `tests/test_optimize.py` (28), `tests/test_jacket2d.py` +7 end-ring tests (44 total). CI installs pymoo.
+
+**Problem (3 L/min)**: minimize (R, pump power, mass) s.t. L ≥ L_min(w, ρ*) in every lattice cell (Task 1, strict
+min-wall statistic), |∇ρ*|·L ≤ 0.05 (Task 7), min structural margin ≥ 1. Feasible = manufacturable and margin ≥ 1.
+
+**Two findings that shaped the formulation (both documented in the module docstrings)**
+1. *Random designs are infeasible.* B-spline fields of random controls are averages → mostly mid-range blends, and the
+   strict wall criterion forbids blends at small L (L_min 4.8–7.6 mm for 0.3 < w < 0.75 at some ρ*; > 6 mm — infeasible
+   at any allowed L — for w ≈ 0.59–0.75, ρ* ≈ 0.22–0.34). Measured: **8 feasible of 40 000** Sobol designs. A
+   feasibility **repair**, applied identically by every optimizer, fixes this: (1) w controls over violating cells move
+   halfway toward the design's majority pure type (one common target: a G↔D transition itself crosses the infeasible
+   band), up to 6 passes; (2) then L controls are raised by the largest deficit in their support; (3) the ρ* net is
+   shrunk toward its mean until the gradient limit holds (exact: fields are linear in the controls). Feasible designs
+   are fixed points. Result: **100 % of random designs repaired, L stays 3.3–4.6 mm** (a first version with step (2)
+   only pushed L to 5–6 mm and stalled NSGA-II). 3 ms per design.
+2. *The extremes of the front are uniform.* The min-R (and min-mass) designs sit where every field is at a bound, which
+   random initial designs never reach. Every method therefore starts from the same **9 uniform anchors** (G and D at
+   the four (ρ*, L) corners + the centre gyroid ρ* 0.35, L 4 mm), counted in its budget. Ablation without anchors in
+   `results/task11_ablation_no_anchors/` (summary CSVs + figures): HV medians slots 0.154 (NSGA-II, 2000) / 0.196
+   (qNEHVI, 200) / 0.107 (Sobol, 500), end rings 0.520 / 0.649 / 0.400; the fronts missed the dense corner, where
+   uniform diamond beat them by 5–8 % (end rings).
+
+**Sandbox study (this run; reduced budgets, 2 cores)** — laptop full budget below.
+| | NSGA-II (pymoo 0.6.2) | qNEHVI | Sobol random |
+|---|---|---|---|
+| budget per run | pop 50 × 40 gen = 2000 evaluations | 200 (9 anchors + 23 Sobol + 42 batches of q = 4) | 500 |
+| seeds | slots 5, end rings 3 | slots 5, end rings 3 | slots 5, end rings 3 |
+| backend | pymoo from GitHub source + sandbox shim for its `moocore` C dependency (ranking delegated to pymoo's own non-dominated sort) | **numpy EHVI fallback** (no torch in the sandbox) | — |
+| wall time per run | slots 24 min, end rings 28 min | 11–13 / 9–11 min | 6 / 7 min |
+Device evaluation: 0.66–0.74 s (slots), 0.73–0.84 s (end rings) on one sandbox core.
+
+**RQ3 — sample efficiency** (`results/task11_hv_summary.csv`, `task11_hypervolume.png`; HV in the normalized space,
+median over seeds, IQR ≤ 0.004)
+| layout | evals | NSGA-II | qNEHVI | Sobol |
+|---|---|---|---|---|
+| slots | 50 | 0.1758 | **0.1863** | 0.1768 |
+| slots | 100 | 0.1816 | **0.1965** | 0.1775 |
+| slots | 200 | 0.1892 | **0.2024** | 0.1784 |
+| slots | final | 0.2060 (2000) | 0.2024 (200) | 0.1792 (500) |
+| end rings | 200 | 0.6607 | **0.6772** | 0.6524 |
+| end rings | final | 0.6782 (2000) | 0.6772 (200) | 0.6546 (500) |
+NSGA-II needs **~1060 (slots) / ~1800 (end rings) evaluations** to reach qNEHVI's median HV at 200 → **5–9× fewer
+evaluations for BO**; random search never reaches it. HV differences look small because the anchors already carry most
+of the hypervolume (without anchors: qNEHVI@200 0.196 vs NSGA-II@2000 0.154 on slots). Caveat: qNEHVI here is the
+numpy EHVI fallback; the BoTorch path is written but untested in this sandbox.
+
+**RQ2 — designs vs baselines at equal pump power** (`results/task11_equal_pump_power.csv`; R = (T_wall,max − T_in)/Q;
+baselines = best feasible design of each family with P ≤ cap, from `task10_fronts.csv`; U-G/U-D = uniform gyroid /
+diamond grids on the same layout, `task11_uniform_refs.csv`)
+| cap | optimized slots R [mK/W] | vs B1s | vs B2 | vs B3 | vs uniform D | vs B1 (end rings) |
+|---|---|---|---|---|---|---|
+| 0.10 W | 26.7 | −7.6 % | −5.0 % | — | −7.6 % | +45 % worse |
+| 0.25 W | 22.6 | −12.1 % | −9.6 % | −5.3 % | −10.8 % | +57 % |
+| **0.306 W** (Task 10 cap) | **22.2** | **−13.4 %** | **−9.1 %** | **−1.9 %** | −9.8 % | **+68 %** |
+| 0.50 W | 21.3 | −17.0 % | −8.0 % | −6.0 % | −8.7 % | +72 % |
+| 1.0 W | 20.7 | −19.4 % | −4.4 % | −8.8 % | −4.7 % | +100 % |
+| 2.0 W | 20.7 | −19.5 % | −0.2 % | −8.8 % | −0.5 % | +108 % |
+(B3's front only covers its 0.25–0.31 W search window, so its values above 0.31 W are its 0.31 W design.) Same caps
+with mass ≤ the baseline design's mass: −13.2 % vs B1s, −9.1 % vs B2, −1.9 % vs B3 at 0.306 W.
+
+| cap | optimized end rings R [mK/W] (P, mass) | vs B1 | vs uniform G | vs uniform D |
+|---|---|---|---|---|
+| 0.01 W | 10.7 (0.0098 W, 0.337 kg) | — (B1 needs > 0.08 W) | −8.0 % | −8.4 % |
+| 0.03 W | 9.3 (0.027 W, 0.377 kg) | — | −2.3 % | −1.4 % |
+| 0.10–2 W | **8.55** (0.066 W, 0.408 kg) = uniform dense diamond (anchor) | **−35.5 %** at 0.306 W (−53.6 % at 0.1 W, −13.9 % at 2 W) | −2.9 % | −1.0 % (grid step) |
+With mass ≤ B1's 0.333 kg: −26.4 % vs B1 at 0.306 W.
+
+**Headline (for the paper, sandbox budgets)**
+1. **Manifold topology dominates.** With end rings the lattice beats the tuned helical channel B1 by **35 % in R at
+   equal pump power (0.306 W cap) while using 0.066 W, 1/4 of B1's 0.287 W**; with axial slots every lattice is 68 %
+   worse than B1 (the unfinned sleeve under the outlet slot sets R).
+2. **Like-for-like (slots), graded beats every baseline:** −13.4 % vs B1s, −9.1 % vs the best uniform gyroid (B2),
+   −9.8 % vs uniform diamond, −1.9 % vs density-only grading (B3) at the 0.306 W cap (R_active 14.6 vs B3 15.0 mK/W).
+   The gain over uniform shrinks to 0 at high pump power, where the optimum is uniform (all fields at their bounds).
+3. **What the grading does** (`task11_designs_slots.png`): the best design at the cap is a near-*gyroid* (w ≤ 0.21, area mean 0.10) that densifies toward the outlet slot (ρ* up to 0.45, area mean 0.28) and
+   refines the cell toward the outlet (L 5.3 → 2.2 mm along each path). Cell-size grading is the new lever over B3; **blending (w) is hardly used** in the
+   trade-off region — the strict wall criterion makes blends expensive (Task 1 issue 1), and the extremes pick uniform
+   diamond. With end rings the knee is a light gyroid (ρ* 0.20–0.24) with L coarse at the inlet ring and fine at the
+   outlet ring; grading gains only 1–8 % over uniform there (largest at low pump power).
+4. **RQ3:** qNEHVI reaches in 200 evaluations what NSGA-II needs ~1000–1800 for; Sobol random search stalls.
+
+**Representative designs** (`results/designs/task11_<layout>_<label>.json`, `task11_representative.csv`,
+`task11_designs_<layout>.png`; combined front of all methods/seeds; knee = closest to the ideal point with objectives
+normalized over the front, excluding the two extremes)
+| layout | design | R [mK/W] | R_active | P [W] | mass [kg] | margin | note |
+|---|---|---|---|---|---|---|---|
+| slots | min_R | 20.67 | 12.85 | 1.91 | 0.396 | 12.1 | uniform diamond ρ* 0.5, L 2.16 mm (anchor) |
+| slots | best_at_cap | **22.23** | 14.61 | 0.302 | 0.321 | 10.4 | graded gyroid (nsga2 seed 1) |
+| slots | knee | 23.66 | 16.60 | 0.149 | 0.303 | 4.4 | graded, light |
+| slots | min_mass | 23.64 | 16.09 | 0.462 | 0.291 | 12.6 | uniform diamond ρ* 0.2, L 2 mm (anchor) |
+| end rings | min_R | 8.55 | 8.55 | 0.066 | 0.408 | 47.6 | uniform diamond ρ* 0.5 (anchor) |
+| end rings | knee | 11.70 | 11.70 | 0.0066 | 0.300 | 5.2 | graded gyroid (qnehvi seed 2) |
+| end rings | min_mass | 10.54 | 10.54 | 0.016 | 0.296 | 13.3 | uniform diamond ρ* 0.2 (anchor) |
+Each JSON: control nets (SI + unit), basis description (enough to rebuild the fields without VoxLat), field stats, all
+metrics at 3 L/min, a 1–5 L/min sweep, source run/seed/eval, and a **direct Task 1 `check_manufacturable` (n = 48) on the
+3 most critical cells — passed for all 7 designs** (Task 1 open issue 2). Structural margin ≥ 3.6 on every front design
+(never active).
+
+**Run commands and runtime estimates (laptop)**
+```powershell
+pip install -e .[opt]                                  # pymoo + botorch (+ torch)
+python scripts/task11_optimize.py --quick              # ~1 min smoke run (results/task11_quick)
+python scripts/task11_optimize.py --layout slots end_rings --method nsga2 qnehvi sobol --seeds 0 1 2 3 4 --parallel 4
+python scripts/task11_uniform_references.py            # ~2 min
+python scripts/task11_analysis.py                      # ~5 min
+```
+Defaults: NSGA-II pop 100 × 100 gen (10 000 evaluations), qNEHVI 200 (q = 4, BoTorch), Sobol 1000. Estimate at the
+sandbox's 0.7–0.85 s per evaluation: NSGA-II ~2.0 h (slots) / ~2.3 h (end rings) per run, qNEHVI ~0.3–0.6 h per run
+(BoTorch acquisition on 72-D GPs is slower than the numpy fallback; ~20–40 s per batch assumed), Sobol ~15 min per run
+→ **~30 CPU-hours; ~7–8 h with `--parallel 4`** (overnight), ~4–5 h on 6–8 physical cores. To halve it: `--n-gen 50`.
+Runs are independent; `--skip-done` resumes after an interruption (an interrupted run restarts; its checkpoint keeps
+the partial data).
+
+**Verification (tests; `results/task11_pytest_log.txt`)**
+- Bases = scipy `BSpline.design_matrix` (1e-14), partition of unity, periodicity, end interpolation; fields in bounds;
+  `field_function` = cell fields; batched = single.
+- `FastMinCellSize` = Task 1 `min_cell_size` (rel. 1e-12); repaired designs feasible and accepted by the device model
+  (`manufacturable`, same gradient to 1e-12, same mass); repair idempotent on feasible designs; gradient repair keeps
+  the mean ρ*; pinch-zone blend is polarized without touching ρ*, L.
+- Hypervolume exact on analytic boxes and vs 3·10⁵-point Monte Carlo; HVI = HV difference (1e-14) in 2-D and 3-D;
+  box-decomposition volume = 1 − HV; analytic EHVI = Monte Carlo (5σ, 2·10⁵ samples), σ → 0 gives HVI.
+- GP log-posterior gradient vs finite differences (rtol 1e-5), interpolation, ARD relevance, conditioning.
+- End-ring layout: uniform Darcy flow axial and exact (1e-10), Darcy–Forchheimer vs 1-D reference over 1–5 L/min (1e-9),
+  ε-NTU = exact discrete upwind at 3 axial grids (1e-10), bulk flux solution, mass/energy balance on graded designs
+  (< 1e-10 / 1e-9), heat input = 770 W exactly.
+- Optimizers end to end on tiny budgets (NSGA-II only when pymoo is installed).
+Full suite `-m "not slow"`: **475 passed, 4 skipped** (pyamg ×2, pyarrow ×2) in 2.4 min.
+
+**Open issues / notes for later tasks**
+1. **Laptop run needed for the paper numbers**: full budgets, 5 seeds on both layouts, and **qNEHVI through BoTorch**
+   (the BoTorch path is written against BoTorch ≥ 0.11 — qLogNEHVI, `ModelList` with a `GenericDeterministicModel` for
+   the mass — but could not be executed here). If it errors, run with `--backend numpy` and send me the log.
+2. End rings and B1 both assume ideal ring manifolds outside the heated length; the lattice's Δp is only 40–400 Pa,
+   so real ring/port losses (not modelled for either) would be a larger *fraction* of the lattice's pump power. Say so.
+3. Blends are effectively excluded by the strict wall criterion; RQ2's "multi-morphology" gain is density + cell-size
+   grading. A relaxed criterion (`wall_statistic="throat"`) would open blends — a sensitivity study, not a default.
+4. Representative min-R/min-mass designs are uniform anchors; Task 12 should export `slots/best_at_cap` and the
+   end-ring knee (graded) plus one uniform anchor.
+5. Objective normalization (lo/hi) is fixed in `ObjectiveSpace`; keep it for every run so HV values stay comparable.
+6. Sandbox notes: PyPI blocked; pymoo 0.6.2 from its GitHub source with a sandbox-only shim for `moocore`
+   (`pareto_rank` → pymoo's `fast_non_dominated_sort`), not part of the repo; numpy 2.5.3, scipy 1.18.1, Python 3.13.
+
+**Data**: `results/task11/<layout>/<method>_s<seed>.csv.gz|json` (every proposal; cheap rejects without x; 8.5 MB),
+`results/task11_{runs,hv_curves,hv_summary,equal_pump_power,representative,uniform_refs}.csv`,
+`results/task11_front_<layout>.csv`, `results/designs/task11_*.json`, `results/task11_ablation_no_anchors/`.
+**Figures**: `task11_hypervolume.png`, `task11_pareto_fronts.png`, `task11_designs_slots.png`,
+`task11_designs_end_rings.png`.
+
+**References** (Task 11 additions; verify before the manuscript)
+- Deb K. et al. (2002). A fast and elitist multiobjective genetic algorithm: NSGA-II. *IEEE TEVC* 6(2), 182–197.
+- Blank J., Deb K. (2020). pymoo: Multi-objective optimization in Python. *IEEE Access* 8, 89497–89509.
+- Daulton S., Balandat M., Bakshy E. (2021). Parallel Bayesian optimization of multiple noisy objectives with expected
+  hypervolume improvement (qNEHVI). *NeurIPS 34*.
+- Ament S. et al. (2023). Unexpected improvements to expected improvement for Bayesian optimization (LogEI). *NeurIPS 36*.
+- Balandat M. et al. (2020). BoTorch. *NeurIPS 33*.
+- Emmerich M., Giannakoglou K., Naujoks B. (2006). Single- and multiobjective evolutionary optimization assisted by
+  Gaussian random field metamodels (EHVI). *IEEE TEVC* 10(4), 421–439.
+- Hvarfner C., Hellsten E., Nardi L. (2024). Vanilla Bayesian optimization performs great in high dimensions. *ICML*.
+- Owen A. (1998). Scrambling Sobol' and Niederreiter–Xing points. *J. Complexity* 14, 466–489.
 
 ## Task 12 — PicoGK geometry export
 _not started_

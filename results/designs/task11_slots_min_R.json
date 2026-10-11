@@ -1,0 +1,551 @@
+{
+ "label": "min_R",
+ "layout": "slots",
+ "type": "graded_tpms_jacket",
+ "voxlat_task": 11,
+ "units": "SI (m, kg, K, W, Pa); rho = relative density, w = blend weight (0 gyroid, 1 diamond), L = cell size",
+ "basis": {
+  "spec": {
+   "rho": [
+    8,
+    4
+   ],
+   "w": [
+    8,
+    4
+   ],
+   "L": [
+    4,
+    2
+   ],
+   "a_z": [
+    0,
+    0
+   ],
+   "fixed": {
+    "a_z": 1.0
+   }
+  },
+  "bounds": {
+   "rho": [
+    0.2,
+    0.5
+   ],
+   "w": [
+    0.0,
+    1.0
+   ],
+   "L": [
+    0.002,
+    0.006
+   ],
+   "a_z": [
+    0.7,
+    1.5
+   ]
+  },
+  "s_basis": "periodic uniform cubic B-spline; control i centred at theta_i = i*360/n_s deg (theta = s / r_m from theta = 0); B3(t) = (4-6t^2+3|t|^3)/6 (|t|<1), (2-|t|)^3/6 (1<=|t|<2)",
+  "z_basis": "clamped uniform B-spline of degree min(3, n_z-1) on z in [0, L_ax] (n_z=4: cubic Bezier, n_z=2: linear, n_z=1: constant)",
+  "value": "f = lo + (hi - lo) * sum_ij x_ij Bs_i(s) Bz_j(z), x_ij in [0, 1]",
+  "r_mean_m": 0.07450000000000001,
+  "circumference_m": 0.46809730538487926,
+  "axial_length_m": 0.05,
+  "gradient_limit": 0.05
+ },
+ "control_nets": {
+  "rho": [
+   [
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   [
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   [
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   [
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   [
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   [
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   [
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   [
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  ],
+  "w": [
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  ],
+  "L": [
+   [
+    0.002164991072,
+    0.002164991072
+   ],
+   [
+    0.002164991072,
+    0.002164991072
+   ],
+   [
+    0.002164991072,
+    0.002164991072
+   ],
+   [
+    0.002164991072,
+    0.002164991072
+   ]
+  ]
+ },
+ "control_nets_unit": {
+  "rho": [
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  ],
+  "w": [
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  ],
+  "L": [
+   [
+    0.041247768,
+    0.041247768
+   ],
+   [
+    0.041247768,
+    0.041247768
+   ],
+   [
+    0.041247768,
+    0.041247768
+   ],
+   [
+    0.041247768,
+    0.041247768
+   ]
+  ]
+ },
+ "fixed_fields": {
+  "a_z": 1.0
+ },
+ "x_unit": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  0.041247768,
+  0.041247768,
+  0.041247768,
+  0.041247768,
+  0.041247768,
+  0.041247768,
+  0.041247768,
+  0.041247768
+ ],
+ "field_stats": {
+  "rho": {
+   "min": 0.4999999999999998,
+   "max": 0.5000000000000002,
+   "area_mean": 0.5
+  },
+  "w": {
+   "min": 0.9999999999999996,
+   "max": 1.0000000000000004,
+   "area_mean": 1.0
+  },
+  "L": {
+   "min": 0.002164991071999999,
+   "max": 0.002164991072000001,
+   "area_mean": 0.002164991072
+  }
+ },
+ "metrics_nominal_flow": {
+  "thermal_resistance": 0.02066648983717008,
+  "R_active": 0.012850000860966507,
+  "T_wall_max": 339.06319717462094,
+  "T_out": 327.4230299666929,
+  "delta_p": 11485.366157313807,
+  "pump_power": 1.9142276928856348,
+  "mass": 0.3961685991891868,
+  "mass_lattice": 0.17545797080664413,
+  "min_structural_margin": 12.114078019499116,
+  "lattice_margin": 45.00759113331209,
+  "outer_wall_margin": 12.114078019499116,
+  "manufacturable": true,
+  "energy_balance_error": 2.5080497563338854e-12,
+  "mass_balance_error": 2.6020852139652106e-14,
+  "manufacturability": {
+   "within_bounds": true,
+   "bounds": {
+    "rho": true,
+    "w": true,
+    "L": true,
+    "a_z": true
+   },
+   "cell_size_ok": true,
+   "cell_size_ratio_min": 1.0000020007936214,
+   "gradient_ok": true,
+   "gradient_max": 5.79374899017464e-16,
+   "gradient_limit": 0.05,
+   "N_min": 2.7713740151626816,
+   "finite_gap_valid": true,
+   "pinch_neck_area_fraction": 0.0,
+   "manufacturable": true
+  },
+  "diagnostics": {
+   "reynolds_median": 81.56735971268972,
+   "U_eff_mean": 27073.40065387359,
+   "fin_efficiency_mean": 0.3073054546106943,
+   "forchheimer_number_range": [
+    0.5915073582679065,
+    0.5915073582680372
+   ],
+   "heat_to_manifold_plenums": {
+    "inlet": 1.0366724987108622,
+    "outlet": 1.0028539418390863
+   }
+  }
+ },
+ "flow_sweep": [
+  {
+   "flow_rate_m3s": 1.6666666666666667e-05,
+   "flow_lpm": 1.0,
+   "thermal_resistance": 0.03240357347241306,
+   "R_active": 0.02478472482321165,
+   "pump_power": 0.15999187950557103,
+   "delta_p": 2879.8538311002785,
+   "min_structural_margin": 12.627918333108074
+  },
+  {
+   "flow_rate_m3s": 3.3333333333333335e-05,
+   "flow_lpm": 2.0,
+   "thermal_resistance": 0.023769661761127884,
+   "R_active": 0.016038682009008567,
+   "pump_power": 0.7453676907634372,
+   "delta_p": 6708.3092168709345,
+   "min_structural_margin": 12.394035998447125
+  },
+  {
+   "flow_rate_m3s": 5e-05,
+   "flow_lpm": 3.0,
+   "thermal_resistance": 0.02066648983717008,
+   "R_active": 0.012850000860966507,
+   "pump_power": 1.9142276928856348,
+   "delta_p": 11485.366157313807,
+   "min_structural_margin": 12.114078019499116
+  },
+  {
+   "flow_rate_m3s": 6.666666666666667e-05,
+   "flow_lpm": 4.0,
+   "thermal_resistance": 0.018995952612719268,
+   "R_active": 0.011115470069430764,
+   "pump_power": 3.824672144983501,
+   "delta_p": 17211.024652425753,
+   "min_structural_margin": 11.794752267807722
+  },
+  {
+   "flow_rate_m3s": 8.333333333333333e-05,
+   "flow_lpm": 5.0,
+   "thermal_resistance": 0.017921157382841325,
+   "R_active": 0.009990617404720783,
+   "pump_power": 6.634801306168904,
+   "delta_p": 23885.284702208053,
+   "min_structural_margin": 11.443138074124487
+  }
+ ],
+ "source": {
+  "run": "nsga2_s0",
+  "method": "nsga2",
+  "seed": 0,
+  "eval_id": 6,
+  "selection": "minimum R on the combined feasible front"
+ },
+ "manufacturability_check": {
+  "method": "Task 1 check_manufacturable at n = 48 on the most critical cells",
+  "cells": [
+   {
+    "w": 1.0000000000000004,
+    "rho": 0.5000000000000002,
+    "L_m": 0.0021649910719999995,
+    "L_over_Lmin_table": 1.0000020007936214,
+    "ok_direct_n48": true,
+    "reasons": []
+   }
+  ],
+  "all_ok": true
+ },
+ "model": {
+  "manifold_layout": "slots",
+  "grid": [
+   376,
+   20
+  ],
+  "options": {
+   "spacing": 0.00125,
+   "spacing_z": 0.0025,
+   "backend": "ensemble",
+   "finite_gap": true,
+   "check_bounds": "ignore",
+   "cf_source": "gajetti2025",
+   "inertia": true,
+   "nu_variant": 1,
+   "pr_exponent": 0.3333333333333333,
+   "fin_model": "fin",
+   "wall_exposed_convection": true,
+   "manifold_htc": null,
+   "sleeve_conduction": true,
+   "lattice_conduction": true,
+   "fluid_conduction": true,
+   "wall_condition": "flux",
+   "wall_temperature": null,
+   "picard_tol": 1e-08,
+   "picard_maxiter": 200,
+   "picard_relaxation": 0.7,
+   "gradient_limit": null,
+   "manifold_layout": "slots"
+  }
+ },
+ "run_record": {
+  "params": {
+   "layout": "slots",
+   "label": "min_R"
+  },
+  "params_json": "{\"label\": \"min_R\", \"layout\": \"slots\"}",
+  "voxlat_version": "0.1.0",
+  "git_hash": "44597dde2151+dirty",
+  "resolution": null,
+  "wall_time_s": null,
+  "timestamp_utc": "2026-10-11T02:23:52+00:00",
+  "python": "3.13.16",
+  "numpy": "2.5.3",
+  "platform": "Linux-6.18.44-fc-v114-x86_64-with-glibc2.39",
+  "extra": {}
+ }
+}
