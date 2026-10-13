@@ -1,7 +1,7 @@
 """Task 11: run the multi-objective optimization studies (RQ2, RQ3).
 
 Each (layout, method, seed) writes results/task11/<layout>/<method>_s<seed>.csv.gz + .json
-(partial results every ~2 min, so an interrupted run keeps its data). Runs are independent;
+(checkpoint every ~2 min; ``--skip-done`` resumes an interrupted run from it). Runs are independent;
 ``--parallel N`` runs N of them side by side (one core each).
 
 Examples (Windows, from the repo root, venv active)
@@ -49,7 +49,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--root", default=None, help="output root (default results/task11)")
     ap.add_argument("--no-anchors", action="store_true", help="start every method without the 9 uniform anchors")
     ap.add_argument("--skip-done", action="store_true",
-                    help="skip runs already finished with the same budget settings (others are redone)")
+                    help="skip runs already finished with the same budget settings and resume interrupted ones from "
+                         "their last checkpoint (runs with other settings, e.g. the shipped sandbox runs, are redone)")
     ap.add_argument("--retries", type=int, default=3,
                     help="restart the unfinished runs this many times if a worker process dies (default 3)")
     ap.add_argument("--quick", action="store_true", help="tiny smoke run (slots, 1 seed, few evaluations)")
@@ -67,12 +68,17 @@ def main(argv: list[str] | None = None) -> None:
         else:
             kw.update(budget=a.sobol_budget)
         if a.skip_done:
-            from voxlat.optimize.study import run_is_complete
+            from voxlat.optimize.study import checkpoint_status, run_is_complete
 
             # done AND same budget settings (stale results, e.g. the sandbox runs shipped with the repo, are redone)
             if run_is_complete(layout, method, seed, **kw):
                 print(f"skip {layout}/{method} seed {seed} (done)")
                 continue
+            # interrupted with the same settings -> continue from its checkpoint
+            prev = checkpoint_status(layout, method, seed, **kw)
+            if prev is not None:
+                print(f"resume {layout}/{method} seed {seed} from {prev.get('n_expensive')} evaluations")
+            kw["resume"] = True
         jobs.append((layout, method, seed, kw))
     print(f"{len(jobs)} runs, {a.parallel} in parallel", flush=True)
     failed = []
@@ -101,6 +107,8 @@ def main(argv: list[str] | None = None) -> None:
                         failed.append(todo[k])
                         done_ids.add(k)
             todo = [j for k, j in enumerate(todo) if k not in done_ids]
+            for j in todo:
+                j[3]["resume"] = True  # restarted runs continue from their last checkpoint (~2 min lost at most)
             if broken and todo:
                 print(f"a worker process died (out of memory, sleep or a forced restart?); restarting the "
                       f"{len(todo)} unfinished run(s) ({attempt + 1}/{a.retries} retries used)", flush=True)

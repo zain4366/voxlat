@@ -1842,6 +1842,11 @@ Full suite `-m "not slow"`: **475 passed, 4 skipped** (pyamg ×2, pyarrow ×2) i
    BoTorch acquisition raises (counted in `bo_timings.botorch_fallbacks`, per-row `bo_backend = numpy-fallback`);
    `task11_optimize.py` now restarts unfinished runs if a worker dies (`--retries`, default 3) and `--skip-done` keeps only runs
    finished with the same budget settings (`study.run_is_complete`; the sandbox runs shipped with the repo are redone).
+   **Resume from checkpoints** (`--skip-done` and every automatic retry): an interrupted run with the same settings reloads its
+   archive (`study.load_checkpoint`) and continues - Sobol fast-forwards its sequence (identical to an uninterrupted run, tested),
+   qNEHVI refits its GPs on the archive and continues the batches, NSGA-II gets its population back from the archive by
+   rank-and-crowding survival over every evaluated design (elitist, so the same population up to ties) and runs the remaining
+   generations; nothing is re-evaluated, wall time accumulates, `meta["resumed"]` logs each restart. At most ~2 min is lost.
    The 4 slot NSGA-II runs (10 000 evaluations each, ~5.8 h) had finished before the crash and are kept.
 6. Sandbox notes: PyPI blocked; pymoo 0.6.2 from its GitHub source with a sandbox-only shim for `moocore`
    (`pareto_rank` → pymoo's `fast_non_dominated_sort`), not part of the repo; numpy 2.5.3, scipy 1.18.1, Python 3.13.

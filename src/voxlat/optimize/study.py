@@ -34,6 +34,8 @@ __all__ = [
     "study_dir",
     "run_one",
     "run_is_complete",
+    "checkpoint_status",
+    "load_checkpoint",
     "load_runs",
     "hv_curves",
     "combined_front",
@@ -64,11 +66,63 @@ def _save(problem: JacketProblem, path: Path, meta: Mapping[str, Any]) -> None:
     path.with_suffix(".json").write_text(json.dumps(to_jsonable(meta), indent=2))
 
 
+_DERIVED_COLUMNS = ("feasible", "f1_R", "f2_logP", "f3_mass")
+_BOOL_COLUMNS = ("expensive", "manufacturable", "picard_converged", "anchor")
+
+
+def load_checkpoint(csv_path: str | Path) -> list[dict[str, Any]]:
+    """Archive records of a saved run (``<method>_s<seed>.csv.gz``), in the JacketProblem record format.
+
+    Cheap rejects come back without a design vector (x = NaN; they are stored without it)."""
+    df = pd.read_csv(csv_path)
+    xcols = sorted((c for c in df.columns if c.startswith("x") and c[1:].isdigit()), key=lambda c: int(c[1:]))
+    other = [c for c in df.columns if c not in xcols and c not in _DERIVED_COLUMNS]
+    X = df[xcols].to_numpy(float)
+    recs = []
+    for i, row in enumerate(df[other].to_dict("records")):
+        for k in _BOOL_COLUMNS:
+            if k in row:
+                v = row[k]
+                row[k] = bool(v) if (isinstance(v, (bool, np.bool_)) or (isinstance(v, (int, float)) and v == v)) \
+                    else (str(v).lower() == "true" if isinstance(v, str) else False)
+        for k in ("eval_id", "proposal_id"):
+            if k in row and row[k] == row[k]:
+                row[k] = int(row[k])
+        row["x"] = X[i].copy()
+        recs.append(row)
+    return recs
+
+
+def _same_settings(m: Mapping[str, Any], method: str, pop_size: int, n_gen: int, budget: int | None) -> bool:
+    if method == "nsga2":
+        return m.get("pop_size") == pop_size and m.get("n_gen") == n_gen
+    return m.get("budget") == (budget or 200)
+
+
+def checkpoint_status(layout: str, method: str, seed: int, *, root: str | Path | None = None, pop_size: int = 100,
+                      n_gen: int = 100, budget: int | None = None, **_: Any) -> dict[str, Any] | None:
+    """The saved state of an interrupted run with the same settings (status 'running' + csv.gz), else None."""
+    base = study_dir(layout, root) / f"{method}_s{seed}"
+    meta_path, csv_path = base.with_suffix(".json"), base.with_suffix(".csv.gz")
+    if not (meta_path.is_file() and csv_path.is_file()):
+        return None
+    try:
+        m = json.loads(meta_path.read_text())
+    except (OSError, ValueError):
+        return None
+    if m.get("status") != "running" or not _same_settings(m, method, pop_size, n_gen, budget):
+        return None
+    return m
+
+
 def run_one(layout: str, method: str, seed: int, *, budget: int | None = None, pop_size: int = 100,
             n_gen: int = 100, n_init: int = 32, q: int = 4, backend: str = "auto", n_jobs: int = 1,
             root: str | Path | None = None, spec: Any = None, checkpoint_every: float = 120.0,
-            anchors: bool = True) -> Path:
-    """Run one (layout, method, seed) and write the csv.gz + json (partial results every ~2 min)."""
+            anchors: bool = True, resume: bool = False) -> Path:
+    """Run one (layout, method, seed) and write the csv.gz + json (partial results every ~2 min).
+
+    ``resume``: if an interrupted run with the same settings left a checkpoint, continue from it (its evaluations
+    are reloaded, not repeated; wall time accumulates; ``meta["resumed"]`` records each restart)."""
     from voxlat.optimize.algorithms import run_nsga2, run_qnehvi, run_sobol
 
     settings = ProblemSettings(layout=layout, spec=spec) if spec is not None else ProblemSettings(layout=layout)
@@ -79,6 +133,17 @@ def run_one(layout: str, method: str, seed: int, *, budget: int | None = None, p
                             "objective_space": {"lo": problem.space.lo, "hi": problem.space.hi,
                                                 "transform": "R mK/W, log10 pump power W, mass kg"},
                             "n_var": problem.n_var, "variable_names": problem.par.variable_names(), "anchors": anchors}
+    prev = checkpoint_status(layout, method, seed, root=root, pop_size=pop_size, n_gen=n_gen, budget=budget) \
+        if resume else None
+    if prev is not None:
+        problem.records = load_checkpoint(path.with_suffix(".csv.gz"))
+        prev_wall = float(prev.get("wall_time_s") or 0.0)
+        t0 -= prev_wall  # wall time accumulates over restarts
+        meta["resumed"] = list(prev.get("resumed", [])) + [{"from_n_expensive": problem.n_expensive,
+                                                            "from_n_proposals": len(problem.records),
+                                                            "previous_wall_time_s": prev_wall}]
+        LOG.info("%s/%s seed %d: resuming from checkpoint (%d expensive evaluations)", layout, method, seed,
+                 problem.n_expensive)
     last = [time.perf_counter()]
 
     def cb(p: JacketProblem) -> None:

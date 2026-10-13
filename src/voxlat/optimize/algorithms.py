@@ -123,7 +123,13 @@ def run_sobol(problem: JacketProblem, budget: int, *, seed: int = 0, batch: int 
         warnings.simplefilter("ignore")
         eng = qmc.Sobol(problem.n_var, scramble=True, seed=rng)
     batch = batch or max(8, 4 * problem.n_jobs)
-    if anchors and problem.n_expensive < budget:
+    # resume: records already in the archive (loaded from a checkpoint) are kept; the anchors are not repeated and
+    # the Sobol engine skips the points already drawn, so the continued run equals an uninterrupted one
+    initial = [r for r in problem.records if _iteration(r) <= 0]
+    n_anchor_done = sum(1 for r in initial if _is_anchor(r))
+    if len(initial) > n_anchor_done:
+        eng.fast_forward(len(initial) - n_anchor_done)
+    if anchors and n_anchor_done == 0 and problem.n_expensive < budget:
         A = anchor_designs(problem)[: budget - problem.n_expensive]
         problem.evaluate(A, tag={"method": "sobol", "seed": seed, "iteration": -1, "anchor": True})
     while problem.n_expensive < budget:
@@ -137,15 +143,46 @@ def run_sobol(problem: JacketProblem, budget: int, *, seed: int = 0, batch: int 
     return problem
 
 
+def _iteration(r: Mapping[str, Any]) -> int:
+    v = r.get("iteration", -1)
+    try:
+        return int(v) if v == v else -1  # NaN -> -1
+    except (TypeError, ValueError):
+        return -1
+
+
+def _is_anchor(r: Mapping[str, Any]) -> bool:
+    v = r.get("anchor", False)
+    return bool(v) and v == v and str(v).lower() not in ("false", "nan", "0", "0.0")
+
+
 # =============================================================================
 # NSGA-II (pymoo)
 # =============================================================================
 PLACEHOLDER_F = 2.0  # normalized objective given to cheap rejects (never feasible)
 
 
+def _nsga_FG(jp: JacketProblem, r: Mapping[str, Any]) -> tuple[np.ndarray, np.ndarray]:
+    """Objective and constraint vector pymoo sees for one archive record."""
+    F = np.full(3, PLACEHOLDER_F)
+    G = np.array([r["g_gradient"], r["g_cell_size"], 0.0], float)
+    if r["expensive"]:
+        F = jp.space.normalize(r["thermal_resistance"], r["pump_power"], r["mass"])
+        G[2] = r["g_margin"] if r["manufacturable"] else max(r["g_margin"], 1e-3)
+    return np.asarray(F, float), G
+
+
 def run_nsga2(problem: JacketProblem, *, pop_size: int = 100, n_gen: int = 100, seed: int = 0, anchors: bool = True,
               callback: Callable[[JacketProblem], None] | None = None, **nsga_kw: Any) -> JacketProblem:
-    """pymoo NSGA-II reference run (``pop_size`` x ``n_gen`` proposals)."""
+    """pymoo NSGA-II reference run (``pop_size`` x ``n_gen`` proposals).
+
+    Resume: if ``problem.records`` already holds an interrupted run (loaded from its checkpoint), the run continues
+    from it. Every archived design is handed back to pymoo with its stored objectives (no re-evaluation), the
+    NSGA-II survival (rank + crowding, constraint domination) picks the population of ``pop_size`` from them, and
+    the remaining ``n_gen - completed`` generations are run. Because NSGA-II is elitist, this population matches
+    the one the uninterrupted run would have had except for ties among equally ranked designs; the random stream
+    after resuming differs (seeded with (seed, completed generations)).
+    """
     if not have_pymoo():
         raise ImportError("NSGA-II needs pymoo: pip install -e .[opt]  (or pip install pymoo)")
     from pymoo.algorithms.moo.nsga2 import NSGA2
@@ -165,20 +202,52 @@ def run_nsga2(problem: JacketProblem, *, pop_size: int = 100, n_gen: int = 100, 
             self.generation = 0
 
         def _evaluate(self, X: Any, out: dict, *args: Any, **kwargs: Any) -> None:
-            recs = jp.evaluate(X, tag={"method": "nsga2", "seed": seed, "iteration": self.generation})
-            self.generation += 1
-            F = np.full((len(recs), 3), PLACEHOLDER_F)
-            G = np.zeros((len(recs), 3))
-            for i, r in enumerate(recs):
-                G[i, 0] = r["g_gradient"]
-                G[i, 1] = r["g_cell_size"]
-                if r["expensive"]:
-                    F[i] = jp.space.normalize(r["thermal_resistance"], r["pump_power"], r["mass"])
-                    G[i, 2] = r["g_margin"] if r["manufacturable"] else max(r["g_margin"], 1e-3)
+            X = np.atleast_2d(np.asarray(X, float))
+            F = np.empty((len(X), 3))
+            G = np.empty((len(X), 3))
+            new = [i for i in range(len(X)) if _key(X[i]) not in cache]
+            if new:
+                recs = jp.evaluate(X[new], tag={"method": "nsga2", "seed": seed, "iteration": self.generation})
+                self.generation += 1
+                for r in recs:
+                    if r["expensive"]:
+                        cache[_key(r["x"])] = _nsga_FG(jp, r)
+                for i, r in zip(new, recs):
+                    F[i], G[i] = _nsga_FG(jp, r)
+            for i in range(len(X)):
+                if i not in new:
+                    F[i], G[i] = cache[_key(X[i])]
             out["F"] = F
             out["G"] = G
-            if callback:
+            if new and callback:
                 callback(jp)
+
+    def _key(x: np.ndarray) -> bytes:
+        return np.round(np.asarray(x, float), 10).tobytes()
+
+    # archive of an interrupted run (resume): stored objectives, keyed by design vector
+    cache: dict[bytes, tuple[np.ndarray, np.ndarray]] = {}
+    prior = [r for r in jp.records if r["expensive"] and np.all(np.isfinite(r["x"]))]
+    for r in prior:
+        cache[_key(r["x"])] = _nsga_FG(jp, r)
+    completed = (max(_iteration(r) for r in jp.records) + 1) if jp.records else 0
+    prob = PymooJacket()
+    if prior and completed > 0:
+        from pymoo.core.evaluator import Evaluator
+        from pymoo.core.population import Population
+        from pymoo.operators.survival.rank_and_crowding import RankAndCrowding
+
+        if completed >= n_gen:
+            return problem
+        pop = Population.new(X=np.array([r["x"] for r in prior]))
+        Evaluator().eval(prob, pop)  # cache hits only - nothing is re-run
+        rs = np.random.default_rng([seed, completed])
+        pop = RankAndCrowding().do(prob, pop, n_survive=min(pop_size, len(pop)), random_state=rs)
+        prob.generation = completed
+        algo = NSGA2(pop_size=pop_size, sampling=pop, repair=FeasibilityRepair(), eliminate_duplicates=True, **nsga_kw)
+        # pymoo counts the (already evaluated) initial population as generation 1
+        minimize(prob, algo, ("n_gen", n_gen - completed + 1), seed=int(rs.integers(2**31 - 1)), verbose=False)
+        return problem
 
     if anchors and "sampling" not in nsga_kw:
         # initial population = anchors + uniform random (pymoo's default FloatRandomSampling distribution)
@@ -186,7 +255,7 @@ def run_nsga2(problem: JacketProblem, *, pop_size: int = 100, n_gen: int = 100, 
         R = np.random.default_rng(seed).random((max(0, pop_size - len(A)), jp.n_var))
         nsga_kw["sampling"] = np.vstack([A, R])[:pop_size]
     algo = NSGA2(pop_size=pop_size, repair=FeasibilityRepair(), eliminate_duplicates=True, **nsga_kw)
-    minimize(PymooJacket(), algo, ("n_gen", n_gen), seed=seed, verbose=False)
+    minimize(prob, algo, ("n_gen", n_gen), seed=seed, verbose=False)
     return problem
 
 
@@ -395,18 +464,20 @@ def run_qnehvi(problem: JacketProblem, budget: int = 200, *, n_init: int = 32, q
         backend = "botorch" if have_botorch() else "numpy"
     if backend == "botorch" and not have_botorch():
         raise ImportError("backend='botorch' needs botorch + torch: pip install -e .[opt]")
-    rng = np.random.default_rng(seed)
+    it0 = max((_iteration(r) for r in problem.records), default=0)  # > 0 when resuming from a checkpoint
+    rng = np.random.default_rng(seed if it0 <= 0 else [seed, it0])
     par = problem.par
     timings = {"model_fit_and_acq": 0.0, "evaluation": 0.0, "botorch_fallbacks": 0}
     t0 = time.perf_counter()
     n0 = len(problem.records)
-    run_sobol(problem, min(n_init, budget), seed=seed, anchors=anchors)
+    if it0 <= 0:
+        run_sobol(problem, min(n_init, budget), seed=seed, anchors=anchors)
     for r in problem.records[n0:]:
         r.update(method="qnehvi", iteration=0, bo_backend=backend)
     timings["evaluation"] += time.perf_counter() - t0
     mass_lin = _mass_linear(problem)
     gps: dict = {}
-    it = 0
+    it = max(it0, 0)
     while problem.n_expensive < budget:
         it += 1
         t1 = time.perf_counter()

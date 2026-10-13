@@ -414,3 +414,75 @@ def test_run_is_complete_rejects_other_budgets(tmp_path):
     assert not run_is_complete("slots", "sobol", 1, budget=1000, **kw)
     assert run_is_complete("slots", "qnehvi", 0, budget=200, backend="numpy", **kw)
     assert not run_is_complete("slots", "qnehvi", 0, budget=200, backend="botorch", **kw)
+
+
+class _Interrupt(Exception):
+    pass
+
+
+def _interrupt_after(monkeypatch, n_calls):
+    """Make JacketProblem.evaluate raise on its (n_calls+1)-th call - simulates a killed run."""
+    orig = JacketProblem.evaluate
+    count = {"n": 0}
+
+    def ev(self, X, **kw):
+        count["n"] += 1
+        if count["n"] > n_calls:
+            raise _Interrupt()
+        return orig(self, X, **kw)
+
+    monkeypatch.setattr(JacketProblem, "evaluate", ev)
+    return orig
+
+
+@needs_models
+@pytest.mark.parametrize("method", ["sobol", "qnehvi", "nsga2"])
+def test_interrupted_run_resumes_from_checkpoint(method, tmp_path, monkeypatch):
+    import json
+
+    from voxlat.optimize.study import checkpoint_status, load_checkpoint, run_is_complete, run_one
+
+    if method == "nsga2" and not have_pymoo():
+        pytest.skip("pymoo not installed")
+    kw = {"sobol": dict(budget=30), "qnehvi": dict(budget=14, n_init=10, q=2, backend="numpy"),
+          "nsga2": dict(pop_size=10, n_gen=4)}[method]
+    kw.update(root=tmp_path, checkpoint_every=0.0)
+    orig = _interrupt_after(monkeypatch, {"sobol": 2, "qnehvi": 3, "nsga2": 2}[method])
+    with pytest.raises(_Interrupt):
+        run_one("end_rings", method, 0, **kw)
+    meta = checkpoint_status("end_rings", method, 0, **kw)
+    assert meta is not None and meta["status"] == "running"
+    before = [r for r in load_checkpoint(tmp_path / "end_rings" / f"{method}_s0.csv.gz") if r["expensive"]]
+    assert 0 < len(before)
+    monkeypatch.setattr(JacketProblem, "evaluate", orig)
+    calls = {"n": 0}
+
+    def counting(self, X, **k):
+        calls["n"] += len(np.atleast_2d(X))
+        return orig(self, X, **k)
+
+    monkeypatch.setattr(JacketProblem, "evaluate", counting)
+    run_one("end_rings", method, 0, resume=True, **kw)
+    meta = json.loads((tmp_path / "end_rings" / f"{method}_s0.json").read_text())
+    assert meta["status"] == "done" and meta["resumed"][0]["from_n_expensive"] == len(before)
+    assert run_is_complete("end_rings", method, 0, **kw)
+    after = load_checkpoint(tmp_path / "end_rings" / f"{method}_s0.csv.gz")
+    ev = [r for r in after if r["expensive"]]
+    # the archived evaluations are kept as they were and never re-run
+    for a, b in zip(before, ev):
+        assert a["thermal_resistance"] == pytest.approx(b["thermal_resistance"], rel=1e-7)
+    assert [r["eval_id"] for r in ev] == list(range(len(ev)))
+    if method == "nsga2":
+        assert max(r["iteration"] for r in after) == kw["n_gen"] - 1  # generations continue, total n_gen
+        assert calls["n"] <= (kw["n_gen"] - 1 - max(r["iteration"] for r in before)) * kw["pop_size"] + kw["pop_size"]
+        key = {tuple(np.round(r["x"], 6)) for r in before}
+        assert sum(tuple(np.round(r["x"], 6)) in key for r in ev[len(before):]) == 0  # nothing evaluated twice
+    else:
+        assert len(ev) == kw["budget"]
+        assert sum(1 for r in after if r.get("anchor") is True) == 9  # anchors not repeated
+    if method == "sobol":
+        # identical to an uninterrupted run
+        run_one("end_rings", "sobol", 0, root=tmp_path / "ref", budget=30)
+        ref = [r for r in load_checkpoint(tmp_path / "ref" / "end_rings" / "sobol_s0.csv.gz") if r["expensive"]]
+        np.testing.assert_allclose([r["thermal_resistance"] for r in ev], [r["thermal_resistance"] for r in ref],
+                                   rtol=1e-6)

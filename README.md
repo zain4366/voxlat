@@ -289,7 +289,8 @@ python scripts/task11_optimize.py --layout slots end_rings --method nsga2 qnehvi
 python scripts/task11_uniform_references.py   # uniform gyroid/diamond references, both layouts (~2 min)
 python scripts/task11_analysis.py             # figures, tables, results/designs/*.json (~5 min)
 ```
-Runs are independent and resumable at run level (`--skip-done`); each writes
+Runs are independent; `--skip-done` skips finished runs and resumes interrupted ones from their last checkpoint, and a
+crashed worker is restarted automatically (`--retries`). Each run writes
 `results/task11/<layout>/<method>_s<seed>.csv.gz` (+ `.json` run record), checkpointed every ~2 min.
 
 ```python
