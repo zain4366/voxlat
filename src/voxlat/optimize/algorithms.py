@@ -325,12 +325,16 @@ def _select_numpy(acq: _NumpyAcquisition, pool: np.ndarray, q: int, rng: np.rand
 
 def _select_botorch(problem: JacketProblem, X: np.ndarray, Fn: np.ndarray, log_margin: np.ndarray,
                     mass_lin: tuple[float, np.ndarray], pool: np.ndarray, q: int, rng: np.random.Generator,
-                    n_refine: int, n_per: int) -> np.ndarray:
+                    n_refine: int, n_per: int, chunk: int = 8) -> np.ndarray:
     """qLogNEHVI over a discrete, cheap-feasible candidate set (BoTorch; maximizes -f).
 
     Outcomes: GP(-f~_R), GP(-f~_logP), the known linear mass (GenericDeterministicModel) and GP(log margin)
     in a ``ModelList``; BoTorch picks the matching (list) sampler, 128 QMC samples by default.
-    Written against BoTorch >= 0.11; not executed in the build sandbox (no torch there).
+    Memory: qNEHVI integrates over Pareto fronts of the MC samples of the baseline, so one forward pass
+    holds (candidates x MC samples x hypervolume cells x outcomes) numbers - ~GB for 256 candidates and a
+    3-objective front of ~50-100 points. Candidates are therefore scored in chunks of ``chunk`` (8, ~0.1 GB);
+    the first laptop run, with 256, crashed the worker process (Task 11 log). torch uses one thread per process
+    (runs are parallelized at the process level).
     """
     import torch
     from botorch.acquisition.multi_objective.logei import qLogNoisyExpectedHypervolumeImprovement
@@ -343,6 +347,7 @@ def _select_botorch(problem: JacketProblem, X: np.ndarray, Fn: np.ndarray, log_m
     from botorch.optim import optimize_acqf_discrete
     from gpytorch.mlls import ExactMarginalLogLikelihood
 
+    torch.set_num_threads(1)
     tk = dict(dtype=torch.double)
     Xt = torch.tensor(X, **tk)
     models = []
@@ -367,8 +372,8 @@ def _select_botorch(problem: JacketProblem, X: np.ndarray, Fn: np.ndarray, log_m
     def score(C: np.ndarray) -> np.ndarray:
         out = []
         with torch.no_grad():
-            for a0 in range(0, len(C), 256):
-                out.append(acq(torch.tensor(C[a0:a0 + 256], **tk)[:, None, :]).cpu().numpy())
+            for a0 in range(0, len(C), chunk):
+                out.append(acq(torch.tensor(C[a0:a0 + chunk], **tk)[:, None, :]).cpu().numpy())
         return np.concatenate(out)
 
     par = problem.par
@@ -377,8 +382,8 @@ def _select_botorch(problem: JacketProblem, X: np.ndarray, Fn: np.ndarray, log_m
     loc = _feasible_candidates(par, _perturb(rng, pool[top], n_refine * n_per, sigmas=(0.01, 0.02, 0.05)), X)
     cand = np.vstack([pool, loc]) if len(loc) else pool
     sc = score(cand)
-    choices = cand[np.argsort(-sc)[: max(64, 8 * q)]]
-    sel, _ = optimize_acqf_discrete(acq, q=q, choices=torch.tensor(choices, **tk), unique=True)
+    choices = cand[np.argsort(-sc)[: max(32, 8 * q)]]
+    sel, _ = optimize_acqf_discrete(acq, q=q, choices=torch.tensor(choices, **tk), unique=True, max_batch_size=chunk)
     return sel.cpu().numpy()
 
 
@@ -392,7 +397,7 @@ def run_qnehvi(problem: JacketProblem, budget: int = 200, *, n_init: int = 32, q
         raise ImportError("backend='botorch' needs botorch + torch: pip install -e .[opt]")
     rng = np.random.default_rng(seed)
     par = problem.par
-    timings = {"model_fit_and_acq": 0.0, "evaluation": 0.0}
+    timings = {"model_fit_and_acq": 0.0, "evaluation": 0.0, "botorch_fallbacks": 0}
     t0 = time.perf_counter()
     n0 = len(problem.records)
     run_sobol(problem, min(n_init, budget), seed=seed, anchors=anchors)
@@ -422,9 +427,20 @@ def run_qnehvi(problem: JacketProblem, budget: int = 200, *, n_init: int = 32, q
             gps = dict(acq.gps)  # fitted models: warm starts for the next iteration's hyperparameters
             Xn = _select_numpy(acq, pool, qq, rng, n_refine, n_per, X)
         else:
-            Xn = _select_botorch(problem, X, Fn, log_margin, mass_lin, pool, qq, rng, n_refine, n_per)
+            try:
+                Xn = _select_botorch(problem, X, Fn, log_margin, mass_lin, pool, qq, rng, n_refine, n_per)
+                used = "botorch"
+            except Exception as exc:  # noqa: BLE001 - e.g. out-of-memory or a BoTorch API change: keep the run alive
+                LOG.warning("BoTorch acquisition failed at iteration %d (%s: %s); numpy EHVI for this batch",
+                            it, type(exc).__name__, exc)
+                timings["botorch_fallbacks"] += 1
+                acq = _NumpyAcquisition(problem, X, Fn, log_margin, feas, mass_lin, seed + it, gps)
+                gps = dict(acq.gps)
+                Xn = _select_numpy(acq, pool, qq, rng, n_refine, n_per, X)
+                used = "numpy-fallback"
         t2 = time.perf_counter()
-        problem.evaluate(Xn, tag={"method": "qnehvi", "seed": seed, "iteration": it, "bo_backend": backend})
+        problem.evaluate(Xn, tag={"method": "qnehvi", "seed": seed, "iteration": it,
+                                  "bo_backend": backend if backend == "numpy" else used})
         timings["model_fit_and_acq"] += t2 - t1
         timings["evaluation"] += time.perf_counter() - t2
         if callback:

@@ -48,7 +48,10 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--parallel", type=int, default=1, help="independent runs side by side (processes)")
     ap.add_argument("--root", default=None, help="output root (default results/task11)")
     ap.add_argument("--no-anchors", action="store_true", help="start every method without the 9 uniform anchors")
-    ap.add_argument("--skip-done", action="store_true", help="skip runs whose json says status=done")
+    ap.add_argument("--skip-done", action="store_true",
+                    help="skip runs already finished with the same budget settings (others are redone)")
+    ap.add_argument("--retries", type=int, default=3,
+                    help="restart the unfinished runs this many times if a worker process dies (default 3)")
     ap.add_argument("--quick", action="store_true", help="tiny smoke run (slots, 1 seed, few evaluations)")
     a = ap.parse_args(argv)
     if a.quick:
@@ -64,25 +67,57 @@ def main(argv: list[str] | None = None) -> None:
         else:
             kw.update(budget=a.sobol_budget)
         if a.skip_done:
-            import json
-            from voxlat.optimize.study import study_dir
+            from voxlat.optimize.study import run_is_complete
 
-            meta = study_dir(layout, a.root) / f"{method}_s{seed}.json"
-            if meta.is_file() and json.loads(meta.read_text()).get("status") == "done":
+            # done AND same budget settings (stale results, e.g. the sandbox runs shipped with the repo, are redone)
+            if run_is_complete(layout, method, seed, **kw):
                 print(f"skip {layout}/{method} seed {seed} (done)")
                 continue
         jobs.append((layout, method, seed, kw))
-    print(f"{len(jobs)} runs, {a.parallel} in parallel")
+    print(f"{len(jobs)} runs, {a.parallel} in parallel", flush=True)
+    failed = []
     if a.parallel > 1:
         from concurrent.futures import ProcessPoolExecutor, as_completed
+        from concurrent.futures.process import BrokenProcessPool
 
-        with ProcessPoolExecutor(a.parallel) as ex:
-            futs = [ex.submit(_job, j) for j in jobs]
-            for f in as_completed(futs):
-                print(f.result(), flush=True)
+        todo = list(jobs)
+        for attempt in range(1 + a.retries):
+            if not todo:
+                break
+            done_ids: set[int] = set()
+            broken = False
+            with ProcessPoolExecutor(a.parallel) as ex:
+                futs = {ex.submit(_job, j): k for k, j in enumerate(todo)}
+                for f in as_completed(futs):
+                    k = futs[f]
+                    try:
+                        print(f.result(), flush=True)
+                        done_ids.add(k)
+                    except BrokenProcessPool:
+                        broken = True
+                    except Exception as exc:  # one failing run must not stop the others
+                        lay, meth, sd, _ = todo[k]
+                        print(f"FAILED {lay}/{meth} seed {sd}: {type(exc).__name__}: {exc}", flush=True)
+                        failed.append(todo[k])
+                        done_ids.add(k)
+            todo = [j for k, j in enumerate(todo) if k not in done_ids]
+            if broken and todo:
+                print(f"a worker process died (out of memory, sleep or a forced restart?); restarting the "
+                      f"{len(todo)} unfinished run(s) ({attempt + 1}/{a.retries} retries used)", flush=True)
+        failed += todo
     else:
         for j in jobs:
-            print(_job(j), flush=True)
+            try:
+                print(_job(j), flush=True)
+            except Exception as exc:
+                print(f"FAILED {j[0]}/{j[1]} seed {j[2]}: {type(exc).__name__}: {exc}", flush=True)
+                failed.append(j)
+    if failed:
+        print(f"{len(failed)} run(s) did not finish: " + ", ".join(f"{l}/{m} s{s}" for l, m, s, _ in failed)
+              + "  -> rerun the same command with --skip-done", flush=True)
+        return 1
+    print("all runs finished", flush=True)
+    return 0
 
 
 if __name__ == "__main__":

@@ -1835,6 +1835,14 @@ Full suite `-m "not slow"`: **475 passed, 4 skipped** (pyamg ×2, pyarrow ×2) i
 4. Representative min-R/min-mass designs are uniform anchors; Task 12 should export `slots/best_at_cap` and the
    end-ring knee (graded) plus one uniform anchor.
 5. Objective normalization (lo/hi) is fixed in `ObjectiveSpace`; keep it for every run so HV values stay comparable.
+7. **First laptop full run (2026-10-11/13) crashed in the qNEHVI phase** (`BrokenProcessPool`: a worker was killed). Most likely
+   cause: BoTorch qNEHVI scored 256 candidates per forward pass; with 128 MC samples and a 3-objective box decomposition that is
+   several GB per process (× 4 parallel runs). Fixes: candidates scored in chunks of 8 (`_select_botorch(chunk=8)`, also
+   `optimize_acqf_discrete(max_batch_size=8)`), torch limited to 1 thread per process, a numpy-EHVI fallback for any batch whose
+   BoTorch acquisition raises (counted in `bo_timings.botorch_fallbacks`, per-row `bo_backend = numpy-fallback`);
+   `task11_optimize.py` now restarts unfinished runs if a worker dies (`--retries`, default 3) and `--skip-done` keeps only runs
+   finished with the same budget settings (`study.run_is_complete`; the sandbox runs shipped with the repo are redone).
+   The 4 slot NSGA-II runs (10 000 evaluations each, ~5.8 h) had finished before the crash and are kept.
 6. Sandbox notes: PyPI blocked; pymoo 0.6.2 from its GitHub source with a sandbox-only shim for `moocore`
    (`pareto_rank` → pymoo's `fast_non_dominated_sort`), not part of the repo; numpy 2.5.3, scipy 1.18.1, Python 3.13.
 

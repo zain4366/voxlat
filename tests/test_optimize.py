@@ -387,3 +387,30 @@ def test_anchor_designs_are_uniform_corners_and_feasible(problem):
     Ls = [par.control_nets(x)["L"].mean() for x in A if par.control_nets(x)["w"].mean() == 1.0
           and par.control_nets(x)["rho"].mean() == 0.5]
     assert min(Ls) == pytest.approx(2.16e-3, rel=0.01)
+
+
+def test_run_is_complete_rejects_other_budgets(tmp_path):
+    import json
+
+    from voxlat.optimize.study import run_is_complete, study_dir
+
+    d = study_dir("slots", tmp_path)
+
+    def put(name, **meta):
+        (d / f"{name}.json").write_text(json.dumps(meta))
+
+    put("nsga2_s0", status="done", pop_size=100, n_gen=100, n_expensive=10000)
+    put("nsga2_s1", status="done", pop_size=50, n_gen=40, n_expensive=2000)  # sandbox budget -> redo
+    put("nsga2_s2", status="running", pop_size=100, n_gen=100, n_expensive=3200)
+    put("sobol_s0", status="done", budget=1000, n_expensive=1000)
+    put("sobol_s1", status="done", budget=500, n_expensive=500)
+    put("qnehvi_s0", status="done", budget=200, n_expensive=200, bo_backend="numpy")
+    kw = dict(root=tmp_path)
+    assert run_is_complete("slots", "nsga2", 0, pop_size=100, n_gen=100, **kw)
+    assert not run_is_complete("slots", "nsga2", 1, pop_size=100, n_gen=100, **kw)
+    assert not run_is_complete("slots", "nsga2", 2, pop_size=100, n_gen=100, **kw)
+    assert not run_is_complete("slots", "nsga2", 3, **kw)  # missing
+    assert run_is_complete("slots", "sobol", 0, budget=1000, **kw)
+    assert not run_is_complete("slots", "sobol", 1, budget=1000, **kw)
+    assert run_is_complete("slots", "qnehvi", 0, budget=200, backend="numpy", **kw)
+    assert not run_is_complete("slots", "qnehvi", 0, budget=200, backend="botorch", **kw)

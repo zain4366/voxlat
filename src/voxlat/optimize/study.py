@@ -33,6 +33,7 @@ __all__ = [
     "METHODS",
     "study_dir",
     "run_one",
+    "run_is_complete",
     "load_runs",
     "hv_curves",
     "combined_front",
@@ -106,6 +107,32 @@ def run_one(layout: str, method: str, seed: int, *, budget: int | None = None, p
     problem.close()
     LOG.info("%s/%s seed %d: %d expensive evaluations in %.0f s", layout, method, seed, problem.n_expensive, wall)
     return path
+
+
+def run_is_complete(layout: str, method: str, seed: int, *, root: str | Path | None = None, pop_size: int = 100,
+                    n_gen: int = 100, budget: int | None = None, backend: str = "auto", **_: Any) -> bool:
+    """True if <method>_s<seed>.json is a finished run with the SAME budget settings (and, for qNEHVI, the
+    same resolved backend) - so stale results from other budgets (e.g. the sandbox runs shipped with the
+    repo) are redone by ``--skip-done`` instead of being kept."""
+    meta_path = study_dir(layout, root) / f"{method}_s{seed}.json"
+    if not meta_path.is_file():
+        return False
+    try:
+        m = json.loads(meta_path.read_text())
+    except (OSError, ValueError):
+        return False
+    if m.get("status") != "done":
+        return False
+    if method == "nsga2":
+        return m.get("pop_size") == pop_size and m.get("n_gen") == n_gen
+    if m.get("budget") != (budget or 200) or int(m.get("n_expensive", 0)) < (budget or 200):
+        return False
+    if method == "qnehvi":
+        from voxlat.optimize.algorithms import have_botorch
+
+        want = ("botorch" if have_botorch() else "numpy") if backend == "auto" else backend
+        return m.get("bo_backend") == want
+    return True
 
 
 # =============================================================================
