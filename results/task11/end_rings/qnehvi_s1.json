@@ -121,13 +121,14 @@
   "n_init": 32,
   "q": 4,
   "status": "done",
-  "wall_time_s": 538.8826746930026,
+  "wall_time_s": 14590.682979100035,
   "n_expensive": 200,
-  "bo_backend": "numpy",
+  "bo_backend": "botorch",
   "bo_iterations": 42,
   "bo_timings": {
-    "model_fit_and_acq": 391.74547157500274,
-    "evaluation": 146.92769990700617
+    "model_fit_and_acq": 14169.867964100034,
+    "evaluation": 415.1065206999774,
+    "botorch_fallbacks": 0
   },
   "n_proposals": 200,
   "run_record": {
@@ -159,13 +160,13 @@
     },
     "params_json": "{\"flow_rate\": null, \"layout\": \"end_rings\", \"model_options\": {}, \"spec\": {\"L\": [4, 2], \"a_z\": [0, 0], \"fixed\": {\"a_z\": 1.0}, \"rho\": [8, 4], \"w\": [8, 4]}}",
     "voxlat_version": "0.1.0",
-    "git_hash": "44597dde2151+dirty",
+    "git_hash": "fa47f6b68e62+dirty",
     "resolution": null,
-    "wall_time_s": 538.8826746930026,
-    "timestamp_utc": "2026-10-11T01:59:24+00:00",
-    "python": "3.13.16",
-    "numpy": "2.5.3",
-    "platform": "Linux-6.18.44-fc-v114-x86_64-with-glibc2.39",
+    "wall_time_s": 14590.682979100035,
+    "timestamp_utc": "2026-10-14T13:17:19+00:00",
+    "python": "3.13.7",
+    "numpy": "2.5.4",
+    "platform": "Windows-11",
     "extra": {
       "method": "qnehvi",
       "seed": 1

@@ -117,12 +117,12 @@
     "L_3_1"
   ],
   "anchors": true,
-  "pop_size": 50,
-  "n_gen": 40,
+  "pop_size": 100,
+  "n_gen": 100,
   "status": "done",
-  "wall_time_s": 1461.8482622810006,
-  "n_expensive": 2000,
-  "n_proposals": 2000,
+  "wall_time_s": 20863.690795200004,
+  "n_expensive": 10000,
+  "n_proposals": 10000,
   "run_record": {
     "params": {
       "layout": "slots",
@@ -152,13 +152,13 @@
     },
     "params_json": "{\"flow_rate\": null, \"layout\": \"slots\", \"model_options\": {}, \"spec\": {\"L\": [4, 2], \"a_z\": [0, 0], \"fixed\": {\"a_z\": 1.0}, \"rho\": [8, 4], \"w\": [8, 4]}}",
     "voxlat_version": "0.1.0",
-    "git_hash": "44597dde2151+dirty",
+    "git_hash": "71060880c1a2+dirty",
     "resolution": null,
-    "wall_time_s": 1461.8482622810006,
-    "timestamp_utc": "2026-10-11T00:11:05+00:00",
-    "python": "3.13.16",
-    "numpy": "2.5.3",
-    "platform": "Linux-6.18.44-fc-v114-x86_64-with-glibc2.39",
+    "wall_time_s": 20863.690795200004,
+    "timestamp_utc": "2026-10-11T15:33:23+00:00",
+    "python": "3.13.7",
+    "numpy": "2.5.4",
+    "platform": "Windows-11",
     "extra": {
       "method": "nsga2",
       "seed": 3
