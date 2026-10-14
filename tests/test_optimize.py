@@ -383,10 +383,10 @@ def test_anchor_designs_are_uniform_corners_and_feasible(problem):
             assert np.ptp(nets[n]) < 1e-12  # uniform fields
         seen.add((round(nets["rho"].mean(), 3), round(nets["w"].mean(), 3)))
     assert {(0.2, 0.0), (0.5, 0.0), (0.2, 1.0), (0.5, 1.0), (0.35, 0.0)} <= seen
-    # dense diamond at the smallest cell is lifted to L_min(1, 0.5) = 2.16 mm by the repair
+    # dense diamond at the smallest cell is lifted to 1.01 L_min(1, 0.5) = 2.18 mm by the repair
     Ls = [par.control_nets(x)["L"].mean() for x in A if par.control_nets(x)["w"].mean() == 1.0
           and par.control_nets(x)["rho"].mean() == 0.5]
-    assert min(Ls) == pytest.approx(2.16e-3, rel=0.01)
+    assert min(Ls) == pytest.approx(1.01 * 2.16e-3, rel=0.005)  # (1 + cell_margin) L_min
 
 
 def test_run_is_complete_rejects_other_budgets(tmp_path):
@@ -396,7 +396,10 @@ def test_run_is_complete_rejects_other_budgets(tmp_path):
 
     d = study_dir("slots", tmp_path)
 
+    from voxlat.optimize.parameterization import DEFAULT_CONSTRAINTS
+
     def put(name, **meta):
+        meta.setdefault("settings", {"constraints": DEFAULT_CONSTRAINTS})
         (d / f"{name}.json").write_text(json.dumps(meta))
 
     put("nsga2_s0", status="done", pop_size=100, n_gen=100, n_expensive=10000)
@@ -414,6 +417,9 @@ def test_run_is_complete_rejects_other_budgets(tmp_path):
     assert not run_is_complete("slots", "sobol", 1, budget=1000, **kw)
     assert run_is_complete("slots", "qnehvi", 0, budget=200, backend="numpy", **kw)
     assert not run_is_complete("slots", "qnehvi", 0, budget=200, backend="botorch", **kw)
+    # finished with another cell-size rule (the first study: coarse table, no margin, no valley screen) -> redo
+    put("sobol_s2", status="done", budget=1000, n_expensive=1000, settings={})
+    assert not run_is_complete("slots", "sobol", 2, budget=1000, **kw)
 
 
 class _Interrupt(Exception):
@@ -486,3 +492,28 @@ def test_interrupted_run_resumes_from_checkpoint(method, tmp_path, monkeypatch):
         ref = [r for r in load_checkpoint(tmp_path / "ref" / "end_rings" / "sobol_s0.csv.gz") if r["expensive"]]
         np.testing.assert_allclose([r["thermal_resistance"] for r in ev], [r["thermal_resistance"] for r in ref],
                                    rtol=1e-6)
+
+
+@needs_models
+def test_valley_screen_rejects_pinch_neck_blends_and_repair_moves_out(problem):
+    """Designs with cells on a pinch-neck valley are infeasible; the repair polarizes w out of the valley band,
+    and repaired designs pass a direct n = 48 check on their tightest blend cells."""
+    from voxlat.geometry import TPMSParams, check_manufacturable
+
+    par = problem.par
+    assert par.constraints["table"] == "fine" and par.constraints["valley_wall"] == 0.09
+    # w 0.75 / rho* 0.21 everywhere: on a valley (direct check: 0.11 mm wall at L 5.3 mm), L_min_fine < 6 mm
+    nets = {"rho": np.full((8, 4), 0.21), "w": np.full((8, 4), 0.752), "L": np.full((4, 2), 5.6e-3)}
+    x0 = par.x_from_control_nets(nets)
+    assert par.cheap_constraints(x0)["cell_size"] > 0
+    rep = check_manufacturable(TPMSParams.from_design(0.752, 0.21, 1.0), 5.6e-3, n=48)
+    assert not rep.ok  # the screen is right to reject it
+    y = par.repair(x0)
+    assert par.cheap_feasible_batch(y[None])[0]
+    w_new = float(par.control_nets(y)["w"].min())
+    assert w_new > 0.85  # polarized toward diamond, out of the valley band
+    assert check_manufacturable(TPMSParams.from_design(w_new, 0.21, 1.0), 5.6e-3, n=48).ok
+    rng = np.random.default_rng(7)
+    Y = par.repair_batch(rng.random((128, par.n_var)))
+    ok = par.cheap_feasible_batch(Y)
+    assert ok.mean() > 0.8

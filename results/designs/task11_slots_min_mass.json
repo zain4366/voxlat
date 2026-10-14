@@ -387,20 +387,20 @@
   }
  },
  "metrics_nominal_flow": {
-  "thermal_resistance": 0.023641889298749687,
-  "R_active": 0.016093126025432426,
-  "T_wall_max": 341.35425476003724,
-  "T_out": 327.42302996670116,
-  "delta_p": 2773.6233483222477,
-  "pump_power": 0.462270558053708,
+  "thermal_resistance": 0.023641889298781724,
+  "R_active": 0.01609312602550064,
+  "T_wall_max": 341.3542547600619,
+  "T_out": 327.4230299667169,
+  "delta_p": 2773.62334832217,
+  "pump_power": 0.46227055805369505,
   "mass": 0.29089381670520037,
   "mass_lattice": 0.07018318832265767,
-  "min_structural_margin": 12.6345339364536,
-  "lattice_margin": 12.949332750612733,
-  "outer_wall_margin": 12.6345339364536,
+  "min_structural_margin": 12.634533936453606,
+  "lattice_margin": 12.949332750612736,
+  "outer_wall_margin": 12.634533936453606,
   "manufacturable": true,
-  "energy_balance_error": 5.78917000917476e-13,
-  "mass_balance_error": 3.9302328752599536e-15,
+  "energy_balance_error": 3.106012993700827e-12,
+  "mass_balance_error": 4.458781434346637e-14,
   "manufacturability": {
    "within_bounds": true,
    "bounds": {
@@ -410,7 +410,7 @@
     "a_z": true
    },
    "cell_size_ok": true,
-   "cell_size_ratio_min": 1.130952380952379,
+   "cell_size_ratio_min": 1.1309523809523787,
    "gradient_ok": true,
    "gradient_max": 1.784071711305013e-16,
    "gradient_limit": 0.05,
@@ -420,16 +420,16 @@
    "manufacturable": true
   },
   "diagnostics": {
-   "reynolds_median": 92.90430860636921,
-   "U_eff_mean": 14719.953795227599,
-   "fin_efficiency_mean": 0.20252443513521537,
+   "reynolds_median": 92.90430860636766,
+   "U_eff_mean": 14719.953795227526,
+   "fin_efficiency_mean": 0.20252443513521615,
    "forchheimer_number_range": [
-    0.5294242457509949,
-    0.5294242457512081
+    0.5294242457510014,
+    0.5294242457512068
    ],
    "heat_to_manifold_plenums": {
-    "inlet": 1.3225371947654718,
-    "outlet": 1.286488806724496
+    "inlet": 1.3225371947649278,
+    "outlet": 1.2864888067244882
    }
   }
  },
@@ -437,47 +437,47 @@
   {
    "flow_rate_m3s": 1.6666666666666667e-05,
    "flow_lpm": 1.0,
-   "thermal_resistance": 0.035922532651088496,
-   "R_active": 0.02868239081520168,
-   "pump_power": 0.03951012139769916,
-   "delta_p": 711.1821851585848,
+   "thermal_resistance": 0.03592253265108872,
+   "R_active": 0.028682390815214818,
+   "pump_power": 0.039510121397700056,
+   "delta_p": 711.182185158601,
    "min_structural_margin": 12.764362193077048
   },
   {
    "flow_rate_m3s": 3.3333333333333335e-05,
    "flow_lpm": 2.0,
-   "thermal_resistance": 0.026970226892264495,
-   "R_active": 0.01953881830631613,
-   "pump_power": 0.18174703347399232,
-   "delta_p": 1635.7233012659308,
-   "min_structural_margin": 12.705834976395538
+   "thermal_resistance": 0.026970226892204848,
+   "R_active": 0.01953881830626409,
+   "pump_power": 0.18174703347400273,
+   "delta_p": 1635.7233012660242,
+   "min_structural_margin": 12.705834976395534
   },
   {
    "flow_rate_m3s": 5e-05,
    "flow_lpm": 3.0,
-   "thermal_resistance": 0.023641889298749687,
-   "R_active": 0.016093126025432426,
-   "pump_power": 0.462270558053708,
-   "delta_p": 2773.6233483222477,
-   "min_structural_margin": 12.6345339364536
+   "thermal_resistance": 0.023641889298781724,
+   "R_active": 0.01609312602550064,
+   "pump_power": 0.46227055805369505,
+   "delta_p": 2773.62334832217,
+   "min_structural_margin": 12.634533936453606
   },
   {
    "flow_rate_m3s": 6.666666666666667e-05,
    "flow_lpm": 4.0,
-   "thermal_resistance": 0.021790712288757334,
-   "R_active": 0.014159765923832989,
-   "pump_power": 0.916640516961559,
-   "delta_p": 4124.882326327015,
-   "min_structural_margin": 12.550896276899458
+   "thermal_resistance": 0.021790712288772544,
+   "R_active": 0.01415976592383742,
+   "pump_power": 0.9166405169614554,
+   "delta_p": 4124.8823263265485,
+   "min_structural_margin": 12.550896276899488
   },
   {
    "flow_rate_m3s": 8.333333333333333e-05,
    "flow_lpm": 5.0,
-   "thermal_resistance": 0.020563266378969478,
-   "R_active": 0.012869491601935727,
-   "pump_power": 1.5804167320228244,
-   "delta_p": 5689.5002352821675,
-   "min_structural_margin": 12.45542539935922
+   "thermal_resistance": 0.020563266379097486,
+   "R_active": 0.012869491602051555,
+   "pump_power": 1.5804167320225757,
+   "delta_p": 5689.500235281273,
+   "min_structural_margin": 12.455425399359273
   }
  ],
  "source": {
@@ -488,13 +488,14 @@
   "selection": "minimum mass on the combined feasible front"
  },
  "manufacturability_check": {
-  "method": "Task 1 check_manufacturable at n = 48 on the most critical cells",
+  "method": "Task 1 check_manufacturable at n = 48 on the most critical cells (fine table) and the tightest blend-band cells",
   "cells": [
    {
     "w": 0.9999999999999996,
-    "rho": 0.19999999999999996,
+    "rho": 0.19999999999999993,
     "L_m": 0.0019999999999999996,
-    "L_over_Lmin_table": 1.130952380952379,
+    "L_over_Lmin_fine": 1.1309523809523783,
+    "selected_as": "smallest L/L_min",
     "ok_direct_n48": true,
     "reasons": []
    }
@@ -539,13 +540,13 @@
   },
   "params_json": "{\"label\": \"min_mass\", \"layout\": \"slots\"}",
   "voxlat_version": "0.1.0",
-  "git_hash": "fa47f6b68e62+dirty",
+  "git_hash": "8e830642a390+dirty",
   "resolution": null,
   "wall_time_s": null,
-  "timestamp_utc": "2026-10-14T14:44:01+00:00",
-  "python": "3.13.7",
-  "numpy": "2.5.4",
-  "platform": "Windows-11",
+  "timestamp_utc": "2026-10-14T15:54:14+00:00",
+  "python": "3.13.16",
+  "numpy": "2.5.3",
+  "platform": "Linux-6.18.44-fc-v114-x86_64-with-glibc2.39",
   "extra": {}
  }
 }

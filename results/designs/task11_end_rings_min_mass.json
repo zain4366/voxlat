@@ -387,20 +387,20 @@
   }
  },
  "metrics_nominal_flow": {
-  "thermal_resistance": 0.010535282132064828,
-  "R_active": 0.010535282132064828,
-  "T_wall_max": 331.2621672416899,
-  "T_out": 327.42302996670753,
-  "delta_p": 98.43453402380707,
-  "pump_power": 0.016405755670634514,
+  "thermal_resistance": 0.010535282132200735,
+  "R_active": 0.010535282132200735,
+  "T_wall_max": 331.26216724179454,
+  "T_out": 327.423029966702,
+  "delta_p": 98.43453402380791,
+  "pump_power": 0.016405755670634653,
   "mass": 0.2956998167052004,
   "mass_lattice": 0.07498918832265766,
-  "min_structural_margin": 13.32194790726922,
-  "lattice_margin": 13.32194790726922,
+  "min_structural_margin": 13.321947907269218,
+  "lattice_margin": 13.321947907269218,
   "outer_wall_margin": 280.48501190312254,
   "manufacturable": true,
-  "energy_balance_error": 9.111187994546658e-13,
-  "mass_balance_error": 3.1170812458958252e-15,
+  "energy_balance_error": 3.7959592179516216e-13,
+  "mass_balance_error": 6.5052130349130266e-15,
   "manufacturability": {
    "within_bounds": true,
    "bounds": {
@@ -420,12 +420,12 @@
    "manufacturable": true
   },
   "diagnostics": {
-   "reynolds_median": 19.84722140837447,
-   "U_eff_mean": 11855.250192493468,
-   "fin_efficiency_mean": 0.2397065566694586,
+   "reynolds_median": 19.847221408374605,
+   "U_eff_mean": 11855.250192493471,
+   "fin_efficiency_mean": 0.23970655666945853,
    "forchheimer_number_range": [
-    0.11310132309259714,
-    0.11310132309260285
+    0.11310132309259648,
+    0.11310132309260314
    ],
    "heat_to_manifold_plenums": {
     "inlet": 0.0,
@@ -437,47 +437,47 @@
   {
    "flow_rate_m3s": 1.6666666666666667e-05,
    "flow_lpm": 1.0,
-   "thermal_resistance": 0.021188264981114716,
-   "R_active": 0.021188264981114716,
-   "pump_power": 0.0016993820719815105,
-   "delta_p": 30.58887729566719,
+   "thermal_resistance": 0.021188264981112207,
+   "R_active": 0.021188264981112207,
+   "pump_power": 0.0016993820719815073,
+   "delta_p": 30.588877295667128,
    "min_structural_margin": 13.32520295426454
   },
   {
    "flow_rate_m3s": 3.3333333333333335e-05,
    "flow_lpm": 2.0,
-   "thermal_resistance": 0.013228807056075813,
-   "R_active": 0.013228807056075813,
-   "pump_power": 0.007044487626326155,
-   "delta_p": 63.400388636935396,
-   "min_structural_margin": 13.323628550089115
+   "thermal_resistance": 0.013228807056249148,
+   "R_active": 0.013228807056249148,
+   "pump_power": 0.0070444876263262,
+   "delta_p": 63.400388636935794,
+   "min_structural_margin": 13.323628550089113
   },
   {
    "flow_rate_m3s": 5e-05,
    "flow_lpm": 3.0,
-   "thermal_resistance": 0.010535282132064828,
-   "R_active": 0.010535282132064828,
-   "pump_power": 0.016405755670634514,
-   "delta_p": 98.43453402380707,
-   "min_structural_margin": 13.32194790726922
+   "thermal_resistance": 0.010535282132200735,
+   "R_active": 0.010535282132200735,
+   "pump_power": 0.016405755670634653,
+   "delta_p": 98.43453402380791,
+   "min_structural_margin": 13.321947907269218
   },
   {
    "flow_rate_m3s": 6.666666666666667e-05,
    "flow_lpm": 4.0,
-   "thermal_resistance": 0.009147973477447462,
-   "R_active": 0.009147973477447462,
-   "pump_power": 0.030153625212506585,
-   "delta_p": 135.69131345627963,
-   "min_structural_margin": 13.320161106345259
+   "thermal_resistance": 0.009147973477451818,
+   "R_active": 0.009147973477451818,
+   "pump_power": 0.03015362521250647,
+   "delta_p": 135.6913134562791,
+   "min_structural_margin": 13.320161106345257
   },
   {
    "flow_rate_m3s": 8.333333333333333e-05,
    "flow_lpm": 5.0,
-   "thermal_resistance": 0.008283380100273205,
-   "R_active": 0.008283380100273205,
-   "pump_power": 0.04865853525954292,
-   "delta_p": 175.1707269343545,
-   "min_structural_margin": 13.31826823291154
+   "thermal_resistance": 0.008283380100296016,
+   "R_active": 0.008283380100296016,
+   "pump_power": 0.048658535259542994,
+   "delta_p": 175.17072693435478,
+   "min_structural_margin": 13.318268232911539
   }
  ],
  "source": {
@@ -488,13 +488,14 @@
   "selection": "minimum mass on the combined feasible front"
  },
  "manufacturability_check": {
-  "method": "Task 1 check_manufacturable at n = 48 on the most critical cells",
+  "method": "Task 1 check_manufacturable at n = 48 on the most critical cells (fine table) and the tightest blend-band cells",
   "cells": [
    {
     "w": 0.9999999999999996,
     "rho": 0.19999999999999993,
     "L_m": 0.0019999999999999996,
-    "L_over_Lmin_table": 1.1309523809523787,
+    "L_over_Lmin_fine": 1.1309523809523783,
+    "selected_as": "smallest L/L_min",
     "ok_direct_n48": true,
     "reasons": []
    }
@@ -539,13 +540,13 @@
   },
   "params_json": "{\"label\": \"min_mass\", \"layout\": \"end_rings\"}",
   "voxlat_version": "0.1.0",
-  "git_hash": "fa47f6b68e62+dirty",
+  "git_hash": "8e830642a390+dirty",
   "resolution": null,
   "wall_time_s": null,
-  "timestamp_utc": "2026-10-14T14:44:38+00:00",
-  "python": "3.13.7",
-  "numpy": "2.5.4",
-  "platform": "Windows-11",
+  "timestamp_utc": "2026-10-14T15:55:03+00:00",
+  "python": "3.13.16",
+  "numpy": "2.5.3",
+  "platform": "Linux-6.18.44-fc-v114-x86_64-with-glibc2.39",
   "extra": {}
  }
 }

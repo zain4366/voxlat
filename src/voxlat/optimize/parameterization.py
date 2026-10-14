@@ -69,9 +69,17 @@ __all__ = [
     "clamped_bspline_basis",
     "grading_gradient_max",
     "FIELD_NAMES",
+    "DEFAULT_CONSTRAINTS",
 ]
 
 FIELD_NAMES = ("rho", "w", "L", "a_z")
+
+# Cell-size constraint used inside the optimization loop (Task 11, after the first full run):
+#   table "fine": Task 11 fine-w morphology table (w step 0.025) instead of the Task 1 table (0.125);
+#   cell_margin: L >= (1 + margin) L_min - covers interpolation between table nodes;
+#   valley_wall: reject cells in a table quad touching a pinch-neck valley (wall_min / L below this at a corner).
+# {"table": "coarse", "cell_margin": 0.0, "valley_wall": None} reproduces the first study.
+DEFAULT_CONSTRAINTS = {"table": "fine", "cell_margin": 0.01, "valley_wall": 0.09}
 
 
 # =============================================================================
@@ -182,10 +190,10 @@ class FastMinCellSize:
     """Vectorized L_min(w, rho) - the same bilinear interpolation of the Task 1 morphology table as
     ``geometry.min_cell_size`` (uniform table grid), ~20x faster than RegularGridInterpolator."""
 
-    def __init__(self, cfg: Any):
+    def __init__(self, cfg: Any, fine: bool = False):
         from voxlat.geometry.tpms import load_morphology_table
 
-        tab = load_morphology_table()
+        tab = load_morphology_table(fine)
         self.w, self.r = np.asarray(tab.w, float), np.asarray(tab.rho, float)
         if not (np.allclose(np.diff(self.w), self.w[1] - self.w[0]) and np.allclose(np.diff(self.r), self.r[1] - self.r[0])):
             raise ValueError("morphology table grid is not uniform")
@@ -193,6 +201,17 @@ class FastMinCellSize:
         self.p = np.asarray(tab.data["pore_throat"], float)
         self.t_min = cfg.manufacturing.min_wall_thickness
         self.p_min = cfg.manufacturing.min_pore_size
+
+    def quad_min_wall(self, w: Any, rho: Any) -> np.ndarray:
+        """Smallest table wall_min/L at the 4 corners of the table quad containing each (w, rho) - the
+        valley screen: pinch necks are narrow curves in (w, rho) on which the wall vanishes, so a cell whose quad
+        touches one cannot be trusted to the interpolated value."""
+        w = np.clip(np.asarray(w, float), self.w[0], self.w[-1])
+        r = np.clip(np.asarray(rho, float), self.r[0], self.r[-1])
+        i = np.minimum(((w - self.w[0]) / (self.w[1] - self.w[0])).astype(np.intp), len(self.w) - 2)
+        j = np.minimum(((r - self.r[0]) / (self.r[1] - self.r[0])).astype(np.intp), len(self.r) - 2)
+        T = self.t
+        return np.minimum(np.minimum(T[i, j], T[i + 1, j]), np.minimum(T[i, j + 1], T[i + 1, j + 1]))
 
     def __call__(self, w: Any, rho: Any) -> np.ndarray:
         w = np.clip(np.asarray(w, float), self.w[0], self.w[-1])
@@ -234,8 +253,9 @@ def grading_gradient_max(model: Any, rho: np.ndarray, L: np.ndarray) -> float:
 class GradingParameterization:
     """Maps unit design vectors x in [0, 1]^n_var to cell fields on ``model.grid``."""
 
-    def __init__(self, model: Any, spec: GradingSpec | None = None):
+    def __init__(self, model: Any, spec: GradingSpec | None = None, constraints: Mapping[str, Any] | None = None):
         self.model = model
+        self.constraints = dict(DEFAULT_CONSTRAINTS if constraints is None else constraints)
         self.cfg = model.cfg
         self.spec = spec or GradingSpec()
         g = model.grid
@@ -257,7 +277,10 @@ class GradingParameterization:
                            if model.options.gradient_limit is None else model.options.gradient_limit)
         self._lat = g.lattice
         self._supp: dict[str, np.ndarray] = {}
-        self._lmin = FastMinCellSize(self.cfg)
+        c = self.constraints
+        self._lmin_table = FastMinCellSize(self.cfg, fine=c["table"] == "fine")
+        self._margin = float(c["cell_margin"])
+        self._valley = None if c.get("valley_wall") is None else float(c["valley_wall"])
         self._lat_flat = np.flatnonzero(g.lattice.ravel())
         self._fa: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None
 
@@ -354,9 +377,23 @@ class GradingParameterization:
             return np.zeros(len(rho))
         return np.max(np.abs(rho[:, r] - rho[:, l]) / d * (0.5 * (L[:, l] + L[:, r])), axis=1)
 
+    def _lmin(self, w: np.ndarray, rho: np.ndarray) -> np.ndarray:
+        """Effective cell-size limit (1 + cell_margin) L_min(w, rho) of the configured table."""
+        return (1.0 + self._margin) * self._lmin_table(w, rho)
+
+    def _valley_mask(self, w: np.ndarray, rho: np.ndarray) -> np.ndarray:
+        """True where a cell lies in a table quad touching a pinch-neck valley (False everywhere if disabled)."""
+        if self._valley is None:
+            return np.zeros(np.shape(w), bool)
+        return self._lmin_table.quad_min_wall(w, rho) < self._valley
+
     def _lmin_batch(self, w: np.ndarray, rho: np.ndarray) -> np.ndarray:
         idx = self._lat_flat
         return self._lmin(np.clip(w[:, idx], 0.0, 1.0), np.clip(rho[:, idx], 0.15, 0.55))
+
+    def _valley_batch(self, w: np.ndarray, rho: np.ndarray) -> np.ndarray:
+        idx = self._lat_flat
+        return self._valley_mask(np.clip(w[:, idx], 0.0, 1.0), np.clip(rho[:, idx], 0.15, 0.55))
 
     def gradient_max(self, x: Any, F: Mapping[str, np.ndarray] | None = None) -> float:
         if F is not None:
@@ -404,13 +441,16 @@ class GradingParameterization:
                     F = self.fields_batch(Xc[idx], ("rho", "w", "L"))
                     Lm = self._lmin_batch(F["w"], F["rho"])
                     Lc = F["L"][:, self._lat_flat]
+                    vmask = self._valley_batch(F["w"], F["rho"])  # cells on a pinch-neck valley
                     has = np.any(Lm * (1.0 + safety) > Lc, axis=1)
                     deficit = Lm * (1.0 + 2.0 * safety) - Lc
-                    pol = has & (wpass[idx] < w_passes) if "w" in self.active else np.zeros_like(has)
-                    if pol.any():  # step 1: polarize the blend controls over violating cells
+                    bad_cells = (deficit > 0) | vmask
+                    has_v = vmask.any(axis=1)
+                    pol = (has | has_v) & (wpass[idx] < w_passes) if "w" in self.active else np.zeros_like(has)
+                    if pol.any():  # step 1: polarize the blend controls over violating / valley cells
                         rows = np.flatnonzero(pol)
                         sw = self._slices["w"]
-                        touch = (np.where(deficit[rows] > 0, 1.0, 0.0) @ self._support("w")) > 0  # (r, n_w)
+                        touch = (np.where(bad_cells[rows], 1.0, 0.0) @ self._support("w")) > 0  # (r, n_w)
                         xw = Xc[idx[rows], sw]
                         # common target per design: the majority type of the touched controls (a G-D
                         # transition itself crosses the infeasible blend band, so polarizing each control
@@ -450,11 +490,15 @@ class GradingParameterization:
         return X
 
     def cheap_constraints_batch(self, X: Any) -> tuple[np.ndarray, np.ndarray]:
-        """(g_gradient, g_cell_size) per design, g <= 0 feasible."""
+        """(g_gradient, g_cell_size) per design, g <= 0 feasible.
+
+        g_cell_size = max(1 - min L / ((1 + margin) L_min), 1e-3 x number of valley cells): positive if any
+        cell is too small OR lies on a pinch-neck valley."""
         F = self.fields_batch(X, ("rho", "w", "L"))
         ratio = np.min(F["L"][:, self._lat_flat] / self._lmin_batch(F["w"], F["rho"]), axis=1)
+        n_valley = self._valley_batch(F["w"], F["rho"]).sum(axis=1)
         G = self._gradient_batch(F["rho"], F["L"])
-        return G / self.limit - 1.0, 1.0 - ratio
+        return G / self.limit - 1.0, np.maximum(1.0 - ratio, 1e-3 * n_valley)
 
     def cheap_feasible_batch(self, X: Any, chunk: int = 256) -> np.ndarray:
         X = np.atleast_2d(np.asarray(X, float))
@@ -467,9 +511,11 @@ class GradingParameterization:
     def cheap_constraints(self, x: Any, F: Mapping[str, np.ndarray] | None = None) -> dict[str, float]:
         """g <= 0 feasible: 'gradient' = G/limit - 1, 'cell_size' = 1 - min(L / L_min) (lattice cells)."""
         if F is not None:
-            ratio = float(np.min(F["L"][self._lat] / self._L_min(F)))
+            lat = self._lat
+            ratio = float(np.min(F["L"][lat] / self._L_min(F)))
+            n_valley = int(self._valley_mask(np.clip(F["w"][lat], 0, 1), np.clip(F["rho"][lat], 0.15, 0.55)).sum())
             G = grading_gradient_max(self.model, F["rho"], F["L"])
-            return {"gradient": G / self.limit - 1.0, "cell_size": 1.0 - ratio}
+            return {"gradient": G / self.limit - 1.0, "cell_size": max(1.0 - ratio, 1e-3 * n_valley)}
         gg, gc = self.cheap_constraints_batch(np.asarray(x, float).ravel()[None])
         return {"gradient": float(gg[0]), "cell_size": float(gc[0])}
 

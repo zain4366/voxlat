@@ -38,6 +38,7 @@ from voxlat.optimize.study import (  # noqa: E402
     hv_curves,
     load_runs,
     representative_designs,
+    rescreen_cell_size,
     x_of,
 )
 from voxlat.utils import load_config, results_dir, save_figure  # noqa: E402
@@ -87,13 +88,18 @@ def load_baselines() -> tuple[pd.DataFrame, dict]:
     return fr, sel
 
 
-def load_uniform() -> pd.DataFrame:
-    """Uniform gyroid / diamond references on both layouts (scripts/task11_uniform_references.py), fronts only."""
+def load_uniform(margin: float = 0.01, fine: bool = True) -> pd.DataFrame:
+    """Uniform gyroid / diamond references on both layouts (scripts/task11_uniform_references.py), fronts only,
+    screened with the same cell-size rule as the optimized designs (L >= (1 + margin) L_min_fine)."""
+    from voxlat.geometry import min_cell_size
+
     p = results_dir() / "task11_uniform_refs.csv"
     if not p.is_file():
         return pd.DataFrame(columns=["layout", "family", "thermal_resistance", "pump_power", "mass"])
     u = pd.read_csv(p)
-    u = u[u["feasible"].astype(bool)]
+    u["cell_ratio_fine"] = u["L"] / np.asarray(min_cell_size(u["w"].to_numpy(), u["rho"].to_numpy(), fine=fine))
+    # (uniform G / D only: w = 0, 1 are free of valleys)
+    u = u[u["feasible"].astype(bool) & (u["cell_ratio_fine"] >= 1.0 + margin)]
     keep = []
     for _, g in u.groupby(["layout", "family"]):
         keep.append(g[pareto_mask(g[["thermal_resistance", "pump_power", "mass"]].to_numpy(float))])
@@ -226,28 +232,38 @@ def design_maps(layout: str, designs: dict[str, tuple[np.ndarray, dict]]) -> Non
     save_figure(fig, f"task11_designs_{layout}")
 
 
-def critical_cell_check(out: dict, n_cells: int = 3) -> dict:
-    """Direct Task 1 check_manufacturable (n = 48) on the cells with the smallest L / L_min."""
+def critical_cell_check(out: dict, n_cells: int = 3, n_blend: int = 3) -> dict:
+    """Direct Task 1 check_manufacturable (n = 48) on the cells with the smallest L / L_min (fine table), plus
+    the tightest cells inside the blend band 0.3 < w < 0.9 (where pinch necks live)."""
     from voxlat.geometry import TPMSParams, check_manufacturable, min_cell_size
 
     f = out["fields"]
     lat = f.grid.lattice
     w, rho, L = f.w[lat], f.rho[lat], f.L[lat]
-    ratio = L / np.asarray(min_cell_size(np.clip(w, 0, 1), rho))
-    order = np.argsort(ratio)
+    ratio = L / np.asarray(min_cell_size(np.clip(w, 0, 1), rho, fine=True))
+    band = (w > 0.3) & (w < 0.9)
     cells, seen = [], set()
-    for k in order:
-        key = (round(w[k], 3), round(rho[k], 3), round(L[k] * 1e4))
-        if key in seen:
-            continue
-        seen.add(key)
-        rep = check_manufacturable(TPMSParams.from_design(float(np.clip(w[k], 0, 1)), float(rho[k]), 1.0), float(L[k]), n=48)
-        cells.append({"w": float(w[k]), "rho": float(rho[k]), "L_m": float(L[k]), "L_over_Lmin_table": float(ratio[k]),
-                      "ok_direct_n48": bool(rep.ok), "reasons": list(getattr(rep, "reasons", []))})
-        if len(cells) >= n_cells:
-            break
-    return {"method": "Task 1 check_manufacturable at n = 48 on the most critical cells", "cells": cells,
-            "all_ok": all(c["ok_direct_n48"] for c in cells)}
+
+    def visit(order, limit, tag):
+        k_done = 0
+        for k in order:
+            key = (round(w[k], 3), round(rho[k], 3), round(L[k] * 1e4))
+            if key in seen:
+                continue
+            seen.add(key)
+            rep = check_manufacturable(TPMSParams.from_design(float(np.clip(w[k], 0, 1)), float(rho[k]), 1.0),
+                                       float(L[k]), n=48)
+            cells.append({"w": float(w[k]), "rho": float(rho[k]), "L_m": float(L[k]), "L_over_Lmin_fine": float(ratio[k]),
+                          "selected_as": tag, "ok_direct_n48": bool(rep.ok), "reasons": list(getattr(rep, "reasons", []))})
+            k_done += 1
+            if k_done >= limit:
+                break
+
+    visit(np.argsort(ratio), n_cells, "smallest L/L_min")
+    bi = np.flatnonzero(band)
+    visit(bi[np.argsort(ratio[bi])], n_blend, "blend band 0.3<w<0.9")
+    return {"method": "Task 1 check_manufacturable at n = 48 on the most critical cells (fine table) and the tightest "
+                      "blend-band cells", "cells": cells, "all_ok": all(c["ok_direct_n48"] for c in cells)}
 
 
 def main(argv=None) -> None:
@@ -256,16 +272,31 @@ def main(argv=None) -> None:
     ap.add_argument("--layouts", nargs="+", default=["slots", "end_rings"])
     ap.add_argument("--no-designs", action="store_true")
     ap.add_argument("--bo-budget", type=int, default=200)
+    ap.add_argument("--cell-margin", type=float, default=0.01,
+                    help="re-screen: require L >= (1 + margin) L_min in every cell (default 0.01)")
+    ap.add_argument("--coarse-table", action="store_true",
+                    help="re-screen with the coarse Task 1 table instead of the fine-w table")
     a = ap.parse_args(argv)
     space = ObjectiveSpace()
     fr, sel = load_baselines()
-    uni = load_uniform()
+    uni = load_uniform(a.cell_margin, fine=not a.coarse_table)
+    screen_rows = []
     runs, curves, run_rows, fronts, eqp, reps = {}, {}, [], {}, [], []
     for layout in a.layouts:
         df = load_runs(layout, a.root)
         if df.empty:
             print(f"no runs for {layout}")
             continue
+        df = rescreen_cell_size(df, layout, margin=a.cell_margin, fine=not a.coarse_table)
+        for (m, run), g in df.groupby(["method", "run"]):
+            e = g[g["expensive"].astype(bool)]
+            fc = combined_front(e.assign(feasible=e["feasible_coarse"]), space) if e["feasible_coarse"].any() else e.iloc[:0]
+            screen_rows.append({"layout": layout, "method": m, "run": run, "expensive": len(e),
+                                "feasible_coarse": int(e["feasible_coarse"].sum()), "feasible_fine": int(e["feasible"].sum()),
+                                "coarse_front": len(fc),
+                                "coarse_front_rejected_fine": int(((fc["cell_ratio_fine"] < 1.0 + a.cell_margin)
+                                                                   | (fc["valley_cells"] > 0)).sum()),
+                                "coarse_front_valley": int((fc["valley_cells"] > 0).sum())})
         runs[layout] = df
         n_max = int(df[df["expensive"]].groupby("run").size().max())
         cps = sorted(set(np.unique(np.round(np.geomspace(4, n_max, 60)).astype(int))) | {50, 100, a.bo_budget, n_max})
@@ -295,6 +326,7 @@ def main(argv=None) -> None:
         eqp.append(t)
     if not runs:
         return
+    pd.DataFrame(screen_rows).to_csv(results_dir() / "task11_rescreen.csv", index=False)
     hv = pd.concat(curves.values(), ignore_index=True)
     hv.to_csv(results_dir() / "task11_hv_curves.csv", index=False, float_format="%.6g")
     rr = pd.DataFrame(run_rows)

@@ -35,6 +35,7 @@ __all__ = [
     "run_one",
     "run_is_complete",
     "checkpoint_status",
+    "rescreen_cell_size",
     "load_checkpoint",
     "load_runs",
     "hv_curves",
@@ -94,6 +95,11 @@ def load_checkpoint(csv_path: str | Path) -> list[dict[str, Any]]:
 
 
 def _same_settings(m: Mapping[str, Any], method: str, pop_size: int, n_gen: int, budget: int | None) -> bool:
+    from voxlat.optimize.parameterization import DEFAULT_CONSTRAINTS
+
+    legacy = {"table": "coarse", "cell_margin": 0.0, "valley_wall": None}
+    if (m.get("settings") or {}).get("constraints", legacy) != DEFAULT_CONSTRAINTS:
+        return False  # run made with another cell-size rule (e.g. the first study) -> redo
     if method == "nsga2":
         return m.get("pop_size") == pop_size and m.get("n_gen") == n_gen
     return m.get("budget") == (budget or 200)
@@ -188,9 +194,11 @@ def run_is_complete(layout: str, method: str, seed: int, *, root: str | Path | N
         return False
     if m.get("status") != "done":
         return False
+    if not _same_settings(m, method, pop_size, n_gen, budget):
+        return False
     if method == "nsga2":
-        return m.get("pop_size") == pop_size and m.get("n_gen") == n_gen
-    if m.get("budget") != (budget or 200) or int(m.get("n_expensive", 0)) < (budget or 200):
+        return True
+    if int(m.get("n_expensive", 0)) < (budget or 200):
         return False
     if method == "qnehvi":
         from voxlat.optimize.algorithms import have_botorch
@@ -311,6 +319,46 @@ def equal_pump_power(front: pd.DataFrame, baselines: pd.DataFrame, caps: Sequenc
                                improvement_pct_mass_le=100 * (1 - bm["thermal_resistance"] / b["thermal_resistance"]))
             rows.append(row)
     return pd.DataFrame(rows)
+
+
+def rescreen_cell_size(df: pd.DataFrame, layout: str, *, margin: float = 0.01, fine: bool = True,
+                       valley_wall: float | None = 0.09, chunk: int = 256) -> pd.DataFrame:
+    """Re-check L >= (1 + margin) L_min(w, rho*) in every lattice cell of every evaluated design.
+
+    The optimization screened cells with the coarse Task 1 table (w step 0.125). Blends have pinch-neck spikes
+    of L_min between those w nodes (Task 1 open issues 1-2), which the optimizer can exploit; ``fine=True``
+    uses the 5x finer w table, and ``margin`` covers the remaining interpolation error between table nodes
+    (a direct n = 48 check at L = L_min_table found throats 0.1 % below the limit).
+    ``valley_wall``: the minimum wall of blends vanishes on narrow curves ("valleys", wall_min/L ~ 1 voxel in the
+    fine table) that no interpolation resolves, and a graded field crossing one has a near-zero wall somewhere; a
+    design is rejected if any lattice cell lies in a fine-table quad with a corner below ``valley_wall`` (0.09 =
+    ~4 voxels at n = 48). Adds ``cell_ratio_fine`` (min L / L_min_fine), ``valley_cells`` (count), keeps the
+    original flag as ``feasible_coarse`` and narrows ``feasible``."""
+    from voxlat.optimize.parameterization import FastMinCellSize
+
+    out = df.copy()
+    out["feasible_coarse"] = out["feasible"].astype(bool)
+    ratio = np.full(len(out), np.nan)
+    valley = np.zeros(len(out), dtype=np.int64)
+    xcols = sorted((c for c in out.columns if c.startswith("x") and c[1:].isdigit()), key=lambda c: int(c[1:]))
+    sel = np.flatnonzero(out["expensive"].astype(bool).to_numpy() & out[xcols].notna().all(axis=1).to_numpy())
+    problem = JacketProblem(ProblemSettings(layout=layout))
+    par = problem.par
+    lmin = FastMinCellSize(problem.model.cfg, fine=fine)
+    lat = par._lat_flat
+    X = out[xcols].to_numpy(float)
+    for a0 in range(0, len(sel), chunk):
+        idx = sel[a0:a0 + chunk]
+        F = par.fields_batch(X[idx], ("rho", "w", "L"))
+        wc, rc = np.clip(F["w"][:, lat], 0.0, 1.0), np.clip(F["rho"][:, lat], 0.15, 0.55)
+        Lm = lmin(wc, rc)
+        ratio[idx] = np.min(F["L"][:, lat] / Lm, axis=1)
+        if valley_wall is not None:
+            valley[idx] = np.sum(lmin.quad_min_wall(wc, rc) < valley_wall, axis=1)
+    out["cell_ratio_fine"] = ratio
+    out["valley_cells"] = valley
+    out["feasible"] = out["feasible_coarse"] & (np.nan_to_num(ratio, nan=0.0) >= 1.0 + margin) & (valley == 0)
+    return out
 
 
 def x_of(row: Mapping[str, Any], n_var: int) -> np.ndarray:

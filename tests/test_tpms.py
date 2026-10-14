@@ -326,3 +326,25 @@ def test_offset_by_whole_voxels_is_a_roll():
     assert mismatch < 2e-3, mismatch
     other = voxelize(p, n, offset=(0.37 / n, 0.11, 0.5))  # generic shift keeps the density
     assert abs(other.mean() - 0.35) < 1e-3
+
+
+def test_fine_morphology_table_matches_coarse_nodes_and_resolves_pinch_necks():
+    """Task 11 fine-w table: identical to the Task 1 table at shared nodes; finds L_min spikes between them."""
+    from voxlat.geometry.tpms import FINE_MORPHOLOGY_TABLE_FILE, load_morphology_table, min_cell_size
+
+    if not FINE_MORPHOLOGY_TABLE_FILE.is_file():
+        pytest.skip("fine morphology table not built")
+    coarse, fine = load_morphology_table(), load_morphology_table(fine=True)
+    np.testing.assert_allclose(fine.rho, coarse.rho)
+    for i, w in enumerate(coarse.w):
+        j = int(np.argmin(np.abs(fine.w - w)))
+        assert fine.w[j] == pytest.approx(w)
+        for k in ("wall_min", "pore_throat"):
+            np.testing.assert_allclose(fine.data[k][j], coarse.data[k][i], rtol=1e-12, atol=1e-12)
+    # pure gyroid / diamond: same L_min with either table along the w = 0, 1 edges
+    r = np.linspace(0.2, 0.5, 13)
+    for w in (0.0, 1.0):
+        np.testing.assert_allclose(min_cell_size(w, r, fine=True), min_cell_size(w, r), rtol=1e-12)
+    # somewhere in the blend band the fine table finds a larger L_min than the coarse interpolation
+    W, R = np.meshgrid(np.linspace(0.3, 0.9, 61), np.linspace(0.2, 0.4, 41), indexing="ij")
+    assert np.max(min_cell_size(W, R, fine=True) / min_cell_size(W, R)) > 1.5

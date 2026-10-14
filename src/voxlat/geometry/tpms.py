@@ -627,6 +627,9 @@ def compute_metrics(
 # Manufacturability
 # =============================================================================
 MORPHOLOGY_TABLE_FILE = DATA_DIR / "tpms_morphology_table.npz"
+# Task 11: same quantities on a 5x finer blend grid (w = 0:0.025:1), built because the coarse w step (0.125)
+# interpolates over the pinch-neck spikes of blends (Task 1 open issue 1-2). Used to re-screen optimized designs.
+FINE_MORPHOLOGY_TABLE_FILE = DATA_DIR / "tpms_morphology_table_fine.npz"
 MORPHOLOGY_FIELDS = (
     "rho", "a_sf_L", "wall_min", "wall_p1", "wall_p5", "wall_mean", "wall_throat",
     "pore_min", "pore_p1", "pore_p5", "pore_mean", "pore_throat",
@@ -808,14 +811,16 @@ class MorphologyTable:
         return float(out) if out.ndim == 0 else out
 
 
-@functools.lru_cache(maxsize=1)
-def load_morphology_table() -> MorphologyTable:
-    """Load the shipped morphology table (build it with scripts/task1_build_tables.py)."""
-    if not MORPHOLOGY_TABLE_FILE.is_file():
-        raise FileNotFoundError(
-            f"{MORPHOLOGY_TABLE_FILE} missing - run `python scripts/task1_build_tables.py` (~10 min)"
-        )
-    with np.load(MORPHOLOGY_TABLE_FILE) as d:
+@functools.lru_cache(maxsize=2)
+def load_morphology_table(fine: bool = False) -> MorphologyTable:
+    """Load the shipped morphology table (build it with scripts/task1_build_tables.py).
+
+    ``fine=True``: the Task 11 table on w = 0:0.025:1 (scripts/task11_fine_morphology_table.py)."""
+    path = FINE_MORPHOLOGY_TABLE_FILE if fine else MORPHOLOGY_TABLE_FILE
+    if not path.is_file():
+        hint = "scripts/task11_fine_morphology_table.py (~30 min)" if fine else "scripts/task1_build_tables.py (~10 min)"
+        raise FileNotFoundError(f"{path} missing - run `python {hint}`")
+    with np.load(path) as d:
         data = {k[2:]: d[k] for k in d.files if k.startswith("f_")}
         return MorphologyTable(w=d["w"], rho=d["rho_target"], n=int(d["n"]), data=data)
 
@@ -828,8 +833,11 @@ def min_cell_size(
     wall_statistic: WallStatistic = "min",
     pore_statistic: WallStatistic = "throat",
     return_parts: bool = False,
+    fine: bool = False,
 ) -> Any:
     """Smallest manufacturable cell size L_min(w, rho) in metres (vectorized; a = 1).
+
+    ``fine=True`` uses the Task 11 fine-w table (resolves blend pinch necks the coarse table misses).
 
     Wall thickness and pore size both scale linearly with L at fixed (w, rho):
     t = t_hat(w, rho) L and p = p_hat(w, rho) L. Both limits are therefore
@@ -846,7 +854,7 @@ def min_cell_size(
         from voxlat.utils.config import load_config
 
         cfg = load_config()
-    tab = load_morphology_table()
+    tab = load_morphology_table(fine)
     t_hat = np.asarray(tab(f"wall_{wall_statistic}", w, rho))
     p_hat = np.asarray(tab(f"pore_{pore_statistic}", w, rho))
     with np.errstate(divide="ignore"):

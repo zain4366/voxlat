@@ -34,7 +34,7 @@ from typing import Any, Mapping, Sequence
 import numpy as np
 import pandas as pd
 
-from voxlat.optimize.parameterization import GradingParameterization, GradingSpec
+from voxlat.optimize.parameterization import DEFAULT_CONSTRAINTS, GradingParameterization, GradingSpec
 from voxlat.utils.log import get_logger
 
 __all__ = [
@@ -82,15 +82,19 @@ class ProblemSettings:
     flow_rate: float | None = None  # None -> config nominal (3 L/min)
     spec: GradingSpec = field(default_factory=GradingSpec)
     model_options: Mapping[str, Any] = field(default_factory=dict)  # extra JacketOptions
+    constraints: Mapping[str, Any] = field(default_factory=lambda: dict(DEFAULT_CONSTRAINTS))  # cell-size rule
 
     def to_dict(self) -> dict[str, Any]:
         return {"layout": self.layout, "flow_rate": self.flow_rate, "spec": self.spec.to_dict(),
-                "model_options": dict(self.model_options)}
+                "model_options": dict(self.model_options), "constraints": dict(self.constraints)}
 
     @classmethod
     def from_dict(cls, d: Mapping[str, Any]) -> "ProblemSettings":
+        # settings saved before the constraint rule was configurable used the coarse table without margin/valleys
+        legacy = {"table": "coarse", "cell_margin": 0.0, "valley_wall": None}
         return cls(layout=d.get("layout", "slots"), flow_rate=d.get("flow_rate"),
-                   spec=GradingSpec.from_dict(d.get("spec", {})), model_options=dict(d.get("model_options", {})))
+                   spec=GradingSpec.from_dict(d.get("spec", {})), model_options=dict(d.get("model_options", {})),
+                   constraints=dict(d.get("constraints", legacy)))
 
 
 # -----------------------------------------------------------------------------
@@ -107,7 +111,7 @@ def _build(settings: ProblemSettings) -> tuple[Any, GradingParameterization]:
         opts = dict(check_bounds="ignore", manifold_layout=settings.layout)
         opts.update(settings.model_options)
         model = JacketModel(options=JacketOptions(**opts))
-        _CACHE[key] = (model, GradingParameterization(model, settings.spec))
+        _CACHE[key] = (model, GradingParameterization(model, settings.spec, settings.constraints))
     return _CACHE[key]
 
 
