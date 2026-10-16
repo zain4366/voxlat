@@ -44,6 +44,7 @@ Random search (``run_sobol``)
 from __future__ import annotations
 
 import math
+import os
 import time
 import warnings
 from dataclasses import dataclass
@@ -403,7 +404,7 @@ def _select_botorch(problem: JacketProblem, X: np.ndarray, Fn: np.ndarray, log_m
     holds (candidates x MC samples x hypervolume cells x outcomes) numbers - ~GB for 256 candidates and a
     3-objective front of ~50-100 points. Candidates are therefore scored in chunks of ``chunk`` (8, ~0.1 GB);
     the first laptop run, with 256, crashed the worker process (Task 11 log). torch uses one thread per process
-    (runs are parallelized at the process level).
+    (runs are parallelized at the process level; VOXLAT_TORCH_THREADS overrides, e.g. one run per cloud machine).
     """
     import torch
     from botorch.acquisition.multi_objective.logei import qLogNoisyExpectedHypervolumeImprovement
@@ -416,7 +417,7 @@ def _select_botorch(problem: JacketProblem, X: np.ndarray, Fn: np.ndarray, log_m
     from botorch.optim import optimize_acqf_discrete
     from gpytorch.mlls import ExactMarginalLogLikelihood
 
-    torch.set_num_threads(1)
+    torch.set_num_threads(int(os.environ.get("VOXLAT_TORCH_THREADS", "1")))  # >1 only when a run has the machine to itself
     tk = dict(dtype=torch.double)
     Xt = torch.tensor(X, **tk)
     models = []
