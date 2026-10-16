@@ -18,7 +18,7 @@ Plan: project doc `claude/voxlat_task_plan.md`. Reference numbers: `configs/refe
 | 9 | Homogenized jacket device model | **done** (2026-10-10) |
 | 10 | Baselines B1–B3 | **done** (2026-10-10) |
 | 11 | Multi-objective optimization (RQ2, RQ3) | **done** (2026-10-16; final study with the corrected cell-size rule, GitHub Actions) |
-| 12 | PicoGK geometry export | not started |
+| 12 | PicoGK geometry export | **code done** (2026-10-16); numpy side verified here, C# built/run by CI or on the laptop (see Task 12) |
 | 13 | Reproducibility pass + figure set | not started |
 | 14 | Manuscript draft (+ JOSS) | not started |
 
@@ -2015,8 +2015,148 @@ Full suite `-m "not slow"`: **475 passed, 4 skipped** (pyamg ×2, pyarrow ×2) i
 - Hvarfner C., Hellsten E., Nardi L. (2024). Vanilla Bayesian optimization performs great in high dimensions. *ICML*.
 - Owen A. (1998). Scrambling Sobol' and Niederreiter–Xing points. *J. Complexity* 14, 466–489.
 
-## Task 12 — PicoGK geometry export
-_not started_
+## Task 12 — PicoGK geometry export  ✅ (code) / ⏳ (C# compile + PicoGK run: laptop or CI)
+
+**What could and could not be run here.** The sandbox has no .NET SDK (dotnet hosts blocked), so the C# library was
+**not compiled or run in this session**. Everything Python was run and tested. To close the loop without the laptop,
+`.github/workflows/task12-export.yml` (windows-latest) builds PicoGK 1.7.7.5 + the exporter, runs the C#-vs-numpy
+probe tests, a headless 30° PicoGK sector build with all checks and the numpy voxel-by-voxel comparison, and a coarse
+full jacket; STL + reports are uploaded as the `task12-export` artifact. Trigger it from the Actions tab after pushing.
+C# API use was checked against the PicoGK source of every 1.7.x tag (only APIs present in 1.7.0–1.7.7.5, except
+`Library.Go(..., bEndAppWithTask)`, which needs ≥ 1.7.6 — the legacy Noyron script already uses it).
+
+**Built**
+- `src/voxlat/export/dotnet/` (.NET 9; `Directory.Build.props` holds `PicoGKDir`, default `D:\nyron 2\PicoGK_Engine\bin\Release\net9.0`)
+  - `VoxLat.Export.Core` (no PicoGK): `ExportConfig` (JSON), `DesignFields` (B-splines of the Task 11 design JSON),
+    `JacketField` (phase tables + `SignedDistance`, all evaluation in C#), `MaskIO` (bit-packed masks), `Probe` (file-based evaluator).
+  - `VoxLat.Export` (refs PicoGK.dll, not copied): `GradedTpmsJacket : PicoGK.IImplicit`, `WedgeImplicit`,
+    `InterfaceBandImplicit`, `JacketBuilder` (`RunWithViewer` = Library.Go pattern, `RunHeadless` = `new Library(voxel)`, `Run`).
+  - `VoxLat.Export.Probe` console (`sd | fields | bench`), used by tests and CI.
+- `src/voxlat/export/` (Python): `config.py` (ExportOptions, export-config JSON v1 in mm, auto sector centre),
+  `field.py` (**numpy mirror = specification of the C# implicit**), `sector.py` (pure-numpy sector generator, capped
+  slab EDT, band-limited sliver opening, volume-fraction report, mask comparison), `checks.py` (manufacturability
+  checks), `maskio.py`, `stl.py` (binary STL IO + numpy ray-parity re-voxelizer), `picogk.py` (pythonnet driver + probe).
+- `scripts/task12_export.py` (`build | numpy | check | selftest | estimate | config`), `scripts/task12_figures.py`.
+- `tests/test_export.py` (40, numpy side), `tests/test_export_dotnet.py` (7, skip unless the probe is built).
+- `results/designs/task12_slots_best_at_cap_gyroid.json` (new design variant, see findings), `results/export/*`.
+- pyproject: extra `export = [pythonnet]`, C# sources as package data; `.gitignore`: mask `.bin`, `results/export_ci/`.
+
+**Geometry (decisions; full equations in the `field.py` docstring)**
+1. *Frame*: mm, z = motor axis (z = 0 start of heated length), θ from +x = inlet manifold. Fields ρ*, w, L, a_z are the
+   Task 11 B-splines in (θ r_m, z), constant through the gap (depth-averaged model).
+2. *Phase-field grading, conformal cylindrical coordinates*: P(θ,z) = ∫ r_m/L dθ; **integer N = round(mean_z P(2π,z))
+   cells around**, u_t = N P/T(z) (seamless: u_t(2π) − u_t(0) = N exactly, tested); u_z = ∫ dz/(a_z L) from mid-length;
+   u_r = φ_r0 + (r_m/L) ln(r/r_i) (log-polar ⇒ cell shape constant through the gap, size ∝ r/r_m = 0.96…1.04; radial
+   cells across the gap = design N = h/L). φ_r0 = 0 = Task 7 cut phase at the sleeve. Tables 2048 × 257 on (θ, z),
+   bilinear. Cells never tear. A `seam` mode (exact L, seam hidden in the inlet slot or a 0.6 mm meridional rib) exists
+   but is **not** a fix for axial L grading: the cell-count mismatch accumulates into 50–84° tilts (end_rings/knee).
+3. *Level set*: φ = (1−w)G/1.5 + wD/√2, network solid φ ≤ c(w, ρ*) (Task 1 continuum table), sd = (φ−c)/|∇φ|
+   (diagonal phase Jacobian, floored, clamped ±2 mm). Only the sign defines the part.
+4. *Part*: lattice ∩ gap (0.1 mm overlap into walls/caps), minus manifold slot plenums (slots layout) or open to
+   8 mm ring plenums (end rings); ∪ sleeve, outer wall, 2 mm end caps, port bosses (Ø bore + 6, 6 mm high); − radial
+   port bores (Ø 8 slots / Ø 6 rings) into the plenums at mid-length / ring mid-height. Outer wall spans the slots
+   (as the Task 9 structural model).
+5. *Sector*: 30° wedge rendered with +2 mm margins (for the checks), STL trimmed to the nominal 30°; STL in the
+   sector-local frame (centred on +x). Default centre "auto" = cell with the smallest L/L_min (fine Task 11 table).
+6. *Sliver opening*: Offset(−r), Offset(+r), r = min_wall/2, **only within min_wall + 2 voxels of open lattice faces**
+   (slot sides, ring faces): clipping leaves sub-wall slivers there; thin interior walls are reported, never removed.
+
+**Checks** (`checks.py`; all on the nominal sector, wide-wedge neighbourhood)
+| check | method | calibration (unit tests) |
+|---|---|---|
+| min wall (lattice, away from open faces) | local thickness via discrete opening (erode EDT ≥ d/2+h/4, dilate ≤ d/2+1.25h), bisection | plates/rods within [−0.75h, +0.75h], monotone in d |
+| min pore | throat: largest sphere inlet→outlet, centres EDT ≥ d/2 − h/4, 26-connected, bisection | ducts [−0.25h, +0.5h]; periodic G/D cells within 1.25 voxels of the Task 1 table |
+| connectivity | 6-connected fluid labels; terminals = port bores + plenums, else the sector cut faces | — |
+| trapped pockets | fluid components touching no terminal / cut face; < 3-voxel-Ø ones listed as voxel-scale | synthetic cavity detected |
+| loose solid | solid components not reaching housing / cut faces | synthetic floating ball detected |
+Memory ≈ 10–20 bytes per voxel (slab EDTs, uint8 region codes, `malloc_trim`); 30° at 0.06 mm = 2.7e8 voxels, peak 6.1 GB.
+
+**Cross-checks run here (numpy)**
+- Bases = Task 11 parameterization to 1e-14; design fields from JSON = `GradingParameterization.field_function(x_unit)` to 1e-9;
+  threshold lookup = Task 1 table to 1e-12; φ = `tpms.level_set` at the phase coordinates to 1e-12.
+- **Volume fraction** (30° sectors; solid fraction of the lattice region vs design ρ* and vs the *phase-aware*
+  expectation = planar-averaged TPMS fraction at the local radial phase):
+| design (voxel) | vs design ρ* | vs phase-aware | core / near-wall vs design | patches ~2 cells: mean / max abs |
+|---|---|---|---|---|
+| uniform G ρ 0.25 / D ρ 0.4 (0.1 mm, tests) | +0.4 % / <1 % | −0.2 % / <1 % | — | — |
+| slots/best_at_cap (0.06) | +0.77 % | +0.51 % | +0.00 / +1.7 % | 1.4 / 7.2 % |
+| slots/best_at_cap_gyroid (0.06) | +0.10 % | +0.13 % | +0.16 / −0.00 % | 0.7 / 2.2 % |
+| end_rings/knee (0.07) | +0.03 % | +0.06 % | +0.5 / −0.3 % | 1.5 / 7.0 % |
+| end_rings/min_R (0.07) | +0.00 % | +0.00 % | 0.0 / 0.0 % | 0.03 / 0.11 % |
+  Graded patches scatter ±1–7 % (local grading within a patch, cut phase), overall agreement < 1 %.
+- C# vs numpy: **not run here** — `scripts/task12_export.py selftest` / `tests/test_export_dotnet.py` require < 1e-6 mm
+  on 2 × 10⁵ points per mode (+ fields to 1e-9, same N_θ); PicoGK raw mask vs numpy mask: IoU reported by `build`.
+
+**Findings (numpy sector checks, 30°)**
+| design | sector centre | min wall [mm] (≥ 0.35) | throat [mm] (≥ 0.8) | connected | pockets | loose | verdict |
+|---|---|---|---|---|---|---|---|
+| slots/best_at_cap (0.06 mm) | 262.75° (L/L_min 1.076) | **0.306** (230 voxels, 60 necks, z ≈ 0.3–1.1 mm) | 1.55 | ✓ | 0 (+2 voxel-scale, 0.0013 mm³, strut–outer-wall junction) | 0 | **fails min wall** |
+|  same, zoom 18° × z ≤ 4.5 mm | 262° | 0.306 @0.04 mm, **0.284 @0.03 mm** (83 necks) | — | — | — | — | confirmed |
+| slots/best_at_cap_gyroid (0.06) | 173.75° (L/L_min 1.40) | 0.502 (end-cap zoom @0.03: 0.472) | 1.03 (outlet slot path) | ✓ | 0 (+1 voxel-scale) | 0 | **pass** |
+| end_rings/knee (0.07) | 213.75° (1.42) | 0.380 | 1.44 | ✓ | 0 | 0 | pass |
+| end_rings/min_R (0.07) | 31.25° (1.01, uniform D ρ 0.5) | 0.665 | **0.785** | ✓ | 0 | 0 | pass within resolution (−0.015 mm) — borderline pore |
+Clipping slivers near open faces after the band opening: ≥ 0.36 mm everywhere.
+
+1. **slots/best_at_cap is not printable as optimized**: its near-gyroid blend (w ≤ 0.24) has 0.28–0.31 mm necks in the
+   first cell next to the z = 0 end cap (θ ≈ 254–270°, ρ* 0.21, w 0.23, L 2.5–2.8 mm). Two causes: (a) the Task 1 n = 48
+   wall table over-reads the *strict* minimum wall of blends and diamond: at n = 96 the opening method gives 0.133 L
+   vs 0.142 L table-implied (w 0.23, ρ* 0.21), −6…−12 % for D (gyroid −3 %); Task 11's 1.01·L_min margin is inside that
+   error; (b) the export's phase distortions near the axial ends (circumferential stretch 0.97, axial tilt up to 9°).
+   **Fix used here**: `task12_slots_best_at_cap_gyroid.json` = same ρ*/L nets, w ≡ 0 (Task 9 model: R 21.94 → 21.92
+   mK/W, pump power 0.3039 → 0.3076 W (+1.2 %, 0.7 % above the 0.3055 W selection cap), mass unchanged, margin 8.7 → 9.8,
+   L/L_min 1.09 → 1.40). It passes every check. RQ2 headline at the 0.306 W cap barely moves (R −0.09 %); for Task 13/14
+   either re-run the slots study with a stricter wall rule or report best_at_cap_gyroid as the manufacturable optimum.
+2. **end_rings/min_R (uniform D ρ 0.5, L = 1.01 L_min)** sits on the pore limit: 0.785 mm measured (periodic table
+   0.809 mm); the conformal map makes cells 4 % smaller at the sleeve. A 5 % larger L (2.30 mm) restores margin.
+3. **Integer N vs axial L grading**: one continuous phase field has one winding number, so designs whose cells-around
+   count varies with z must stretch circumferentially: end_rings/knee 0.72–1.46 (cells become locally a_z-stretched;
+   checks still pass), slots designs 0.95–1.06. Recommended Task 11 follow-up: limit the axial variation of ∮ r_m/L dθ.
+4. Phase tilts (cells sheared, not torn): axial ≤ 9° (p95 6°) for slots designs, circumferential p95 16–21° where L
+   varies along both θ and z.
+
+**Timings** (numpy, sandbox 2 cores): tables 0.1 s; 30° sector mask 0.06 mm (2.7e8 voxels) 140 s; volume-fraction
+report 90 s; checks 6–9 min; total 12–18 min, peak 3.6–6.1 GB. Laptop (0.05 mm, 4.3e8 voxels): ≈ 1.6× that, **16 GB RAM
+recommended** (use `--voxel 0.06` on 8 GB). PicoGK estimates (`estimate`): render ≈ 4e8 implicit calls (~1–2 min at
+~0.2 µs), opening/mask/STL a few minutes; sector STL ≈ 5–8 M triangles (250–400 MB); full jacket at 0.2 mm ≈ 2e8 calls,
+STL ≈ 200 MB.
+
+**Run on the laptop (Windows, PowerShell, repo root)** — see README "PicoGK geometry export (Task 12)":
+```powershell
+pip install -e .[export]
+$env:PICOGK = "D:\nyron 2\PicoGK_Engine\bin\Release\net9.0"
+dotnet build src\voxlat\export\dotnet\VoxLat.Export\VoxLat.Export.csproj -c Release "-p:PicoGKDir=$env:PICOGK"
+dotnet build src\voxlat\export\dotnet\VoxLat.Export.Probe\VoxLat.Export.Probe.csproj -c Release
+python scripts\task12_export.py selftest
+python scripts\task12_export.py build --design results\designs\task12_slots_best_at_cap_gyroid.json --mode sector --picogk-dir $env:PICOGK
+python scripts\task12_export.py build --design results\designs\task12_slots_best_at_cap_gyroid.json --mode full --voxel 0.2 --headless --picogk-dir $env:PICOGK
+```
+
+**Public API**
+```python
+from voxlat.export.config import ExportOptions, build_export_config, write_export_config, load_design, critical_location
+from voxlat.export.field import JacketField, DesignFields      # .signed_distance(x,y,z[,half_angle]) mm; .fields_at; .describe()
+from voxlat.export.sector import generate_mask, open_mask, volume_fraction_report, compare_masks, capped_edt
+from voxlat.export.checks import check_mask, min_wall, throat, thin_mask, RegionGrid
+from voxlat.export.maskio import VoxelMask, read_mask, write_mask   # schema voxlat-mask/1 (shared with C#)
+from voxlat.export.stl import read_stl, write_stl, voxelize_stl
+from voxlat.export.picogk import run_picogk, probe, probe_fields, load_dotnet, build_command
+```
+C#: `JacketField.Load(cfg).SignedDistance(x, y, z, halfAngle)`, `JacketBuilder.RunWithViewer/RunHeadless/Run(cfg)`,
+`Probe.EvaluateFile/FieldsFile/Benchmark`.
+
+**Figures**: `task12_phase_field.png` (three designs unwrapped at r_m), `task12_sector_slices.png` (best_at_cap
+sector: axial, meridional, unwrapped cuts; critical cell), `task12_volume_fraction.png`. Data: `results/export/*_checks.json`.
+
+**Open issues**
+1. Compile + run the C# side (laptop or the CI workflow); record selftest max |Δ|, PicoGK-vs-numpy IoU, render/STL timings.
+2. Decide best_at_cap vs best_at_cap_gyroid for RQ2 (finding 1); consider a Task 11 re-run with walls from an n ≥ 96 table.
+3. Ports/manifold blocks are simple bosses with radial bores (no hose fittings/threads); end caps and ring heights are
+   export choices, not optimized.
+4. Pocket check: a 5-voxel void at a strut–outer-wall junction appears at 0.06 mm in both slots sectors — check at 0.04 mm.
+5. Citations to verify: Hildebrand & Rüegsegger 1997 (local thickness); PicoGK (LEAP 71, Apache-2.0, github.com/leap71/PicoGK).
+
+**Tests**: `tests/test_export.py` 40 passed (~60 s); `tests/test_export_dotnet.py` 7 skipped here (no .NET). Full suite `-m "not slow"`: **519 passed, 13 skipped** in 4.7 min (`results/task12_pytest_log.txt`).
+
 
 ## Task 13 — Reproducibility pass + figure set
 _not started_

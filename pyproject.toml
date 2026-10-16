@@ -32,6 +32,8 @@ dependencies = [
 [project.optional-dependencies]
 ml = ["torch>=2.2"]
 opt = ["pymoo>=0.6.1", "botorch>=0.11"]
+# Task 12: PicoGK export through pythonnet (coreclr); the .NET 9 SDK is needed to build the C# library
+export = ["pythonnet>=3.0"]
 # optional AMG preconditioner for the homogenization solvers (Task 2+); Jacobi is used without it
 amg = ["pyamg>=5.0"]
 
@@ -41,6 +43,8 @@ where = ["src"]
 [tool.setuptools.package-data]
 # precomputed TPMS tables (Task 1, scripts/task1_build_tables.py)
 "voxlat.geometry" = ["data/*.npz"]
+# Task 12: C# sources of the PicoGK exporter (built with dotnet, loaded through pythonnet)
+"voxlat.export" = ["dotnet/*.props", "dotnet/*/*.csproj", "dotnet/*/*.cs"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

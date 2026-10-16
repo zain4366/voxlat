@@ -300,6 +300,41 @@ run_qnehvi(p, budget=40, n_init=16, seed=0)          # BoTorch qLogNEHVI if inst
 p.table()                                             # every proposal: x, objectives, constraints
 ```
 
+## PicoGK geometry export (Task 12)
+
+`voxlat.export` turns a Task 11 design JSON into a printable jacket: a graded TPMS evaluated **in C#** as a PicoGK
+implicit (phase-field grading in conformal cylindrical coordinates, integer cells around), clipped to the gap and
+unioned with sleeve, outer wall, end caps and manifold ports. Python writes the export config, calls one C# entry
+point through pythonnet, then checks the PicoGK voxel masks (min wall, min pore/throat, inlet→outlet connectivity,
+trapped pockets, loose solid). `voxlat/export/field.py` is the numpy mirror of the C# implicit (the specification),
+used for the self-test and a pure-numpy sector generator.
+
+**One-time setup** (Windows; PicoGK ≥ 1.7.6 as in `legacy/noyron_core.py`; .NET 9 SDK from dotnet.microsoft.com):
+```powershell
+pip install -e .[export]                                    # pythonnet
+$env:PICOGK = "D:\nyron 2\PicoGK_Engine\bin\Release\net9.0" # folder with PicoGK.dll + picogk.1.7.dll (+ tbb12.dll ...)
+dotnet build src\voxlat\export\dotnet\VoxLat.Export\VoxLat.Export.csproj -c Release "-p:PicoGKDir=$env:PICOGK"
+dotnet build src\voxlat\export\dotnet\VoxLat.Export.Probe\VoxLat.Export.Probe.csproj -c Release
+python scripts\task12_export.py selftest        # C# implicit == numpy mirror (max |diff| < 1e-6 mm)
+pytest tests\test_export_dotnet.py -v           # same, as tests
+```
+
+**Run**
+```powershell
+# 30-degree sector at 0.05 mm around the most critical cell (smallest L/L_min), viewer window, then checks
+python scripts\task12_export.py build --design results\designs\task11_slots_best_at_cap.json --mode sector --picogk-dir $env:PICOGK
+# full jacket (STL for assembly / visual; walls are not resolved at 0.2 mm, so no wall check)
+python scripts\task12_export.py build --mode full --voxel 0.2 --headless --picogk-dir $env:PICOGK
+python scripts\task12_export.py estimate --mode sector        # voxels, memory, STL size before a long run
+python scripts\task12_export.py numpy --angle 30 --voxel 0.05 # same sector without .NET (numpy), checks only
+python scripts\task12_export.py check --config results\export\<name>_config.json --stl results\export\<name>.stl --voxel 0.05
+python scripts\task12_figures.py
+```
+Outputs in `results/export/`: `<name>.stl`, `<name>_mask(.json/.bin)` (cleaned voxels from PicoGK slices),
+`<name>_mask_raw.*`, `<name>_report.json` (C#), `<name>_checks.json` (Python checks + numpy comparison),
+`<name>_config.json`. Sector STLs are in the sector-local frame (sector centred on +x). `--headless` skips the
+viewer; `--keep-viewer` keeps it open (close the window to continue to the checks).
+
 ## Conventions
 
 - SI units inside the code; unit cells on normalized coordinates [0,1)³ scaled by cell size L.

@@ -43,3 +43,7 @@ results/scratch/
 # .NET build output (Task 12)
 bin/
 obj/
+
+# Task 12: voxel masks and CI exports are regenerable (reports/configs *.json are kept)
+results/export/*.bin
+results/export_ci/
