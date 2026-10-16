@@ -8,6 +8,10 @@ Format (written by ``JacketBuilder.WriteMask`` in C# and by ``write_mask`` here)
 * ``<stem>.bin`` - nz slices; slice k holds nx * ny bits (x fastest, then y), bit = 1 for solid,
   little-endian bit order inside each byte, each slice padded to whole bytes.
 
+Rows are stored with y ascending (``"y_order": "ascending"``). PicoGK's native slice buffer runs from
+y = max down to y = min; the C# writer flips it, and masks written before that fix (no ``y_order``
+key, source picogk) are flipped on read.
+
 PicoGK voxel (i, j, k) of a field with origin (I0, J0, K0) (``Voxels.GetVoxelDimensions``) has its
 centre at ((I0 + i) h, (J0 + j) h, (K0 + k) h) mm; the numpy generator uses the same integer lattice so
 both masks can be compared voxel by voxel.
@@ -76,6 +80,7 @@ def write_mask(mask: VoxelMask, stem: str | Path) -> tuple[Path, Path]:
         "source": mask.source,
         "kind": mask.kind,
         "order": "slices along z; inside a slice x fastest then y; bit 1 = solid; little-endian bits",
+        "y_order": "ascending",
         "meta": mask.meta,
     }
     stem.with_suffix(".json").write_text(json.dumps(header, indent=1))
@@ -100,6 +105,9 @@ def read_mask(path: str | Path) -> VoxelMask:
     for k0 in range(0, nz, step):
         bits = np.unpackbits(raw[k0:k0 + step], axis=1, bitorder="little")[:, : nx * ny]
         solid[:, :, k0:k0 + step] = bits.reshape(-1, ny, nx).transpose(2, 1, 0).astype(bool)
+    if header.get("source") == "picogk" and "y_order" not in header:
+        # masks written before the fix: rows were stored in PicoGK's slice order (y descending)
+        solid = solid[:, ::-1, :]
     return VoxelMask(solid=solid, origin=tuple(float(v) for v in header["origin_mm"]), voxel=float(header["voxel_mm"]),
                      frame=header.get("frame", {}), source=header.get("source", "?"), kind=header.get("kind", "raw"),
                      meta=header.get("meta", {}))

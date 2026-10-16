@@ -65,6 +65,48 @@ def _trim() -> None:
         pass
 
 
+def available_ram_bytes() -> float | None:
+    """Physical memory currently available (Linux /proc/meminfo, Windows GlobalMemoryStatusEx); None if unknown."""
+    try:
+        with open("/proc/meminfo") as fh:
+            for line in fh:
+                if line.startswith("MemAvailable:"):
+                    return float(line.split()[1]) * 1024.0
+    except OSError:
+        pass
+    try:
+        import ctypes
+
+        class _MS(ctypes.Structure):
+            _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
+                        ("ullTotalPhys", ctypes.c_ulonglong), ("ullAvailPhys", ctypes.c_ulonglong),
+                        ("ullTotalPageFile", ctypes.c_ulonglong), ("ullAvailPageFile", ctypes.c_ulonglong),
+                        ("ullTotalVirtual", ctypes.c_ulonglong), ("ullAvailVirtual", ctypes.c_ulonglong),
+                        ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+
+        ms = _MS()
+        ms.dwLength = ctypes.sizeof(_MS)
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(ms)):  # type: ignore[attr-defined]
+            return float(ms.ullAvailPhys)
+    except (AttributeError, OSError):
+        pass
+    return None
+
+
+def _label_centres(lab: np.ndarray, labels) -> dict[int, list[float]]:
+    """Mean voxel index of a few labelled components (memory: only their voxels' coordinates)."""
+    labels = [int(v) for v in labels]
+    if not labels:
+        return {}
+    idx = np.nonzero(np.isin(lab, labels))
+    vals = lab[idx]
+    out = {}
+    for lbl in labels:
+        sel = vals == lbl
+        out[lbl] = [float(np.mean(i[sel])) for i in idx]
+    return out
+
+
 __all__ = ["RegionGrid", "region_grid", "min_wall", "throat", "check_mask", "thin_mask"]
 
 _S6 = ndimage.generate_binary_structure(3, 1)
@@ -235,11 +277,12 @@ def min_wall(solid: np.ndarray, voxel: float, evaluate: np.ndarray, t_limit: flo
     if bad.any():
         lo, hi = 0.0, t_limit
         lab, n = ndimage.label(bad, structure=np.ones((3, 3, 3), bool))
-        sizes = ndimage.sum_labels(bad, lab, index=np.arange(1, n + 1))
+        sizes = np.bincount(lab.ravel(), minlength=n + 1)[1:]
         top = [int(v) for v in np.argsort(sizes)[::-1][:5] + 1]
-        com = ndimage.center_of_mass(bad, lab, index=top)
+        cen = _label_centres(lab, top)
+        del lab
         out["thin_regions"] = int(n)
-        out["largest_thin_regions_index"] = [[float(c[k] + sl[k].start) for k in range(3)] for c in com]
+        out["largest_thin_regions_index"] = [[cen[t][k] + sl[k].start for k in range(3)] for t in top]
         out["largest_thin_regions_voxels"] = [int(sizes[t - 1]) for t in top]
     else:
         lo, hi = t_limit, d_max
@@ -378,15 +421,15 @@ def check_mask(mask: VoxelMask, field: JacketField, *, min_wall_mm: float | None
     pocket_list = []
     if pockets.size:
         order = pockets[np.argsort(sizes[pockets])[::-1][:10]]
-        com = ndimage.center_of_mass(fluid, lab, index=list(order))
-        for lbl, c in zip(order, com):
+        cen = _label_centres(lab, order)
+        for lbl, c in ((o, cen[int(o)]) for o in order):
             pocket_list.append({"voxels": int(sizes[lbl]), "volume_mm3": float(sizes[lbl] * h**3),
                                 "centre_mm": [float(mask.origin[k] + h * c[k]) for k in range(3)]})
     voxel_scale = []
     if noise.size:
         order = noise[np.argsort(sizes[noise])[::-1][:10]]
-        com = ndimage.center_of_mass(fluid, lab, index=list(order))
-        for lbl, c in zip(order, com):
+        cen = _label_centres(lab, order)
+        for lbl, c in ((o, cen[int(o)]) for o in order):
             voxel_scale.append({"voxels": int(sizes[lbl]),
                                 "centre_mm": [float(mask.origin[k] + h * c[k]) for k in range(3)]})
     report["trapped_pockets"] = {"count": int(pockets.size), "volume_mm3": float(sizes[pockets].sum() * h**3),

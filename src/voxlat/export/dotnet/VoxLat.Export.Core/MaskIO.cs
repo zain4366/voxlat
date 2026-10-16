@@ -52,6 +52,7 @@ namespace VoxLat.Export
             h.Append(" \"source\": \"").Append(source).Append("\",\n");
             h.Append(" \"kind\": \"").Append(kind).Append("\",\n");
             h.Append(" \"order\": \"slices along z; inside a slice x fastest then y; bit 1 = solid; little-endian bits\",\n");
+            h.Append(" \"y_order\": \"ascending\",\n");
             h.Append(" \"meta\": ").Append(metaJson).Append("\n");
             h.Append("}\n");
             File.WriteAllText(stem + ".json", h.ToString());

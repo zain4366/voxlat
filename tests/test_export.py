@@ -368,6 +368,33 @@ def test_mask_roundtrip(tmp_path):
     assert np.array_equal(r.solid, m.solid) and r.origin == m.origin and r.voxel == m.voxel
 
 
+def test_legacy_picogk_mask_rows_are_flipped(tmp_path):
+    """Masks written before the fix kept PicoGK's slice rows (y descending); read_mask restores them."""
+    rng = np.random.default_rng(6)
+    s = rng.random((9, 7, 4)) > 0.5
+    legacy = VoxelMask(s[:, ::-1, :].copy(), (0.0, 0.0, 0.0), 0.05, source="picogk")
+    write_mask(legacy, tmp_path / "old")
+    h = json.loads((tmp_path / "old.json").read_text())
+    h.pop("y_order")
+    (tmp_path / "old.json").write_text(json.dumps(h))
+    assert np.array_equal(read_mask(tmp_path / "old.json").solid, s)
+    new = VoxelMask(s, (0.0, 0.0, 0.0), 0.05, source="picogk")
+    write_mask(new, tmp_path / "new")
+    assert np.array_equal(read_mask(tmp_path / "new.json").solid, s)
+
+
+def test_crop_to_wedge_and_quick_iou():
+    from voxlat.export.sector import crop_to_wedge, quick_slice_iou
+
+    f, cfg, d = _field(BEST, sector_center_deg=90.0, sector_angle_deg=10.0, voxel_size_mm=0.15)
+    m = generate_mask(f)
+    assert quick_slice_iou(f, m)["iou_min"] > 0.999
+    flipped = VoxelMask(m.solid[:, ::-1, :].copy(), m.origin, m.voxel, frame=m.frame)
+    assert quick_slice_iou(f, flipped)["iou_min"] < 0.9  # a mis-registered mask is caught
+    c = crop_to_wedge(m, math.radians(3.0), f.r_o + 7.0)
+    assert c.shape[1] < m.shape[1] and c.frame["half_angle_deg"] == pytest.approx(3.0)
+
+
 def test_stl_roundtrip_and_voxelize(tmp_path):
     from skimage.measure import marching_cubes
 

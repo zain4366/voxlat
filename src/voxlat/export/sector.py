@@ -312,3 +312,48 @@ def compare_masks(a: VoxelMask, b: VoxelMask) -> dict[str, Any]:
         "solid_outside_common_a": out_a,
         "solid_outside_common_b": out_b,
     }
+
+
+# =============================================================================
+# Sanity check and memory-bounded cropping (used before the long checks)
+# =============================================================================
+def quick_slice_iou(field: JacketField, mask: VoxelMask, n_slices: int = 3,
+                    half_angle: float | None = None) -> dict[str, Any]:
+    """Agreement of a mask with the numpy implicit on a few z slices (seconds, any mask size).
+
+    Catches mis-registered masks (axis order, flips, offsets) before hours of checks run on them.
+    """
+    if half_angle is None and field.mode == "sector":
+        fr = mask.frame or {}
+        half_angle = math.radians(float(fr["half_angle_deg"])) if fr.get("half_angle_deg") is not None \
+            else wide_half_angle(field)
+    x, y, _ = mask.centres()
+    X, Y = np.broadcast_arrays(x[:, :, 0], y[:, :, 0])
+    z = mask.axis(2)
+    ks = np.linspace(0.25, 0.75, n_slices)
+    out = []
+    for f_ in ks:
+        k = int(round(f_ * (mask.shape[2] - 1)))
+        sd = field.signed_distance(X, Y, np.full_like(X, z[k]), half_angle=half_angle)
+        a, b = sd <= 0.0, mask.solid[:, :, k]
+        out.append(float(np.count_nonzero(a & b) / max(np.count_nonzero(a | b), 1)))
+    return {"z_slices_mm": [float(z[int(round(f_ * (mask.shape[2] - 1)))]) for f_ in ks], "iou": out,
+            "iou_min": float(min(out))}
+
+
+def crop_to_wedge(mask: VoxelMask, half_angle: float, r_top: float) -> VoxelMask:
+    """Crop a sector mask (sector-local frame) to the wedge |theta| <= half_angle: y range cut to the wedge's
+    bounding box and solid outside the wedge cleared (the same cut the numpy generator makes)."""
+    yb = r_top * math.sin(half_angle) + mask.voxel
+    y = mask.axis(1)
+    j = np.flatnonzero(np.abs(y) <= yb)
+    j0, j1 = int(j[0]), int(j[-1]) + 1
+    frame = dict(mask.frame or {})
+    frame["half_angle_deg"] = math.degrees(half_angle)
+    solid = np.ascontiguousarray(mask.solid[:, j0:j1, :])
+    X, Y = np.meshgrid(mask.axis(0), y[j0:j1], indexing="ij")
+    sb, cb = math.sin(half_angle), math.cos(half_angle)
+    solid &= (np.maximum(-X * sb + Y * cb, -X * sb - Y * cb) <= 0.0)[:, :, None]
+    return VoxelMask(solid=solid,
+                     origin=(mask.origin[0], float(y[j0]), mask.origin[2]), voxel=mask.voxel, frame=frame,
+                     source=mask.source, kind=mask.kind, meta=dict(mask.meta, cropped_half_angle_deg=math.degrees(half_angle)))

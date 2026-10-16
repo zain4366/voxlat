@@ -18,7 +18,7 @@ Plan: project doc `claude/voxlat_task_plan.md`. Reference numbers: `configs/refe
 | 9 | Homogenized jacket device model | **done** (2026-10-10) |
 | 10 | Baselines B1–B3 | **done** (2026-10-10) |
 | 11 | Multi-objective optimization (RQ2, RQ3) | **done** (2026-10-16; final study with the corrected cell-size rule, GitHub Actions) |
-| 12 | PicoGK geometry export | **code done** (2026-10-16); numpy side verified here, C# built/run by CI or on the laptop (see Task 12) |
+| 12 | PicoGK geometry export | **C# builds and runs in PicoGK** (laptop, 2026-10-16); mask row-order bug fixed, checks to be rerun with `--reuse` |
 | 13 | Reproducibility pass + figure set | not started |
 | 14 | Manuscript draft (+ JOSS) | not started |
 
@@ -2131,6 +2131,20 @@ python scripts\task12_export.py build --design results\designs\task12_slots_best
 python scripts\task12_export.py build --design results\designs\task12_slots_best_at_cap_gyroid.json --mode full --voxel 0.2 --headless --picogk-dir $env:PICOGK
 ```
 
+**Laptop run 1 (2026-10-16, Windows 11, 8 cores, PicoGK runtime 1.7.1 on .NET 10.0.8)** — `build --mode sector` of
+`task12_slots_best_at_cap_gyroid` at 0.05 mm (sector 30° at 173.75°):
+- **The C# library compiled and ran inside PicoGK** (viewer mode): render 164 s for 453 M voxels (0.36 µs/voxel),
+  raw mask 59 s, band-limited sliver opening 561 s (13 115.0 → 13 102.9 mm³), clean mask 27 s, STL 20.3 M triangles
+  (11 s), total 859 s. PicoGK raw volume 13 115 mm³ vs numpy (0.06 mm) 13 087 mm³ (+0.2 %).
+- **Bug found and fixed**: PicoGK's native `GetSlice` fills the image from y = max down to y = min; `WriteMask` assumed
+  y ascending, so the masks were mirrored in y (lattice fraction read as 0.145 = 0.39², i.e. two uncorrelated
+  lattices). Fixed in `JacketBuilder.WriteMask` (rows flipped; header `"y_order": "ascending"`); `read_mask` flips
+  older PicoGK masks without that key, so the existing masks are usable without re-running PicoGK (`build --reuse`).
+- Python then ran out of memory (1.4 GB `sum_labels` allocation). Fixed: region statistics without float64 weights,
+  masks read one at a time, a 3-slice sanity IoU vs the numpy implicit before the long checks (abort < 0.9), and the
+  check width chosen from the free RAM (`--check-angle`, cropped masks are cut to the narrower wedge). The full 30°
+  checks at 0.05 mm need ~11 GB (24 B/voxel).
+
 **Public API**
 ```python
 from voxlat.export.config import ExportOptions, build_export_config, write_export_config, load_design, critical_location
@@ -2148,14 +2162,15 @@ C#: `JacketField.Load(cfg).SignedDistance(x, y, z, halfAngle)`, `JacketBuilder.R
 sector: axial, meridional, unwrapped cuts; critical cell), `task12_volume_fraction.png`. Data: `results/export/*_checks.json`.
 
 **Open issues**
-1. Compile + run the C# side (laptop or the CI workflow); record selftest max |Δ|, PicoGK-vs-numpy IoU, render/STL timings.
+1. Rerun the checks on the laptop masks (`build --reuse`), record selftest max |Δ| and the PicoGK-vs-numpy IoU;
+   rebuild the C# library before any new PicoGK run (mask row-order fix).
 2. Decide best_at_cap vs best_at_cap_gyroid for RQ2 (finding 1); consider a Task 11 re-run with walls from an n ≥ 96 table.
 3. Ports/manifold blocks are simple bosses with radial bores (no hose fittings/threads); end caps and ring heights are
    export choices, not optimized.
 4. Pocket check: a 5-voxel void at a strut–outer-wall junction appears at 0.06 mm in both slots sectors — check at 0.04 mm.
 5. Citations to verify: Hildebrand & Rüegsegger 1997 (local thickness); PicoGK (LEAP 71, Apache-2.0, github.com/leap71/PicoGK).
 
-**Tests**: `tests/test_export.py` 40 passed (~60 s); `tests/test_export_dotnet.py` 7 skipped here (no .NET). Full suite `-m "not slow"`: **519 passed, 13 skipped** in 4.7 min (`results/task12_pytest_log.txt`).
+**Tests**: `tests/test_export.py` 42 passed (~60 s); `tests/test_export_dotnet.py` 7 skipped here (no .NET). Full suite `-m "not slow"`: **519 passed, 13 skipped** in 4.7 min (`results/task12_pytest_log.txt`).
 
 
 ## Task 13 — Reproducibility pass + figure set

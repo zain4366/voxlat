@@ -276,11 +276,17 @@ namespace VoxLat.Export
             MaskIO.Write(stem, nx, ny, nz, org.X, org.Y, org.Z, h, frameJson, "picogk", kind, meta,
                          (k, bits) =>
                          {
+                             // PicoGK's native GetSlice fills the image from y = max down to y = min
+                             // (row 0 = top), x ascending; the mask stores y ascending.
                              vox.GetVoxelSlice(k, ref img);
                              float[] v = img.m_afValues;
-                             int n = nx * ny;
-                             for (int q = 0; q < n; q++)
-                                 bits[q] = v[q] <= 0f;
+                             for (int row = 0; row < ny; row++)
+                             {
+                                 int src = row * nx;
+                                 int dst = (ny - 1 - row) * nx;
+                                 for (int x = 0; x < nx; x++)
+                                     bits[dst + x] = v[src + x] <= 0f;
+                             }
                          });
             Log($"mask {stem}.json: {nx} x {ny} x {nz} voxels, origin index ({x0}, {y0}, {z0})");
         }

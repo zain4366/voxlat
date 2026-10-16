@@ -97,6 +97,9 @@ def _summary(checks: dict) -> str:
     return "\n".join(lines)
 
 
+BYTES_PER_VOXEL = 24.0  # measured peak of the checks (sandbox, 2.7e8 voxels: 6.1 GB)
+
+
 def estimate(cfg: dict, field: JacketField) -> dict:
     from voxlat.export.sector import render_bbox, wide_half_angle
 
@@ -108,10 +111,10 @@ def estimate(cfg: dict, field: JacketField) -> dict:
     vol_lat = 0.5 * ang * (field.r_lo**2 - field.r_li**2) * field.L_ax
     Lm = float(np.mean(field.tab["L"]))
     area = 3.0 / Lm * vol_lat * 1.15
-    tris = 2.0 * area / h**2
+    tris = 4.2 * area / h**2  # calibrated on the first PicoGK sector (20.3 M triangles at 0.05 mm)
     return {"voxels_bbox": float(n), "render_minutes_at_0.3us": float(n) * 0.3e-6 / 60.0,
             "mask_MB": float(n) / 8 / 1e6, "triangles_est": float(tris), "stl_MB_est": tris * 50 / 1e6,
-            "python_checks_GB_peak_est": float(n) * 7 / 1e9}
+            "python_checks_GB_peak_est": float(n) * BYTES_PER_VOXEL / 1e9}
 
 
 # =============================================================================
@@ -130,39 +133,104 @@ def cmd_estimate(a):
     print(json.dumps({"field": f.describe(), "estimate": estimate(cfg, f), "critical": cfg["critical_location"]}, indent=1))
 
 
+def _check_field(cfg: dict, design: dict, angle_deg: float) -> JacketField:
+    """Same jacket with a narrower nominal sector (memory-bounded checks)."""
+    c2 = json.loads(json.dumps(cfg))
+    c2["render"]["sector_angle_deg"] = float(angle_deg)
+    return JacketField(c2, design)
+
+
+def _choose_check_angle(cfg: dict, mask_voxels: float, requested: float | None) -> float:
+    from voxlat.export.checks import available_ram_bytes
+
+    full = float(cfg["render"]["sector_angle_deg"])
+    if requested is not None:
+        return min(float(requested), full)
+    avail = available_ram_bytes()
+    if avail is None:
+        return full
+    need = BYTES_PER_VOXEL * mask_voxels
+    if need <= 0.75 * avail:
+        return full
+    ang = max(6.0, math.floor(full * 0.75 * avail / need))
+    print(f"note: the full {full:g} deg checks need ~{need / 1e9:.1f} GB, {avail / 1e9:.1f} GB available -> checking the "
+          f"central {ang:g} deg (the critical cell is at the sector centre). Override with --check-angle.")
+    return min(ang, full)
+
+
 def _post_checks(cfg: dict, field: JacketField, clean_mask, raw_mask, out_stem: Path, compare_numpy: bool,
-                 verbose: bool = True) -> dict:
+                 verbose: bool = True, design: dict | None = None, check_angle: float | None = None,
+                 sanity: bool = True) -> dict:
+    """Volume fraction + raw interior walls on ``raw_mask``; all checks on ``clean_mask``. Masks may be paths
+    (read lazily, one at a time, to bound memory) or VoxelMask objects."""
     from voxlat.export.checks import check_mask, min_wall, RegionGrid
-    from voxlat.export.sector import compare_masks, generate_mask, volume_fraction_report
+    from voxlat.export.maskio import read_mask
+    from voxlat.export.sector import compare_masks, crop_to_wedge, generate_mask, quick_slice_iou, volume_fraction_report
 
     res: dict = {}
+    fcheck = field
+    half_crop = None
+
+    def prepare(m):
+        nonlocal fcheck, half_crop
+        if isinstance(m, (str, Path)):
+            m = read_mask(m)
+        if field.mode != "sector":
+            return m
+        if sanity:
+            q = quick_slice_iou(field, m)
+            res.setdefault("sanity", {})[m.kind] = q
+            print(f"sanity ({m.source} {m.kind} mask vs numpy implicit, 3 slices): IoU {', '.join(f'{v:.4f}' for v in q['iou'])}")
+            if q["iou_min"] < 0.9:
+                raise SystemExit(f"ABORT: the {m.kind} mask does not match the geometry (IoU {q['iou_min']:.3f} < 0.9) - "
+                                 "the mask is mis-registered; send this log.")
+        if half_crop is None:
+            ang = _choose_check_angle(cfg, float(np.prod(m.shape)), check_angle)
+            if design is not None and ang < float(cfg["render"]["sector_angle_deg"]) - 1e-9:
+                fcheck = _check_field(cfg, design, ang)
+            half_crop = math.radians(0.5 * (ang if fcheck is not field else float(cfg["render"]["sector_angle_deg"])))
+            half_crop += float(cfg["render"]["sector_margin_mm"]) / field.r_li
+            res["checked_angle_deg"] = ang if fcheck is not field else float(cfg["render"]["sector_angle_deg"])
+        if fcheck is not field:
+            top = field.r_o + max(float(p["boss_height_mm"]) for p in field.ports) + 1.0
+            m = crop_to_wedge(m, half_crop, top)
+        return m
+
     if raw_mask is not None and field.mode == "sector":
+        raw = prepare(raw_mask)
         t0 = time.perf_counter()
-        res["volume_fraction_raw"] = volume_fraction_report(field, raw_mask)
-        print(f"volume fraction (raw): solid {res['volume_fraction_raw']['solid_fraction']:.4f} vs design rho "
-              f"{res['volume_fraction_raw']['target_rho_mean']:.4f} ({100 * res['volume_fraction_raw']['relative_error']:+.2f} %), "
-              f"vs phase-aware {100 * res['volume_fraction_raw']['relative_error_vs_phase_aware']:+.2f} % "
+        res["volume_fraction_raw"] = volume_fraction_report(fcheck, raw)
+        v = res["volume_fraction_raw"]
+        print(f"volume fraction (raw): solid {v['solid_fraction']:.4f} vs design rho {v['target_rho_mean']:.4f} "
+              f"({100 * v['relative_error']:+.2f} %), vs phase-aware {100 * v['relative_error_vs_phase_aware']:+.2f} % "
               f"[{time.perf_counter() - t0:.0f} s]")
-        band = cfg["manufacturing"]["min_wall_mm"] + 2 * raw_mask.voxel
-        R = RegionGrid(field, raw_mask, band)
-        res["wall_raw_interior"] = min_wall(raw_mask.solid, raw_mask.voxel, R.lattice & R.nominal & ~R.iface,
-                                            cfg["manufacturing"]["min_wall_mm"])
-        print(f"raw lattice interior min wall: {res['wall_raw_interior'].get('min_wall_mm')} mm")
+        band = cfg["manufacturing"]["min_wall_mm"] + 2 * raw.voxel
+        R = RegionGrid(fcheck, raw, band)
+        ev = R.lattice & R.nominal & ~R.iface
         del R
+        _trim()
+        res["wall_raw_interior"] = min_wall(raw.solid, raw.voxel, ev, cfg["manufacturing"]["min_wall_mm"])
+        del ev
+        print(f"raw lattice interior min wall: {res['wall_raw_interior'].get('min_wall_mm')} mm")
         _trim()
         if compare_numpy:
             t0 = time.perf_counter()
-            num = generate_mask(field, raw_mask.voxel)
-            cmp = compare_masks(num, raw_mask)
+            num = generate_mask(fcheck, raw.voxel, half_angle=half_crop)
+            cmp = compare_masks(num, raw)
             res["numpy_vs_picogk_raw"] = cmp
             print(f"numpy vs PicoGK raw mask: IoU {cmp['iou']:.5f}, volume diff {100 * cmp['volume_rel_diff']:+.3f} %, "
                   f"mismatched voxels {cmp['mismatch_voxels']} [{time.perf_counter() - t0:.0f} s]")
             del num
+        del raw
+        _trim()
     if clean_mask is not None:
-        chk = check_mask(clean_mask, field, verbose=verbose)
+        clean = prepare(clean_mask)
+        chk = check_mask(clean, fcheck, verbose=verbose)
         res["checks"] = chk
         print("checks on the printed (cleaned) geometry:")
         print(_summary(chk))
+        del clean
+        _trim()
     _write(out_stem.with_name(out_stem.name + "_checks.json"), res)
     return res
 
@@ -183,16 +251,20 @@ def cmd_build(a):
     print("phase field:", json.dumps({k: field.describe()[k] for k in ("N_theta", "circumferential_stretch_min",
                                                                        "circumferential_stretch_max", "axial_phase_shear_deg_max")}))
     print("estimate:", json.dumps(estimate(cfg, field)))
-    t0 = time.perf_counter()
-    rep = run_picogk(cfg_path, picogk_dir=a.picogk_dir, build_dir=a.build_dir, viewer=not a.headless,
-                     keep_viewer_open=a.keep_viewer)
-    print(f"PicoGK done in {time.perf_counter() - t0:.0f} s: STL {rep['stl']} ({rep['triangles']} triangles), "
-          f"volume raw {rep['volume_raw_mm3']:.1f} / clean {rep['volume_clean_mm3']:.1f} mm^3")
+    report_path = stem.with_name(stem.name + "_report.json")
+    if a.reuse and report_path.is_file():
+        rep = json.loads(report_path.read_text())
+        print(f"--reuse: using the existing PicoGK outputs ({report_path.name})")
+    else:
+        t0 = time.perf_counter()
+        rep = run_picogk(cfg_path, picogk_dir=a.picogk_dir, build_dir=a.build_dir, viewer=not a.headless,
+                         keep_viewer_open=a.keep_viewer)
+        print(f"PicoGK done in {time.perf_counter() - t0:.0f} s: STL {rep['stl']} ({rep['triangles']} triangles), "
+              f"volume raw {rep['volume_raw_mm3']:.1f} / clean {rep['volume_clean_mm3']:.1f} mm^3")
     if a.no_checks:
         return
-    clean = read_mask(rep["mask"]) if rep.get("mask") else None
-    raw = read_mask(rep["mask_raw"]) if rep.get("mask_raw") else None
-    res = _post_checks(cfg, field, clean, raw, stem, compare_numpy=not a.no_numpy and a.mode == "sector")
+    res = _post_checks(cfg, field, rep.get("mask") or None, rep.get("mask_raw") or None, stem,
+                       compare_numpy=not a.no_numpy and a.mode == "sector", design=d, check_angle=a.check_angle)
     res["picogk_report"] = rep
     _write(stem.with_name(stem.name + "_checks.json"), res)
 
@@ -217,7 +289,7 @@ def cmd_numpy(a):
     print(f"  generated {raw.shape} in {t_gen:.0f} s, solid volume {raw.volume_mm3():.1f} mm^3")
     if a.write_mask:
         write_mask(raw, stem.with_name(stem.name + "_mask_raw"))
-    res = _post_checks(cfg, field, None, raw, stem, compare_numpy=False)  # raw: volume fraction + interior walls
+    res = _post_checks(cfg, field, None, raw, stem, compare_numpy=False, design=d)  # raw: vf + interior walls
     t0 = time.perf_counter()
     clean = open_mask(raw, cfg["render"]["sliver_radius_mm"], field=field, band=cfg["render"]["sliver_band_mm"])
     vol_raw = raw.volume_mm3()
@@ -228,7 +300,7 @@ def cmd_numpy(a):
     if a.write_mask:
         write_mask(clean, stem.with_name(stem.name + "_mask"))
     if not a.no_checks:
-        res.update(_post_checks(cfg, field, clean, None, stem, compare_numpy=False))
+        res.update(_post_checks(cfg, field, clean, None, stem, compare_numpy=False, design=d))
     res["field"] = field.describe()
     res["generation_s"] = t_gen
     res["volume_raw_mm3"] = vol_raw
@@ -338,6 +410,9 @@ def main(argv=None):
     p.add_argument("--no-raw-mask", action="store_true")
     p.add_argument("--no-checks", action="store_true")
     p.add_argument("--no-numpy", action="store_true", help="skip the numpy voxel-by-voxel comparison")
+    p.add_argument("--reuse", action="store_true", help="skip PicoGK if <name>_report.json exists; only rerun the checks")
+    p.add_argument("--check-angle", type=float, default=None,
+                   help="check only the central part of the sector (deg); default: as much as the free RAM allows")
     p.set_defaults(func=cmd_build)
 
     p = sub.add_parser("numpy", help="pure-numpy sector + checks")
