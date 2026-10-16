@@ -77,7 +77,11 @@ def test_fields_match_numpy(tmp_path):
 
 def test_benchmark_runs(tmp_path):
     path, _ = _setup(tmp_path, "task11_slots_best_at_cap.json", "sector", {})
-    out = subprocess.run(["dotnet", str(PROBE), "bench", str(path), "200000"], capture_output=True, text=True, check=True)
+    import os
+
+    env = dict(os.environ, DOTNET_ROLL_FORWARD=os.environ.get("DOTNET_ROLL_FORWARD", "Major"))
+    out = subprocess.run(["dotnet", str(PROBE), "bench", str(path), "200000"], capture_output=True, text=True,
+                         check=True, env=env)
     ns = json.loads(out.stdout.strip().splitlines()[-1])["ns_per_eval"]
     print(f"C# implicit: {ns:.0f} ns per evaluation (render box points)")
     assert ns > 0

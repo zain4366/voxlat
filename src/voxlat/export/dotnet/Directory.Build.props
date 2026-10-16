@@ -14,5 +14,8 @@
     <Deterministic>true</Deterministic>
     <InvariantGlobalization>true</InvariantGlobalization>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <!-- run on the newest installed runtime (e.g. only .NET 10 installed): the probe exe would otherwise
+         fail with 0x80008096 "framework not found" -->
+    <RollForward>Major</RollForward>
   </PropertyGroup>
 </Project>

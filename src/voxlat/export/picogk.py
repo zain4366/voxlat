@@ -145,6 +145,21 @@ def _probe_exe() -> Path | None:
     return None
 
 
+def _run_probe(args: list[str], strict: bool):
+    """Run the probe exe through ``dotnet``; on failure raise (strict) or warn and return None (auto -> pythonnet)."""
+    env = dict(os.environ)
+    env.setdefault("DOTNET_ROLL_FORWARD", "Major")  # builds for net9.0 also run when only .NET 10 is installed
+    res = subprocess.run(["dotnet", *args], capture_output=True, text=True, env=env)
+    if res.returncode == 0:
+        return res
+    msg = (f"VoxLat.Export.Probe failed (exit {res.returncode} = 0x{res.returncode & 0xFFFFFFFF:08X}):\n"
+           f"{(res.stderr or res.stdout).strip()[-2000:]}")
+    if strict:
+        raise RuntimeError(msg)
+    print("warning: " + msg + "\n-> falling back to pythonnet (in-process)")
+    return None
+
+
 def probe(config_path: str | Path, points: np.ndarray, *, half_angle_deg: float | None = None,
           method: str = "auto", build_dir: str | Path | None = None) -> tuple[np.ndarray, dict[str, Any]]:
     """C# signed distance at points (N x 3, render frame, mm). method: "pythonnet", "exe" or "auto".
@@ -158,15 +173,16 @@ def probe(config_path: str | Path, points: np.ndarray, *, half_angle_deg: float 
         pin, pout = Path(tmp) / "pts.bin", Path(tmp) / "sd.bin"
         pts.tofile(pin)
         use_exe = method == "exe" or (method == "auto" and _probe_exe() is not None and shutil.which("dotnet"))
+        diag = None
         if use_exe:
             exe = _probe_exe()
             if exe is None:
                 raise FileNotFoundError("VoxLat.Export.Probe not built (dotnet build ...VoxLat.Export.Probe.csproj)")
             arg = "nan" if half_angle_deg is None else repr(half)
-            res = subprocess.run(["dotnet", str(exe), "sd", str(config_path), str(pin), str(pout), arg],
-                                 capture_output=True, text=True, check=True)
-            diag = json.loads(res.stdout.strip().splitlines()[-1])
-        else:
+            res = _run_probe([str(exe), "sd", str(config_path), str(pin), str(pout), arg], strict=method == "exe")
+            if res is not None:
+                diag = json.loads(res.stdout.strip().splitlines()[-1])
+        if diag is None:
             ns = load_dotnet(core_only=True, build_dir=build_dir)
             diag = json.loads(str(ns.Probe.EvaluateFile(str(config_path), str(pin), str(pout), half)))
         sd = np.fromfile(pout, dtype="<f8")
@@ -181,10 +197,11 @@ def probe_fields(config_path: str | Path, theta: np.ndarray, z: np.ndarray, *, m
         pin, pout = Path(tmp) / "tz.bin", Path(tmp) / "f.bin"
         tz.tofile(pin)
         use_exe = method == "exe" or (method == "auto" and _probe_exe() is not None and shutil.which("dotnet"))
+        ok = False
         if use_exe:
-            subprocess.run(["dotnet", str(_probe_exe()), "fields", str(config_path), str(pin), str(pout)],
-                           capture_output=True, text=True, check=True)
-        else:
+            ok = _run_probe([str(_probe_exe()), "fields", str(config_path), str(pin), str(pout)],
+                            strict=method == "exe") is not None
+        if not ok:
             ns = load_dotnet(core_only=True, build_dir=build_dir)
             ns.Probe.FieldsFile(str(config_path), str(pin), str(pout))
         return np.fromfile(pout, dtype="<f8").reshape(-1, 4)
