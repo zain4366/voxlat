@@ -17,7 +17,7 @@ Plan: project doc `claude/voxlat_task_plan.md`. Reference numbers: `configs/refe
 | 8 | Literature closures (Nu, Forchheimer) | **done** (2026-10-10) |
 | 9 | Homogenized jacket device model | **done** (2026-10-10) |
 | 10 | Baselines B1–B3 | **done** (2026-10-10) |
-| 11 | Multi-objective optimization (RQ2, RQ3) | **done** (full-budget laptop study 2026-10-14; re-run with the corrected cell-size rule in the loop recommended) |
+| 11 | Multi-objective optimization (RQ2, RQ3) | **done** (2026-10-16; final study with the corrected cell-size rule, GitHub Actions) |
 | 12 | PicoGK geometry export | not started |
 | 13 | Reproducibility pass + figure set | not started |
 | 14 | Manuscript draft (+ JOSS) | not started |
@@ -1718,7 +1718,73 @@ min-wall statistic), |∇ρ*|·L ≤ 0.05 (Task 7), min structural margin ≥ 1.
    (qNEHVI, 200) / 0.107 (Sobol, 500), end rings 0.520 / 0.649 / 0.400; the fronts missed the dense corner, where
    uniform diamond beat them by 5–8 % (end rings).
 
-### Full-budget laptop study (2026-10-11 → 14) — current numbers
+### Final study (2026-10-16, GitHub Actions, corrected cell-size rule in the loop) — current numbers
+
+Same design as the first full-budget study (30 runs: 2 layouts × {NSGA-II pop 100 × 100 gen, qNEHVI 200 with BoTorch
+qLogNEHVI, Sobol 1000} × 5 seeds), but with `DEFAULT_CONSTRAINTS` (fine-w table, L ≥ 1.01 L_min, valley screen) inside
+the loop. Run with `.github/workflows/task11-study.yml` on branch `task11-cloud-run` (run 38853960169): one run per
+4-core ubuntu-latest runner, all 30 concurrently, BoTorch with 4 torch threads; 2 h 35 min wall clock in total. All 30
+`done` with the corrected rule, BoTorch 0 fallbacks (`results/task11_cloud_status.txt`); NSGA-II 9 995–10 000
+evaluations (duplicate elimination). Re-screen check: 0 of the evaluated designs fail the corrected rule
+(`task11_rescreen.csv`) - the leak is closed. All 7 representative designs pass the direct n = 48 check.
+
+**RQ3 — sample efficiency** (`task11_hv_summary.csv`, `task11_hypervolume.png`; median over 5 seeds; IQR ≤ 0.003)
+| layout | evals | NSGA-II | qNEHVI | Sobol |
+|---|---|---|---|---|
+| slots | 50 / 100 / 200 | 0.1757 / 0.1767 / 0.1819 | **0.1851 / 0.1939 / 0.1998** | 0.1767 / 0.1768 / 0.1784 |
+| slots | final | **0.2093** (10 000) | 0.1998 (200) | 0.1798 (1 000) |
+| end rings | 50 / 100 / 200 | 0.6513 / 0.6517 / 0.6555 | **0.6530 / 0.6662 / 0.6748** | 0.6511 / 0.6519 / 0.6525 |
+| end rings | final | **0.6875** (10 000) | 0.6748 (200) | 0.6552 (1 000) |
+NSGA-II needs a median **1 368 evaluations on both layouts** to reach qNEHVI's HV at 200 → **qNEHVI is ~7× more
+sample-efficient**; Sobol never reaches it; NSGA-II passes it with its full budget. **Wall clock** (one run per 4-core
+machine): qNEHVI 1 660–3 780 s per 200-evaluation run (GP fitting + acquisition ≈ 90–95 % of it), NSGA-II reaches the
+same HV in ~1 368 × 0.65–0.85 s ≈ 15–20 min, and its 10 000-evaluation runs took 1.3–2.5 h. With this ~1-s simulator
+NSGA-II is faster in wall-clock time; qNEHVI wins when an evaluation costs more than ~10–20 s (e.g. a 3-D CFD/FE model).
+
+**RQ2 — equal pump power** (`task11_equal_pump_power.csv`; R in mK/W; baselines = best feasible design of each family
+with P ≤ cap; U-G / U-D = uniform gyroid / diamond grids on the same layout, screened with the same rule)
+| cap | slots, optimized | vs B1s | vs B2 | vs B3 | vs U-D | vs B1 |
+|---|---|---|---|---|---|---|
+| 0.10 W | 26.6 | −8.1 % | −5.5 % | — | −8.1 % | +44 % worse |
+| **0.306 W** | **21.94** (0.304 W, 0.310 kg) | **−14.5 %** | **−10.3 %** | **−3.2 %** | −11.0 % | +65 % |
+| 1.0 W | 20.6 | −19.8 % | −4.9 % | −9.2 % | −5.2 % | +99 % |
+With mass ≤ the baseline design's mass the 0.306 W gains are identical (−14.5 / −10.3 / −3.2 %).
+| cap | end rings, optimized | vs B1 | vs U-G | vs U-D |
+|---|---|---|---|---|
+| 0.01 W | 10.4 | — (B1 needs > 0.08 W) | −10.8 % | −11.1 % |
+| 0.03 W | 9.0 | — | −5.0 % | −4.0 % |
+| ≥ 0.1 W | 8.57 (0.065 W, 0.408 kg; uniform dense diamond) | **−35.3 %** at 0.306 W (−53.5 % at 0.1 W, −17.0 % at 1 W) | −2.7 % | −0.7 % |
+
+**Headline (final)**
+1. **Manifolds dominate.** End rings: the lattice beats the tuned helical channel B1 by **35 % in R at equal pump power,
+   using 0.065 W vs 0.287 W**; with axial slots every lattice is ~65 % worse than B1 (the unfinned sleeve under the outlet
+   slot sets R).
+2. **Like-for-like (slots) at the 0.306 W cap:** graded **−14.5 % vs B1s, −10.3 % vs B2 (uniform gyroid), −11.0 % vs
+   uniform diamond, −3.2 % vs density-only grading B3** (R_active 14.4 vs 15.0 mK/W). The gain over uniform shrinks with
+   pump power (−5 % at 1 W; the optimum becomes uniform).
+3. **What the grading does:** the best slot design at the cap is a near-gyroid (w ≤ 0.24, mean 0.07) densified toward
+   the outlet slot (ρ* 0.20–0.41) with the cell refined toward it (L 5.0 → 2.2 mm along each path); cell-size grading
+   is the lever B3 lacks. With end rings grading pays only at very low pump power (−4…−11 % vs uniform at ≤ 0.03 W);
+   above ~0.06 W uniform dense diamond is optimal.
+4. **Blends:** under the strict wall criterion G↔D transitions cross pinch-neck valleys, so manufacturable designs are
+   near-pure G or near-pure D with graded density and cell size (both families appear on the fronts).
+5. **RQ3:** qNEHVI ~7× fewer evaluations than NSGA-II for the same hypervolume; NSGA-II faster in wall clock for this
+   cheap model.
+
+**Representative designs** (`results/designs/task11_*.json`, `task11_designs_*.png`; all pass the direct n = 48 check
+on their 3 tightest cells and 3 tightest blend-band cells)
+| layout | design | R [mK/W] | R_active | P [W] | mass [kg] | margin | fields |
+|---|---|---|---|---|---|---|---|
+| slots | min_R | 20.57 | 12.94 | 0.852 | 0.358 | 12.5 | near-D (w 0.86–1.0), ρ* 0.21–0.50, L 2.2–4.7 mm |
+| slots | best_at_cap | **21.94** | 14.37 | 0.304 | 0.310 | 8.7 | near-G (w ≤ 0.24), ρ* 0.20–0.41, L 2.2–5.0 mm |
+| slots | knee | 23.36 | 15.76 | 0.154 | 0.303 | 8.9 | near-G (w ≤ 0.18), ρ* 0.20–0.39, L 3.3–6.0 mm |
+| slots | min_mass | 23.64 | 16.09 | 0.462 | 0.291 | 12.6 | uniform D ρ* 0.20, L 2 mm |
+| end rings | min_R | 8.57 | 8.57 | 0.065 | 0.408 | 47.6 | uniform D ρ* 0.50, L 2.2 mm |
+| end rings | knee | 11.93 | 11.93 | 0.0056 | 0.304 | 9.0 | near-G (w ≤ 0.17), ρ* 0.20–0.33, L 2.2–5.1 mm |
+| end rings | min_mass | 10.54 | 10.54 | 0.016 | 0.296 | 13.3 | uniform D ρ* 0.20, L 2 mm |
+For Task 12 export: `slots/best_at_cap` and `end_rings/knee` (graded) plus `end_rings/min_R` (uniform).
+
+### First full-budget study (laptop, 2026-10-11 → 14, coarse cell-size rule) — superseded; kept for the constraint finding
 
 30 runs: 2 layouts × {NSGA-II pop 100 × 100 gen = 10 000 evaluations, qNEHVI 200 (**BoTorch qLogNEHVI**, 0 numpy
 fallbacks), Sobol 1000} × 5 seeds; Windows 11 laptop, 4 runs in parallel, ~2.0 s per device evaluation. One crash in the
@@ -1734,15 +1800,15 @@ morphology table** (w step 0.025, same n = 48 method; `scripts/task11_fine_morph
 **re-screened every evaluated design** (`study.rescreen_cell_size`): L ≥ 1.01 L_min_fine in every cell and no cell in a
 fine-table quad with a corner wall_min/L < 0.09 (the valley zone: 17 % of the (w, ρ*) box, all inside 0.2 < w < 0.9;
 pure-ish G (w ≤ 0.2) and D (w ≥ 0.9) untouched). Share of evaluated designs that stay feasible
-(`results/task11_rescreen.csv`):
+(first study; summaries in `results/task11_first_study/`):
 | | NSGA-II | qNEHVI | Sobol |
 |---|---|---|---|
 | slots | 36 % (front: 2 730 of 3 614 coarse-front designs rejected, 2 408 of them valley) | 47 % | 65 % |
 | end rings | 49 % (1 475 of 2 775; 1 018 valley) | 68 % | 66 % |
-All numbers below are **after the re-screen**; the corrected rule is now the default inside the loop
-(`parameterization.DEFAULT_CONSTRAINTS`, see "Next step").
+The first-study numbers below are **after the re-screen**; the corrected rule became the default inside the loop
+(`parameterization.DEFAULT_CONSTRAINTS`) and the study was re-run (final study above).
 
-**RQ3 — sample efficiency** (`task11_hv_summary.csv`, `task11_hypervolume.png`; median over 5 seeds, re-screened)
+**RQ3 — sample efficiency (first study, re-screened)** (median over 5 seeds)
 | layout | evals | NSGA-II | qNEHVI | Sobol |
 |---|---|---|---|---|
 | slots | 50 / 100 / 200 | 0.1746 / 0.1752 / 0.1800 | **0.1817 / 0.1905 / 0.1971** | 0.1767 / 0.1770 / 0.1779 |
@@ -1757,7 +1823,7 @@ evaluations cost more than ~1 min (or with the cheaper numpy EHVI fallback: 10�
 the optimizers were steered by the leaky constraint, NSGA-II most (it found the leak), so RQ3 should be re-measured with
 the corrected rule in the loop.
 
-**RQ2 — equal pump power** (`task11_equal_pump_power.csv`; re-screened; R in mK/W; baselines = best feasible design of
+**RQ2 — equal pump power (first study, re-screened)** (R in mK/W; baselines = best feasible design of
 each family with P ≤ cap; U-G / U-D = uniform gyroid / diamond grids on the same layout)
 | cap | slots, optimized | vs B1s | vs B2 | vs B3 | vs U-D | vs B1 |
 |---|---|---|---|---|---|---|
@@ -1771,7 +1837,7 @@ With mass ≤ the baseline design's mass the 0.306 W gains are identical (−14.
 | 0.03 W | 9.0 | — | −5.4 % | −4.5 % |
 | ≥ 0.1 W | 8.73 (0.061 W, 0.406 kg; near-uniform dense diamond) | **−34.2 %** at 0.306 W (−52.6 % at 0.1 W, −15.5 % at 1 W) | +0.9 % | −1.1 % |
 
-**Headline (full budget)**
+**Headline (first study)**
 1. **Manifolds dominate.** End rings: lattice −34 % R vs the tuned helical channel B1 at equal pump power, using 1/5 of
    its pump power; with axial slots every lattice is ~66 % worse than B1.
 2. **Like-for-like (slots) at the 0.306 W cap:** graded −14.1 % vs B1s, −9.9 % vs B2, −10.6 % vs uniform diamond,
@@ -1782,7 +1848,7 @@ With mass ≤ the baseline design's mass the 0.306 W gains are identical (−14.
 4. **Blends:** strict-wall manufacturability excludes graded G↔D transitions (valleys), so the "multi-morphology" lever
    is near-pure G or D plus density and cell-size grading.
 
-**Representative designs** (`results/designs/task11_*.json`, `task11_designs_*.png`; all 7 pass the direct n = 48 check
+**Representative designs (first study)** (all 7 pass the direct n = 48 check
 on their 3 tightest cells + 3 tightest blend-band cells)
 | layout | design | R [mK/W] | R_active | P [W] | mass [kg] | margin | fields |
 |---|---|---|---|---|---|---|---|
@@ -1794,11 +1860,8 @@ on their 3 tightest cells + 3 tightest blend-band cells)
 | end rings | knee | 12.35 | 12.35 | 0.0050 | 0.304 | 9.3 | near-G (w ≤ 0.17), ρ* 0.20–0.32, L 2.1–5.6 mm |
 | end rings | min_mass | 10.54 | 10.54 | 0.016 | 0.296 | 13.3 | uniform D ρ* 0.20, L 2 mm (anchor) |
 
-**Next step (decision for the user):** the corrected rule (fine table, 1 % margin, valley screen) is now the default
-inside the loop: the repair also polarizes w out of valleys (100 % of random designs repaired, tested; a repaired valley
-blend passes the direct check), and `--skip-done` treats runs made with the old rule as not done. A re-run of the full
-study (~20 h on the laptop, or ~13 h with `--n-gen 50`) would give RQ3 curves and fronts without the leak; the RQ2
-headline at the cap is already leak-free (its design is valley-free).
+**Resolution:** the corrected rule (fine table, 1 % margin, valley screen) is the default inside the loop (the repair
+also polarizes w out of valleys; tested), and the study was re-run on GitHub Actions (final study above).
 
 ### Sandbox study (2026-10-11; reduced budgets, numpy EHVI) — superseded by the full-budget study above
 | | NSGA-II (pymoo 0.6.2) | qNEHVI | Sobol random |
@@ -1907,8 +1970,10 @@ the partial data).
 Full suite `-m "not slow"`: **475 passed, 4 skipped** (pyamg ×2, pyarrow ×2) in 2.4 min.
 
 **Open issues / notes for later tasks**
-1. ~~Laptop run needed~~ → done 2026-10-14 (BoTorch path ran without fallbacks). Open: re-run with the corrected
-   cell-size rule in the loop (see "Next step").
+1. ~~Laptop run needed~~ → done 2026-10-14; ~~re-run with the corrected rule~~ → done 2026-10-16 on GitHub Actions
+   (`.github/workflows/task11-study.yml`; trigger: commit to `configs/task11_cloud_run.txt` on branch `task11-cloud-run`).
+   Note GitHub's Actions terms: compute must relate to the project's software - fine for the repo's own study scripts,
+   but keep such heavy runs occasional.
 2. End rings and B1 both assume ideal ring manifolds outside the heated length; the lattice's Δp is only 40–400 Pa,
    so real ring/port losses (not modelled for either) would be a larger *fraction* of the lattice's pump power. Say so.
 3. Blends are effectively excluded by the strict wall criterion; RQ2's "multi-morphology" gain is density + cell-size
