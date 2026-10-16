@@ -26,7 +26,12 @@
         "a_z": 1.0
       }
     },
-    "model_options": {}
+    "model_options": {},
+    "constraints": {
+      "table": "fine",
+      "cell_margin": 0.01,
+      "valley_wall": 0.09
+    }
   },
   "objective_space": {
     "lo": [
@@ -120,9 +125,9 @@
   "pop_size": 100,
   "n_gen": 100,
   "status": "done",
-  "wall_time_s": 20863.690795200004,
-  "n_expensive": 10000,
-  "n_proposals": 10000,
+  "wall_time_s": 8752.783339448,
+  "n_expensive": 9999,
+  "n_proposals": 9999,
   "run_record": {
     "params": {
       "layout": "slots",
@@ -148,17 +153,22 @@
           "a_z": 1.0
         }
       },
-      "model_options": {}
+      "model_options": {},
+      "constraints": {
+        "table": "fine",
+        "cell_margin": 0.01,
+        "valley_wall": 0.09
+      }
     },
-    "params_json": "{\"flow_rate\": null, \"layout\": \"slots\", \"model_options\": {}, \"spec\": {\"L\": [4, 2], \"a_z\": [0, 0], \"fixed\": {\"a_z\": 1.0}, \"rho\": [8, 4], \"w\": [8, 4]}}",
+    "params_json": "{\"constraints\": {\"cell_margin\": 0.01, \"table\": \"fine\", \"valley_wall\": 0.09}, \"flow_rate\": null, \"layout\": \"slots\", \"model_options\": {}, \"spec\": {\"L\": [4, 2], \"a_z\": [0, 0], \"fixed\": {\"a_z\": 1.0}, \"rho\": [8, 4], \"w\": [8, 4]}}",
     "voxlat_version": "0.1.0",
-    "git_hash": "71060880c1a2+dirty",
+    "git_hash": "e67e5c568635+dirty",
     "resolution": null,
-    "wall_time_s": 20863.690795200004,
-    "timestamp_utc": "2026-10-11T15:33:23+00:00",
-    "python": "3.13.7",
+    "wall_time_s": 8752.783339448,
+    "timestamp_utc": "2026-10-16T07:32:25+00:00",
+    "python": "3.12.15",
     "numpy": "2.5.4",
-    "platform": "Windows-11",
+    "platform": "Linux-6.17.0-1022-azure-x86_64-with-glibc2.39",
     "extra": {
       "method": "nsga2",
       "seed": 3

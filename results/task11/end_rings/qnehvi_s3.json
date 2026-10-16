@@ -26,7 +26,12 @@
         "a_z": 1.0
       }
     },
-    "model_options": {}
+    "model_options": {},
+    "constraints": {
+      "table": "fine",
+      "cell_margin": 0.01,
+      "valley_wall": 0.09
+    }
   },
   "objective_space": {
     "lo": [
@@ -121,13 +126,13 @@
   "n_init": 32,
   "q": 4,
   "status": "done",
-  "wall_time_s": 14392.242477599997,
+  "wall_time_s": 3777.1383473859996,
   "n_expensive": 200,
   "bo_backend": "botorch",
   "bo_iterations": 42,
   "bo_timings": {
-    "model_fit_and_acq": 13987.425275400165,
-    "evaluation": 398.91862529999344,
+    "model_fit_and_acq": 3588.927439532001,
+    "evaluation": 185.40013491999918,
     "botorch_fallbacks": 0
   },
   "n_proposals": 200,
@@ -156,17 +161,22 @@
           "a_z": 1.0
         }
       },
-      "model_options": {}
+      "model_options": {},
+      "constraints": {
+        "table": "fine",
+        "cell_margin": 0.01,
+        "valley_wall": 0.09
+      }
     },
-    "params_json": "{\"flow_rate\": null, \"layout\": \"end_rings\", \"model_options\": {}, \"spec\": {\"L\": [4, 2], \"a_z\": [0, 0], \"fixed\": {\"a_z\": 1.0}, \"rho\": [8, 4], \"w\": [8, 4]}}",
+    "params_json": "{\"constraints\": {\"cell_margin\": 0.01, \"table\": \"fine\", \"valley_wall\": 0.09}, \"flow_rate\": null, \"layout\": \"end_rings\", \"model_options\": {}, \"spec\": {\"L\": [4, 2], \"a_z\": [0, 0], \"fixed\": {\"a_z\": 1.0}, \"rho\": [8, 4], \"w\": [8, 4]}}",
     "voxlat_version": "0.1.0",
-    "git_hash": "fa47f6b68e62+dirty",
+    "git_hash": "e67e5c568635+dirty",
     "resolution": null,
-    "wall_time_s": 14392.242477599997,
-    "timestamp_utc": "2026-10-14T13:49:46+00:00",
-    "python": "3.13.7",
+    "wall_time_s": 3777.1383473859996,
+    "timestamp_utc": "2026-10-16T06:13:01+00:00",
+    "python": "3.12.15",
     "numpy": "2.5.4",
-    "platform": "Windows-11",
+    "platform": "Linux-6.17.0-1022-azure-x86_64-with-glibc2.39",
     "extra": {
       "method": "qnehvi",
       "seed": 3
