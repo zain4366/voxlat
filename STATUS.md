@@ -18,7 +18,7 @@ Plan: project doc `claude/voxlat_task_plan.md`. Reference numbers: `configs/refe
 | 9 | Homogenized jacket device model | **done** (2026-10-10) |
 | 10 | Baselines B1–B3 | **done** (2026-10-10) |
 | 11 | Multi-objective optimization (RQ2, RQ3) | **done** (2026-10-16; final study with the corrected cell-size rule, GitHub Actions) |
-| 12 | PicoGK geometry export | **C# builds and runs in PicoGK** (laptop, 2026-10-16); mask row-order bug fixed, checks to be rerun with `--reuse` |
+| 12 | PicoGK geometry export | **done** (2026-10-16): C# exporter runs in PicoGK on the laptop; best_at_cap_gyroid sector passes all checks |
 | 13 | Reproducibility pass + figure set | not started |
 | 14 | Manuscript draft (+ JOSS) | not started |
 
@@ -2015,7 +2015,7 @@ Full suite `-m "not slow"`: **475 passed, 4 skipped** (pyamg ×2, pyarrow ×2) i
 - Hvarfner C., Hellsten E., Nardi L. (2024). Vanilla Bayesian optimization performs great in high dimensions. *ICML*.
 - Owen A. (1998). Scrambling Sobol' and Niederreiter–Xing points. *J. Complexity* 14, 466–489.
 
-## Task 12 — PicoGK geometry export  ✅ (code) / ⏳ (C# compile + PicoGK run: laptop or CI)
+## Task 12 — PicoGK geometry export  ✅
 
 **What could and could not be run here.** The sandbox has no .NET SDK (dotnet hosts blocked), so the C# library was
 **not compiled or run in this session**. Everything Python was run and tested. To close the loop without the laptop,
@@ -2145,6 +2145,23 @@ python scripts\task12_export.py build --design results\designs\task12_slots_best
   check width chosen from the free RAM (`--check-angle`, cropped masks are cut to the narrower wedge). The full 30°
   checks at 0.05 mm need ~11 GB (24 B/voxel).
 
+**Laptop run 2 (2026-10-16, `build --reuse`, same PicoGK masks, 0.05 mm, row-order fix)** — `task12_slots_best_at_cap_gyroid`,
+sector 30° at 173.75° (outlet slot + port inside), checks on the central 23° (free RAM 9.6 GB < 9.1 GB / 0.75):
+| item | result |
+|---|---|
+| sanity IoU (3 slices) raw / clean vs numpy implicit | 1.0000 ×3 / 0.999–1.000 |
+| **PicoGK raw mask vs numpy mask, voxel by voxel** | **IoU 0.99676**, volume +0.32 % (262 k of ~8e7 solid voxels differ: surface voxels, float positions + narrow band) |
+| volume fraction vs design ρ* / phase-aware | −0.07 % / −0.05 % |
+| min wall, raw interior = cleaned | **0.482 mm** (≥ 0.35) |
+| min throat | **1.07 mm** (cut face → outlet), 1.16 mm (other face → outlet) (≥ 0.8) |
+| connectivity | both cut faces → outlet plenum/port ✓ |
+| trapped pockets / voxel-scale / loose solid | 0 / 0 / 0 |
+| clipping slivers after band opening | ≥ 0.328 mm (= 0.35 within the −0.75 h resolution) |
+| check time | 155 s vf + raw walls, 343 s numpy comparison, 576 s checks |
+**Verdict: the exported best_at_cap_gyroid sector is manufacturable at the reference limits, and the PicoGK geometry
+reproduces the numpy specification (IoU 0.997).** The C#-vs-numpy point probe (`selftest`) and the full-jacket STL
+are still to be recorded.
+
 **Public API**
 ```python
 from voxlat.export.config import ExportOptions, build_export_config, write_export_config, load_design, critical_location
@@ -2162,8 +2179,7 @@ C#: `JacketField.Load(cfg).SignedDistance(x, y, z, halfAngle)`, `JacketBuilder.R
 sector: axial, meridional, unwrapped cuts; critical cell), `task12_volume_fraction.png`. Data: `results/export/*_checks.json`.
 
 **Open issues**
-1. Rerun the checks on the laptop masks (`build --reuse`), record selftest max |Δ| and the PicoGK-vs-numpy IoU;
-   rebuild the C# library before any new PicoGK run (mask row-order fix).
+1. Record `selftest` (max |Δ| C# vs numpy) and the full-jacket build (`--mode full --voxel 0.2 --headless`).
 2. Decide best_at_cap vs best_at_cap_gyroid for RQ2 (finding 1); consider a Task 11 re-run with walls from an n ≥ 96 table.
 3. Ports/manifold blocks are simple bosses with radial bores (no hose fittings/threads); end caps and ring heights are
    export choices, not optimized.
