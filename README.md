@@ -273,6 +273,33 @@ python scripts/task10_baselines.py --quick   # coarse grids (~1 min)
 ```
 Selected designs are stored in `results/baselines/*.json` (`design_from_dict(json["design"])` rebuilds them).
 
+## Multi-objective optimization (Task 11, RQ2/RQ3)
+
+Graded jackets: B-spline fields ρ*(s, z) 8×4, w(s, z) 8×4, L(s, z) 4×2 (72 variables, periodic in s), objectives
+(R, pump power, mass) at 3 L/min from the Task 9 model, constraints L ≥ L_min(w, ρ*), |∇ρ*| L ≤ 0.05,
+structural margin ≥ 1 (a shared feasibility repair handles the first two). Two manifold layouts:
+`slots` (reference config, compared with B1s/B2/B3) and `end_rings` (new `JacketOptions(manifold_layout="end_rings")`,
+axial flow, compared with B1).
+
+```powershell
+pip install -e .[opt]                         # pymoo + botorch (torch); NSGA-II and qNEHVI need them
+python scripts/task11_optimize.py --quick     # 1-2 min smoke run
+# full study: 2 layouts x {NSGA-II 100x100, qNEHVI 200, Sobol 1000} x 5 seeds (~7-8 h with --parallel 4)
+python scripts/task11_optimize.py --layout slots end_rings --method nsga2 qnehvi sobol --seeds 0 1 2 3 4 --parallel 4
+python scripts/task11_uniform_references.py   # uniform gyroid/diamond references, both layouts (~2 min)
+python scripts/task11_analysis.py             # figures, tables, results/designs/*.json (~5 min)
+```
+Runs are independent; `--skip-done` skips finished runs and resumes interrupted ones from their last checkpoint, and a
+crashed worker is restarted automatically (`--retries`). Each run writes
+`results/task11/<layout>/<method>_s<seed>.csv.gz` (+ `.json` run record), checkpointed every ~2 min.
+
+```python
+from voxlat.optimize import JacketProblem, ProblemSettings, run_qnehvi
+p = JacketProblem(ProblemSettings(layout="end_rings"))
+run_qnehvi(p, budget=40, n_init=16, seed=0)          # BoTorch qLogNEHVI if installed, else numpy EHVI
+p.table()                                             # every proposal: x, objectives, constraints
+```
+
 ## Conventions
 
 - SI units inside the code; unit cells on normalized coordinates [0,1)³ scaled by cell size L.

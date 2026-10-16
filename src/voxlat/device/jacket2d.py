@@ -26,6 +26,12 @@ Boundary conditions: inlet and outlet manifold slots (config ``manifolds``: cent
 theta_in, theta_out, arc width at r_m, centred axial extent) are plenums at uniform
 pressure p_in (unknown) and 0; all other boundaries (axial ends z = 0, L_ax) are
 no-flow. The total flow rate Q fixes p_in.
+``JacketOptions(manifold_layout="end_rings")`` (Task 11) replaces the slots by two ring
+manifolds over the full circumference at the axial ends (inlet z = 0, outlet z = L_ax),
+assumed outside the heated length exactly as the B1 helical baseline (Task 10): one row of
+plenum cells below z = 0 and above z = L_ax, no heat input, no sleeve under them (their
+sleeve rows are inert and excluded from every wall statistic), axial ends of the sleeve
+adiabatic, no slot bending of the outer wall. The coolant then flows axially.
 Discretization: cell-centred finite volumes on a tensor-product grid whose lines pass
 through every manifold edge; two-point flux with harmonic mean of the face-normal
 mobility, plus the cross term M_sz dp/dz at faces (implicit, central) for anisotropic
@@ -58,7 +64,8 @@ Sleeve + lattice solid (T_w = sleeve temperature at the lattice face):
 * Manifold slots: no lattice. The sleeve under a slot exchanges h_m (T_w - T_plenum) with
   a well-mixed plenum; h_m defaults to fully developed laminar flow between parallel plates
   with one wall heated, Nu_Dh = 5.385, D_h = 2 h (~180 W/m^2K, conservative). Plenum
-  energy balances close the system; inflow enters at T_in.
+  energy balances close the system; inflow enters at T_in. (End rings: unheated plenums,
+  no sleeve exchange.)
 * Axial ends adiabatic; first-order upwind advection; no diffusive flux across plenum faces.
 Reported wall temperature: stator side of the sleeve, T_wall = T_w + q''(z) t_sl / k_s;
 thermal resistance R = (max T_wall - T_in) / Q.
@@ -163,6 +170,7 @@ class JacketGrid:
     s_faces: np.ndarray  # (n_s + 1,) shifted coordinate
     z_faces: np.ndarray  # (n_z + 1,)
     kind: np.ndarray  # (n_s, n_z) int
+    layout: str = "slots"  # "slots" (axial slots, heated sleeve under them) | "end_rings" (Task 11)
 
     @property
     def n_s(self) -> int:
@@ -211,6 +219,13 @@ class JacketGrid:
     def lattice(self) -> np.ndarray:
         return self.kind == LATTICE
 
+    @property
+    def heated(self) -> np.ndarray:
+        """Cells with sleeve and heat input: everything except end-ring plenum rows."""
+        if self.layout == "end_rings":
+            return self.kind == LATTICE
+        return np.ones(self.shape, dtype=bool)
+
     def meshgrid(self) -> tuple[np.ndarray, np.ndarray]:
         """(S, Z) physical cell-centre coordinates, each (n_s, n_z)."""
         return np.meshgrid(self.s_centres, self.z_centres, indexing="ij")
@@ -231,12 +246,29 @@ def _segment_faces(breaks: Sequence[float], spacing: float) -> np.ndarray:
     return np.asarray(out, dtype=float)
 
 
-def build_grid(cfg: Any, spacing: float = 2.5e-3, *, spacing_z: float | None = None) -> JacketGrid:
-    """Grid with lines through every manifold edge; cell sizes <= ``spacing`` (s) / ``spacing_z`` (z)."""
+def build_grid(cfg: Any, spacing: float = 2.5e-3, *, spacing_z: float | None = None,
+               layout: str = "slots") -> JacketGrid:
+    """Grid with lines through every manifold edge; cell sizes <= ``spacing`` (s) / ``spacing_z`` (z).
+
+    ``layout="end_rings"``: no slots; one plenum row (height spacing_z / 2) below z = 0 (inlet)
+    and above z = L_ax (outlet), lattice over the full planform.
+    """
     jac, man = cfg.jacket, cfg.manifolds
     r_m = jac.lattice_mean_radius
     C = 2.0 * math.pi * r_m
     L_ax = jac.axial_length
+    if layout == "end_rings":
+        s_faces = _segment_faces([0.0, C], spacing)
+        dz_ring = 0.5 * (spacing_z or spacing)
+        z_in = _segment_faces([0.0, L_ax], spacing_z or spacing)
+        z_faces = np.concatenate([[-dz_ring], z_in, [L_ax + dz_ring]])
+        kind = np.zeros((len(s_faces) - 1, len(z_faces) - 1), dtype=np.int8)
+        kind[:, 0] = INLET
+        kind[:, -1] = OUTLET
+        return JacketGrid(r_mean=r_m, circumference=C, axial_length=L_ax, gap=jac.lattice_gap, s_shift=0.0,
+                          s_faces=s_faces, z_faces=z_faces, kind=kind, layout="end_rings")
+    if layout != "slots":
+        raise ValueError(f"manifold layout must be 'slots' or 'end_rings', got {layout!r}")
     width = man.width
     if not 0 < width < C / 2:
         raise ValueError("manifold width must be positive and below half the circumference")
@@ -444,6 +476,7 @@ class JacketOptions:
     picard_maxiter: int = 200
     picard_relaxation: float = 0.7  # under-relaxation of |U| and e (0.7: fewest iterations on graded designs)
     gradient_limit: float | None = None  # None -> cfg.manufacturing.max_density_change_per_cell
+    manifold_layout: str = "slots"  # "slots" (config manifolds, reference) | "end_rings" (axial flow, Task 11)
 
 
 @dataclass
@@ -529,11 +562,15 @@ class JacketModel:
         self.cfg = cfg
         self.options = options or JacketOptions()
         o = self.options
-        self.grid = build_grid(cfg, o.spacing, spacing_z=o.spacing_z)
+        self.grid = build_grid(cfg, o.spacing, spacing_z=o.spacing_z, layout=o.manifold_layout)
         self.closures = closures if closures is not None else SurrogateClosures(
             o.backend, finite_gap=o.finite_gap, check_bounds=o.check_bounds)
         self._build_topology()
-        self._q_cell = cell_average_heat_flux(cfg, self.grid.z_faces)  # W/m^2 on r_s, per z cell
+        zf = self.grid.z_faces
+        inside = np.flatnonzero((zf[:-1] >= -1e-12) & (zf[1:] <= cfg.jacket.axial_length + 1e-12))
+        q = np.zeros(len(zf) - 1)
+        q[inside] = cell_average_heat_flux(cfg, zf[inside[0]:inside[-1] + 2])
+        self._q_cell = q  # W/m^2 on r_s, per z cell (0 on end-ring rows)
 
     def with_options(self, **kw: Any) -> "JacketModel":
         """Copy with changed options (closures reused when the grid-independent settings allow)."""
@@ -853,6 +890,8 @@ class JacketModel:
     def _arc_flows(self, q: np.ndarray) -> tuple[float, float]:
         """Flow along +s on the arc after the inlet and along -s on the arc before it [m^3/s]."""
         g = self.grid
+        if g.layout == "end_rings":
+            return float("nan"), float("nan")
         nz = g.n_z
         sf = g.s_faces
         in_s = np.flatnonzero(np.any(g.kind == INLET, axis=1))
@@ -940,6 +979,7 @@ class JacketModel:
         face_q = {"s": q[:nsf], "z": q[nsf:]}
         k_sl = mat.conductivity * jac.sleeve_thickness if o.sleeve_conduction else 0.0
         flux_bc = o.wall_condition == "flux"
+        heated = g.heated.ravel()
         for key in ("s", "z"):
             f = self._faces[key]
             l, r, dl, dr, A, length = f["l"], f["r"], f["dl"], f["dr"], f["area"], f["length"]
@@ -973,15 +1013,19 @@ class JacketModel:
                 couple(iS(l[LL]), iS(r[LL]), G)
             # ---- sleeve conduction (every face)
             if flux_bc and k_sl > 0:
-                couple(iW(l), iW(r), k_sl * length / dist)
+                m = heated[l] & heated[r]  # end rings: adiabatic sleeve ends
+                couple(iW(l[m]), iW(r[m]), k_sl * length[m] / dist[m])
         # ---- local exchange: solid-fluid, sleeve-solid, sleeve-fluid (exposed fraction)
         Al = area[lat]
         couple(iS(lat), iF(lat), G_sf * Al)
         couple(iW(lat), iS(lat), G_ws * Al)
         couple(iW(lat), iF(lat), U_dir * Al)
         for pk in plen_ids:
-            cells = np.flatnonzero(kind == pk)
+            cells = np.flatnonzero((kind == pk) & heated)
             couple(iW(cells), np.full(len(cells), iP[pk]), h_m * area[cells])
+            inert = np.flatnonzero((kind == pk) & ~heated)  # end-ring rows: T_w = T_plenum, carries no heat
+            if inert.size and flux_bc:
+                couple(iW(inert), np.full(len(inert), iP[pk]), np.ones(len(inert)))
         if flux_bc:
             b[iW(np.arange(n))] = q_in * area
         elif o.wall_condition == "temperature":
@@ -1014,17 +1058,19 @@ class JacketModel:
         T_w = T[2 * nL:2 * nL + n]
         T_pl = {pk: T[iP[pk]] for pk in plen_ids}
         T_wall = T_w + (q_on_rs * jac.sleeve_thickness / mat.conductivity if flux_bc else 0.0)
-        k_max = int(np.argmax(T_wall))
+        hidx = np.flatnonzero(heated)
+        k_max = int(hidx[np.argmax(T_wall[hidx])])
         S, Z = g.meshgrid()
         wall_out = (G_ws * (T_w[lat] - T_s) + U_dir * (T_w[lat] - T_f)) * Al
+        hp = {pk: (kind == pk) & heated for pk in plen_ids}
         heat_input = float(np.sum(q_in * area)) if flux_bc else float(np.sum(wall_out)) + sum(
-            float(np.sum(h_m * area[kind == pk] * (T_w[kind == pk] - T_pl[pk]))) for pk in plen_ids)
+            float(np.sum(h_m * area[hp[pk]] * (T_w[hp[pk]] - T_pl[pk]))) for pk in plen_ids)
         removed = Q_ext_in * (T_pl[OUTLET] - T_in)
-        heat_manifolds = {pk: float(np.sum(h_m * area[kind == pk] * (T_w[kind == pk] - T_pl[pk]))) for pk in plen_ids}
+        heat_manifolds = {pk: float(np.sum(h_m * area[hp[pk]] * (T_w[hp[pk]] - T_pl[pk]))) for pk in plen_ids}
         return dict(T_f=T_f, T_s=T_s, T_w=T_w, T_wall=T_wall, T_out=float(T_pl[OUTLET]), T_plenum=T_pl,
                     T_wall_max=float(T_wall[k_max]),
                     T_wall_max_lattice=float(np.max(T_wall[lat])),
-                    T_wall_mean=float(np.average(T_wall, weights=area)),
+                    T_wall_mean=float(np.average(T_wall[hidx], weights=area[hidx])),
                     argmax_s=float(S.ravel()[k_max]), argmax_z=float(Z.ravel()[k_max]),
                     heat_input=heat_input, energy_balance_error=abs(removed - heat_input) / heat_input,
                     h_sf=h_sf, U_eff=U_eff, eta=eta, re=np.asarray(ht.reynolds, float), q_in=q_in, h_m=h_m,
@@ -1059,7 +1105,7 @@ class JacketModel:
         # outer wall
         b = cfg.manifolds.width * R_o / r_m
         sig_hoop = (1.0 - float(np.min(share))) * p * R_o / t_o
-        sig_slot = p * b**2 / (2.0 * t_o**2)
+        sig_slot = p * b**2 / (2.0 * t_o**2) if g.layout == "slots" else 0.0
         L_max = float(np.max(F["L"].ravel()[lat]))
         sig_pore = 0.75 * p * (L_max / 2.0 / t_o) ** 2
         sig_ow = max(sig_hoop, sig_slot, sig_pore)
@@ -1088,7 +1134,8 @@ class JacketModel:
         r_o, t_o = jac.outer_radius, jac.outer_wall_thickness
         m_sleeve = mat.density * math.pi * ((r_s + t_sl) ** 2 - r_s**2) * L_ax
         m_outer = mat.density * math.pi * (r_o**2 - (r_o - t_o) ** 2) * L_ax
-        v_cool = g.gap * float(np.sum((1.0 - F["rho"][lat]) * A[lat]) + np.sum(A[~lat]))
+        heated_plenum = g.heated & ~lat  # slots count; end rings lie outside the jacket length
+        v_cool = g.gap * float(np.sum((1.0 - F["rho"][lat]) * A[lat]) + np.sum(A[heated_plenum]))
         return dict(total=m_lat + m_sleeve + m_outer, lattice=m_lat, walls=m_sleeve + m_outer, coolant_volume=v_cool)
 
     def _manufacturability(self, F: Mapping[str, np.ndarray]) -> dict[str, Any]:
@@ -1193,8 +1240,11 @@ def evaluate(rho: Any = 0.35, w: Any = 0.0, L: Any = 4e-3, a_z: Any = 1.0, flow_
 # Analytic references for a uniform jacket with full-length manifolds
 # =============================================================================
 def _path_geometry(model: JacketModel) -> tuple[float, float]:
+    """(path length, path width) of each parallel path: slots -> 2 arcs, end rings -> 1 axial path."""
     cfg = model.cfg
     g = model.grid
+    if g.layout == "end_rings":
+        return cfg.jacket.axial_length, g.circumference
     if cfg.manifolds.axial_extent < cfg.jacket.axial_length:
         raise ValueError("the 1-D references need full-length manifolds")
     span = abs(math.remainder(cfg.manifolds.outlet_angle - cfg.manifolds.inlet_angle, 2 * math.pi))
@@ -1204,19 +1254,24 @@ def _path_geometry(model: JacketModel) -> tuple[float, float]:
     return ell, cfg.jacket.axial_length
 
 
+def _n_paths(model: JacketModel) -> int:
+    return 1 if model.grid.layout == "end_rings" else 2
+
+
 def uniform_flow_reference(model: JacketModel, rho: float, w: float, L: float, a_z: float = 1.0,
                            flow_rate: float | None = None) -> dict[str, float]:
-    """Exact 1-D solution: two parallel paths, uniform U = Q/(2 h L_ax) along s.
+    """Exact 1-D solution: two parallel paths, uniform U = Q/(2 h L_ax) along s (slots), or one
+    axial path, U = Q/(C h) along z (end rings).
 
-    dp = ell (mu U / K_ss,eff + rho C_F U^2 / sqrt(K_ss)); exact for G/D-type cells (no (s, z)
+    dp = ell (mu U / K_ee,eff + rho C_F U^2 / sqrt(K_ee)); exact for G/D-type cells (no (s, z)
     cross term), where the 2-D flow is uniform.
     """
     cfg = model.cfg
     Q = cfg.operating.nominal_flow_rate if flow_rate is None else flow_rate
-    ell, L_ax = _path_geometry(model)
+    ell, width = _path_geometry(model)
     pr = model.closures_at(rho, w, L, a_z)
-    U = Q / (2.0 * model.grid.gap * L_ax)
-    e = np.array([[1.0, 0.0]])
+    U = Q / (_n_paths(model) * model.grid.gap * width)
+    e = np.array([[0.0, 1.0]]) if model.grid.layout == "end_rings" else np.array([[1.0, 0.0]])
     K_eff = float(directional_permeability(pr["Kt_eff"], e)[0])
     K_b = float(directional_permeability(pr["Kt"], e)[0])
     cf = float(pr["cf"][0])
@@ -1230,7 +1285,8 @@ def ntu_reference(model: JacketModel, rho: float, w: float, L: float, a_z: float
                   flow_rate: float | None = None) -> dict[str, float]:
     """epsilon-NTU solution of a uniform jacket at fixed wall temperature T_w0.
 
-    Each path: m_dot = rho Q / 2, exchanger area ell L_ax, conductance U_eff (fin model of the
+    Each path (2 arcs for slots, 1 axial path for end rings): m_dot = rho Q / n_paths, exchanger
+    area ell x width, conductance U_eff (fin model of the
     uniform cell at the path velocity) -> NTU = U_eff ell L_ax / (m_dot c_p), eps = 1 - exp(-NTU),
     T_out = T_in + eps (T_w0 - T_in). Valid with manifold exchange, coolant and solid in-plane
     conduction switched off (``JacketOptions(manifold_htc=0, fluid_conduction=False, ...)``).
@@ -1239,7 +1295,7 @@ def ntu_reference(model: JacketModel, rho: float, w: float, L: float, a_z: float
 
     cfg, o = model.cfg, model.options
     Q = cfg.operating.nominal_flow_rate if flow_rate is None else flow_rate
-    ell, L_ax = _path_geometry(model)
+    ell, width = _path_geometry(model)
     ref = uniform_flow_reference(model, rho, w, L, a_z, Q)
     pr = model.closures_at(rho, w, L, a_z)
     cool = cfg.coolant
@@ -1250,7 +1306,7 @@ def ntu_reference(model: JacketModel, rho: float, w: float, L: float, a_z: float
     h_sf = float(np.asarray(ht.h_sf).ravel()[0])
     U_fin, eta = fin_conductance(pr["k_n"][0], h_sf * pr["a_sf"][0], model.grid.gap, o.fin_model)
     U_eff = float(U_fin) + (float(pr["phi"][0]) * h_sf if o.wall_exposed_convection else 0.0)
-    mcp = cool.density * cool.specific_heat * Q / 2.0
-    ntu = U_eff * ell * L_ax / mcp
+    mcp = cool.density * cool.specific_heat * Q / _n_paths(model)
+    ntu = U_eff * ell * width / mcp
     eps = 1.0 - math.exp(-ntu)
     return dict(U_eff=U_eff, h_sf=h_sf, eta=float(eta), ntu=ntu, effectiveness=eps, path_length=ell)
