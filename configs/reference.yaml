@@ -3,7 +3,7 @@
 # Liquid-cooling jacket around the stator of a 15 kW inrunner PMSM.
 #
 # ALL VALUES ARE SI (m, kg, s, K, W, Pa, rad). Comments give the "human" units
-# used in the task plan (docs/task_plan.md, section 2).
+# used in the paper.
 # Load with:  from voxlat.utils.config import load_config
 # =============================================================================
 

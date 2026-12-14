@@ -48,8 +48,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# legacy/ holds the old Noyron scripts (e.g. test_bridge.py needs pythonnet); never collect them.
-norecursedirs = ["legacy", ".git", ".venv", "venv", "build", "dist", "*.egg-info", "data", "results", "models"]
+norecursedirs = [".git", ".venv", "venv", "build", "dist", "*.egg-info", "data", "results", "models"]
 addopts = "-ra"
 markers = [
     "slow: long-running verification tests (deselect with -m 'not slow')",

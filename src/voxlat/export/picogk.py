@@ -3,12 +3,11 @@
 All geometry evaluation runs in C# (``VoxLat.Export.dll``); Python only writes the export config, loads
 the assemblies and calls one C# entry point:
 
-* ``JacketBuilder.RunWithViewer(config, log_dir, keep_open)`` - the ``Library.Go`` pattern of
-  ``legacy/noyron_core.py`` (PicoGK viewer window; needs PicoGK >= 1.7.6 for the ``bEndAppWithTask``
-  argument, which the legacy script already uses);
+* ``JacketBuilder.RunWithViewer(config, log_dir, keep_open)`` - the ``Library.Go`` pattern
+  (PicoGK viewer window; needs PicoGK >= 1.7.6 for the ``bEndAppWithTask`` argument);
 * ``JacketBuilder.RunHeadless(config)`` - ``new PicoGK.Library(voxel)`` without a viewer (batch use, CI).
 
-Loading follows the working legacy recipe: ``load("coreclr")``, add the PicoGK folder to the DLL search
+Loading recipe: ``load("coreclr")``, add the PicoGK folder to the DLL search
 path, ``NativeLibrary.Load(picogk.1.7.dll)`` before ``clr.AddReference(PicoGK.dll)``.
 
 ``probe`` evaluates the C# implicit at arbitrary points (only ``VoxLat.Export.Core.dll``; no PicoGK

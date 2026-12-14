@@ -42,7 +42,7 @@ def test_subpackages_import(name):
 
 def test_repo_layout():
     root = repo_root()
-    for d in ["configs", "data", "models", "results/figures", "scripts", "tests", "legacy"]:
+    for d in ["configs", "data", "models", "results/figures", "scripts", "tests"]:
         assert (root / d).is_dir(), d
     assert (root / "STATUS.md").is_file()
 

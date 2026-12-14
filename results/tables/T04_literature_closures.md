@@ -2,7 +2,7 @@
 
 TPMS heat-transfer and inertial correlations considered (source, TPMS type, method, validity ranges).
 
-Sources: `results/task8_literature_table.csv`, `docs/task8_literature_closures.md`
+Sources: `results/task8_literature_table.csv`
 
 | key | quantity | source | doi | tpms | method | Re_range | porosity_range | Pr_range | implemented |
 |---|---|---|---|---|---|---|---|---|---|

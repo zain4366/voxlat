@@ -115,7 +115,7 @@ def t04() -> Path:
     t = _read("results/task8_literature_table.csv")
     cols = [c for c in ["key", "quantity", "source", "doi", "tpms", "method", "Re_range", "porosity_range",
                         "Pr_range", "implemented"] if c in t.columns]
-    return _write("T04", t[cols], ["results/task8_literature_table.csv", "docs/task8_literature_closures.md"])
+    return _write("T04", t[cols], ["results/task8_literature_table.csv"])
 
 
 # ---------------------------------------------------------------------------------------------- T05

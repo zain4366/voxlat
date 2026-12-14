@@ -3,7 +3,7 @@
 Pure-Python, CPU-only pipeline: TPMS geometry -> periodic homogenization
 (conduction, elasticity, Stokes) -> finite-gap corrections -> surrogates ->
 homogenized device model -> multi-objective optimization -> PicoGK export.
-See ``docs/task_plan.md`` and ``STATUS.md``.
+See ``README.md`` and ``STATUS.md``.
 """
 
 from importlib.metadata import PackageNotFoundError, version

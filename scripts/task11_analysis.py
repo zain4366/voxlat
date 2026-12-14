@@ -174,8 +174,8 @@ def fronts_figure(runs: dict[str, pd.DataFrame], fr: pd.DataFrame, sel: dict, un
             style(ax)
     h = [plt.Line2D([], [], ls="", marker="o", color=COL[m], label=f"{LABEL[m]} (optimized lattice, union of seeds)")
          for m in METHODS]
-    h += [plt.Line2D([], [], ls="", marker=BMARK[f], color=INK, label=f"{BLABEL[f]} - Task 10 pick") for f in BMARK]
-    h += [plt.Line2D([], [], ls="", marker="o", mfc="none", color=BASE, label="Task 10 candidate fronts")]
+    h += [plt.Line2D([], [], ls="", marker=BMARK[f], color=INK, label=f"{BLABEL[f]} (selected baseline)") for f in BMARK]
+    h += [plt.Line2D([], [], ls="", marker="o", mfc="none", color=BASE, label="baseline candidate fronts")]
     h += [plt.Line2D([], [], ls="", marker=UMARK[f], color=INK2, label=f"{ULABEL[f]} (front)") for f in UMARK]
     fig.legend(handles=h, loc="lower center", ncol=4, fontsize=7, frameon=False)
     fig.suptitle("RQ2 - feasible Pareto fronts at 3 L/min vs baselines B1-B3 (dotted: 0.306 W selection cap)",
