@@ -226,20 +226,20 @@ cells below target before and after the repair: 396 2 invalid: 0
  },
  "mass_flow": 0.005091351882061145,
  "inlet_velocity": 13.317211380563299
-} 213 s
+} 160 s
 Unable to find image 'opencfd/openfoam-dev:2512' locally
 2512: Pulling from opencfd/openfoam-dev
-da1de3abf8bd: Pulling fs layer
-a3629ac5b9f4: Pulling fs layer
-350bdd4c6443: Pulling fs layer
-b4a2ae79edc9: Pulling fs layer
 b48bd076bb9c: Pulling fs layer
+da1de3abf8bd: Pulling fs layer
+b4a2ae79edc9: Pulling fs layer
+a3629ac5b9f4: Pulling fs layer
 f48c670c8a7a: Pulling fs layer
-350bdd4c6443: Download complete
+350bdd4c6443: Pulling fs layer
 b48bd076bb9c: Download complete
 f48c670c8a7a: Download complete
-a3629ac5b9f4: Download complete
 cdde5c8c3be0: Download complete
+350bdd4c6443: Download complete
+a3629ac5b9f4: Download complete
 a3629ac5b9f4: Pull complete
 da1de3abf8bd: Download complete
 b4a2ae79edc9: Download complete
@@ -251,6 +251,87 @@ da1de3abf8bd: Pull complete
 Digest: sha256:780d7c1ce9d3d8c46a42ea8455a2652f165463d20f0d86195555359f9a2a042c
 Status: Downloaded newer image for opencfd/openfoam-dev:2512
 OpenFOAM stopped with an error
+=== first iterations
+Time = 1
+Solving for fluid region fluid
+DILUPBiCGStab:  Solving for Ux, Initial residual = 1, Final residual = 3.488592626e-06, No Iterations 1
+DILUPBiCGStab:  Solving for Uy, Initial residual = 1, Final residual = 3.444273053e-06, No Iterations 1
+DILUPBiCGStab:  Solving for Uz, Initial residual = 0.9999999834, Final residual = 3.009913592e-06, No Iterations 1
+DILUPBiCGStab:  Solving for h, Initial residual = 0.9999999803, Final residual = 1.57265364e-06, No Iterations 1
+Min/max T:211.832 627.2677092
+GAMG:  Solving for p_rgh, Initial residual = 1, Final residual = 0.01682174096, No Iterations 8
+GAMG:  Solving for p_rgh, Initial residual = 0.1296898522, Final residual = 0.002225756163, No Iterations 3
+time step continuity errors : sum local = 95820.54272, global = 3681.478065, cumulative = 3681.478065
+Min/max rho:155.6488606 162.6066459
+DILUPBiCGStab:  Solving for omega, Initial residual = 0.0001455587707, Final residual = 3.233705562e-10, No Iterations 1
+DILUPBiCGStab:  Solving for k, Initial residual = 0.9999999998, Final residual = 0.0002470511597, No Iterations 1
+Solving for solid region solid
+DICPCG:  Solving for h, Initial residual = 1, Final residual = 0.009561559075, No Iterations 7
+Min/max T:267.7715745 643.031878
+Solving for solid region solid
+DICPCG:  Solving for h, Initial residual = 0.268175993, Final residual = 0.001680230351, No Iterations 7
+Min/max T:228.4286558 646.3033092
+Time = 2
+Solving for fluid region fluid
+DILUPBiCGStab:  Solving for Ux, Initial residual = 0.7677854594, Final residual = 0.001187759444, No Iterations 1
+DILUPBiCGStab:  Solving for Uy, Initial residual = 0.7669217894, Final residual = 0.00120309972, No Iterations 1
+DILUPBiCGStab:  Solving for Uz, Initial residual = 0.8031019922, Final residual = 0.0009818999832, No Iterations 1
+DILUPBiCGStab:  Solving for h, Initial residual = 0.942970833, Final residual = 0.0001846128248, No Iterations 1
+Min/max T:202.1527914 506.5802746
+GAMG:  Solving for p_rgh, Initial residual = 0.9901662451, Final residual = 0.01015909999, No Iterations 2
+GAMG:  Solving for p_rgh, Initial residual = 0.03191361541, Final residual = 0.0006251002468, No Iterations 12
+time step continuity errors : sum local = 135592.3195, global = -958.5092411, cumulative = 2722.968824
+Min/max rho:149.3370637 165.8003048
+DILUPBiCGStab:  Solving for omega, Initial residual = 0.009347655938, Final residual = 1.337427822e-10, No Iterations 1
+DILUPBiCGStab:  Solving for k, Initial residual = 0.765033803, Final residual = 6.840120868e-05, No Iterations 1
+Solving for solid region solid
+DICPCG:  Solving for h, Initial residual = 0.1927380654, Final residual = 0.001120385394, No Iterations 7
+Min/max T:232.6162939 648.5083804
+Solving for solid region solid
+DICPCG:  Solving for h, Initial residual = 0.1336220094, Final residual = 0.0008294944403, No Iterations 7
+Min/max T:232.0726406 649.5797578
+Time = 3
+Solving for fluid region fluid
+DILUPBiCGStab:  Solving for Ux, Initial residual = 0.4898789905, Final residual = 0.002169431504, No Iterations 1
+DILUPBiCGStab:  Solving for Uy, Initial residual = 0.4551870898, Final residual = 0.001942177691, No Iterations 1
+DILUPBiCGStab:  Solving for Uz, Initial residual = 0.08068292232, Final residual = 0.000292353778, No Iterations 1
+DILUPBiCGStab:  Solving for h, Initial residual = 0.03781877173, Final residual = 1.656843241e-05, No Iterations 1
+Min/max T:201.6316574 464.1622384
+GAMG:  Solving for p_rgh, Initial residual = 0.988839702, Final residual = 0.009612679846, No Iterations 4
+GAMG:  Solving for p_rgh, Initial residual = 0.01064033016, Final residual = 0.0002070808935, No Iterations 17
+time step continuity errors : sum local = 242671.3408, global = -1040.61922, cumulative = 1682.349604
+Min/max rho:143.6247323 168.0655511
+DILUPBiCGStab:  Solving for omega, Initial residual = 0.00463465021, Final residual = 1.486848536e-10, No Iterations 1
+DILUPBiCGStab:  Solving for k, Initial residual = 0.3557866336, Final residual = 3.461147221e-05, No Iterations 1
+Solving for solid region solid
+DICPCG:  Solving for h, Initial residual = 0.1136026828, Final residual = 0.0008155417784, No Iterations 7
+Min/max T:237.5150781 649.7395464
+Solving for solid region solid
+DICPCG:  Solving for h, Initial residual = 0.1035043273, Final residual = 0.0005881386441, No Iterations 7
+Min/max T:236.8533582 649.1742974
+Time = 4
+Solving for fluid region fluid
+DILUPBiCGStab:  Solving for Ux, Initial residual = 0.2566377975, Final residual = 0.002173818371, No Iterations 1
+DILUPBiCGStab:  Solving for Uy, Initial residual = 0.2318296807, Final residual = 0.001866291016, No Iterations 1
+DILUPBiCGStab:  Solving for Uz, Initial residual = 0.0335778888, Final residual = 0.0002407907938, No Iterations 1
+DILUPBiCGStab:  Solving for h, Initial residual = 0.02992505103, Final residual = 2.809580299e-05, No Iterations 1
+Min/max T:157.6930676 457.3920805
+GAMG:  Solving for p_rgh, Initial residual = 0.9508265437, Final residual = 0.01052125162, No Iterations 5
+GAMG:  Solving for p_rgh, Initial residual = 0.008405059757, Final residual = 0.0001567684288, No Iterations 18
+time step continuity errors : sum local = 314823.9937, global = 1118.311216, cumulative = 2800.66082
+Min/max rho:138.1090815 174.44319
+DILUPBiCGStab:  Solving for omega, Initial residual = 0.002320124934, Final residual = 1.354915121e-10, No Iterations 1
+DILUPBiCGStab:  Solving for k, Initial residual = 0.2975111116, Final residual = 2.735628534e-05, No Iterations 1
+Solving for solid region solid
+DICPCG:  Solving for h, Initial residual = 0.08885125992, Final residual = 0.0006500077031, No Iterations 7
+Min/max T:241.4814198 648.0213659
+Solving for solid region solid
+DICPCG:  Solving for h, Initial residual = 0.07964500583, Final residual = 0.0004872664544, No Iterations 7
+Min/max T:241.6047519 646.5417817
+Time = 5
+Solving for fluid region fluid
+DILUPBiCGStab:  Solving for Ux, Initial residual = 0.1210826608, Final residual = 0.001369403466, No Iterations 1
+DILUPBiCGStab:  Solving for Uy, Initial residual = 0.1125793377, Final residual = 0.00134136036, No Iterations 1
 === run/case/log.checkMesh_fluid
     Face vertices OK.
     Number of regions: 1 (OK).
@@ -344,41 +425,41 @@ Failed 1 mesh checks.
 End
 
 === run/case/log.decompose
-    Number of boundary faces = 4728
+    Number of boundary faces = 4841
 
 Processor 1
-    Number of cells = 12871
-    Number of points = 15779
-    Number of faces shared with processor 0 = 352
-    Number of faces shared with processor 3 = 292
-    Number of processor patches = 2
-    Number of processor faces = 644
-    Number of boundary faces = 4924
+    Number of cells = 13001
+    Number of points = 16222
+    Number of faces shared with processor 0 = 512
+    Number of faces shared with processor 2 = 324
+    Number of faces shared with processor 3 = 231
+    Number of processor patches = 3
+    Number of processor faces = 1067
+    Number of boundary faces = 5033
 
 Processor 2
-    Number of cells = 13131
-    Number of points = 16420
-    Number of faces shared with processor 0 = 287
-    Number of faces shared with processor 3 = 392
+    Number of cells = 13111
+    Number of points = 16497
+    Number of faces shared with processor 1 = 324
+    Number of faces shared with processor 3 = 555
     Number of processor patches = 2
-    Number of processor faces = 679
-    Number of boundary faces = 5557
+    Number of processor faces = 879
+    Number of boundary faces = 5535
 
 Processor 3
-    Number of cells = 13014
-    Number of points = 16115
-    Number of faces shared with processor 0 = 236
-    Number of faces shared with processor 0 = 1
-    Number of faces shared with processor 1 = 292
-    Number of faces shared with processor 2 = 392
-    Number of processor patches = 4
-    Number of processor faces = 921
-    Number of boundary faces = 4951
+    Number of cells = 12931
+    Number of points = 15994
+    Number of faces shared with processor 0 = 291
+    Number of faces shared with processor 1 = 231
+    Number of faces shared with processor 2 = 555
+    Number of processor patches = 3
+    Number of processor faces = 1077
+    Number of boundary faces = 4753
 
-Number of processor faces = 1560
-Max number of cells = 13131 (0.9960389186% above average 13001.5)
-Max number of processor patches = 4 (33.33333333% above average 3)
-Max number of faces between processors = 921 (18.07692308% above average 780)
+Number of processor faces = 1913
+Max number of cells = 13111 (0.8422105142% above average 13001.5)
+Max number of processor patches = 3 (20% above average 2.5)
+Max number of faces between processors = 1077 (12.59801359% above average 956.5)
 
 Time = 0
 
@@ -389,78 +470,78 @@ Processor 3: field transfer
 
 End
 
-=== run/case/log.flow
+=== run/case/log.start
+[3] --> FOAM FATAL ERROR: (openfoam-2512)
+[3] Maximum number of iterations exceeded: 100 when starting from T0:953.0140345 old T:-863.5531173 new T:979.9552978 f:-2937857.791 p:-77778898.26 tol:0.09530140345
+[3] 
+[3]     From Foam::scalar Foam::species::thermo<Thermo, Type>::T(Foam::scalar, Foam::scalar, Foam::scalar, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar) const) const [with Thermo = Foam::hTabulatedThermo<Foam::icoTabulated<Foam::specie> >; Type = Foam::sensibleEnthalpy; Foam::scalar = double; Foam::species::thermo<Thermo, Type> = Foam::species::thermo<Foam::hTabulatedThermo<Foam::icoTabulated<Foam::specie> >, Foam::sensibleEnthalpy>]
+[3]     in file ./src/thermophysicalModels/specie/lnInclude/thermoI.H at line 76.
+[3] 
+FOAM parallel run aborting
+[3] 
 [1] --> FOAM FATAL ERROR: (openfoam-2512)
-[1] Maximum number of iterations exceeded: 100 when starting from T0:211.8508345 old T:403.0580672 new T:-77.95237943 f:-52511.58054 p:37704602.09 tol:0.02118508345
+[3] [1] Maximum number of iterations exceeded: 100 when starting from T0:975.7907197 old T:2194.772482 new T:906.3085129 f:-2997136.417 p:-78503222.04 tol:0.09757907197
 [1] 
 [1]     From Foam::scalar Foam::species::thermo<Thermo, Type>::T(Foam::scalar, Foam::scalar, Foam::scalar, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar) const) const [with Thermo = Foam::hTabulatedThermo<Foam::icoTabulated<Foam::specie> >; Type = Foam::sensibleEnthalpy; Foam::scalar = double; Foam::species::thermo<Thermo, Type> = Foam::species::thermo<Foam::hTabulatedThermo<Foam::icoTabulated<Foam::specie> >, Foam::sensibleEnthalpy>]
 [1]     in file ./src/thermophysicalModels/specie/lnInclude/thermoI.H at line 76.
 [1] 
 FOAM parallel run aborting
 [1] 
-
-[2] 
-[2] --> FOAM FATAL ERROR: [1] (openfoam-2512)
-[2] Maximum number of iterations exceeded: 100 when starting from T0:211.8508345 old T:408.5833957 new T:-84.95237582 f:-50932.05767 p:38078004.02 tol:0.02118508345
-[2] 
-[2]     From Foam::scalar Foam::species::thermo<Thermo, Type>::T(Foam::scalar, Foam::scalar, Foam::scalar, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar) const) const [with Thermo = Foam::hTabulatedThermo<Foam::icoTabulated<Foam::specie> >; Type = Foam::sensibleEnthalpy; Foam::scalar = double; Foam::species::thermo<Thermo, Type> = Foam::species::thermo<Foam::hTabulatedThermo<Foam::icoTabulated<Foam::specie> >, Foam::sensibleEnthalpy>]
-[2]     in file ./src/thermophysicalModels/specie/lnInclude/thermoI.H at line 76.
-[2] 
-FOAM parallel run aborting
-[2] 
 [stack trace]
-[1] [2] [stack trace]
-[2] =============
-=============
-[2] #1[1] #1    Foam::error::simpleExit(int, bool)Foam::error::simpleExit(int, bool) in  in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so
-[1] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so
-#[2] #2  ?2  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
-[2] #3  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
-[1] 
-FOAM parallel run aborting
-[1] 
-
-[2] 
-[2] --> FOAM FATAL ERROR: [1] (openfoam-2512)
-[2] Maximum number of iterations exceeded: 100 when starting from T0:211.8508345 old T:408.5833957 new T:-84.95237582 f:-50932.05767 p:38078004.02 tol:0.02118508345
-[2] 
-[2]     From Foam::scalar Foam::species::thermo<Thermo, Type>::T(Foam::scalar, Foam::scalar, Foam::scalar, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar) const) const [with Thermo = Foam::hTabulatedThermo<Foam::icoTabulated<Foam::specie> >; Type = Foam::sensibleEnthalpy; Foam::scalar = double; Foam::species::thermo<Thermo, Type> = Foam::species::thermo<Foam::hTabulatedThermo<Foam::icoTabulated<Foam::specie> >, Foam::sensibleEnthalpy>]
-[2]     in file ./src/thermophysicalModels/specie/lnInclude/thermoI.H at line 76.
-[2] 
-FOAM parallel run aborting
-[2] 
-[stack trace]
-[1] [2] [stack trace]
-[2] =============
-=============
-[2] #1[1] #1    Foam::error::simpleExit(int, bool)Foam::error::simpleExit(int, bool) in  in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so
-[1] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so
-#[2] #2  ?2  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
-[2] #3  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
-[1] #3  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
-[2] #4  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
-[1] #4  ? in  in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so/usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
-[1] #5  
-[2] #5  ?? in  in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionSimpleFoam
-[2] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionSimpleFoam
-#[1] #6  ?6  ? in /lib/x86_64-linux-gnu/libc.so.6
-[1] #7  __libc_start_main in /lib/x86_64-linux-gnu/libc.so.6
-[2] #7  __libc_start_main in /lib/x86_64-linux-gnu/libc.so.6 in /lib/x86_64-linux-gnu/libc.so.6
-[1] #8  
-[2] #8  ?? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionSimpleFoam
- in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionSimpleFoam
-[2] =============
+[3] =============[1] [stack trace]
 [1] =============
+
+[1] #[3] #1  1Foam::error::simpleExit(int, bool)  Foam::error::simpleExit(int, bool)[2] 
+[2] 
+[2] --> FOAM FATAL ERROR: (openfoam-2512)
+[2] Maximum number of iterations exceeded: 100 when starting from T0:236.3145765 old T:55.3834444 new T:337.0985166 f:-51031.4308 p:28920458.63 tol:0.02363145765
+[2] 
+[2]     From Foam::scalar Foam::species::thermo<Thermo, Type>::T(Foam::scalar, Foam::scalar, Foam::scalar, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar) const) const [with Thermo = Foam::hTabulatedThermo<Foam::icoTabulated<Foam::specie> >; Type = Foam::sensibleEnthalpy; Foam::scalar = double; Foam::species::thermo<Thermo, Type> = Foam::species::thermo<Foam::hTabulatedThermo<Foam::icoTabulated<Foam::specie> >, Foam::sensibleEnthalpy>]
+[2] 
+[2]     From Foam::scalar Foam::species::thermo<Thermo, Type>::T(Foam::scalar, Foam::scalar, Foam::scalar, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar) const) const [with Thermo = Foam::hTabulatedThermo<Foam::icoTabulated<Foam::specie> >; Type = Foam::sensibleEnthalpy; Foam::scalar = double; Foam::species::thermo<Thermo, Type> = Foam::species::thermo<Foam::hTabulatedThermo<Foam::icoTabulated<Foam::specie> >, Foam::sensibleEnthalpy>]
+[2]     in file ./src/thermophysicalModels/specie/lnInclude/thermoI.H at line 76.
+[2] 
+FOAM parallel run aborting
+[2] 
+[2] [stack trace]
+[2] =============
+[2] #1  Foam::error::simpleExit(int, bool) in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so
+[1] #2   in ?/usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so
+[3] #2  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so
+[2] #2  ? in  in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
+/usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so[3] #3  ?
+[1] #3  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
+[2] #3  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
+[3] #4  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
+[1] #4  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
+[2] #4  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
+[1] #5   in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
+[2] #5   in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
+[3] #5  ??? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionSimpleFoam
+[2] #6  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionSimpleFoam
+[3] #6  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionSimpleFoam
+[1] #6  ? in /lib/x86_64-linux-gnu/libc.so.6
+[3] #7  __libc_start_main in /lib/x86_64-linux-gnu/libc.so.6
+[2] #7  __libc_start_main in /lib/x86_64-linux-gnu/libc.so.6
+[1] #7  __libc_start_main in /lib/x86_64-linux-gnu/libc.so.6
+[1] #8   in /lib/x86_64-linux-gnu/libc.so.6
+[3] #8   in /lib/x86_64-linux-gnu/libc.so.6
+[2] #8  ??? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionSimpleFoam
+[1] =============
+ in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionSimpleFoam
+[3] =============
 --------------------------------------------------------------------------
-MPI_ABORT was invoked on rank 1 in communicator MPI_COMM_WORLD
+MPI_ABORT was invoked on rank 3 in communicator MPI_COMM_WORLD
 with errorcode 1.
 
 NOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes.
 You may or may not see output from other processes, depending on
 exactly when Open MPI kills them.
 --------------------------------------------------------------------------
-[90dfc1f8bee8:00226] 1 more process has sent help message help-mpi-api.txt / mpi-abort
-[90dfc1f8bee8:00226] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
+ in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionSimpleFoam
+[2] =============
+[aaa5af275c12:00233] 2 more processes have sent help message help-mpi-api.txt / mpi-abort
+[aaa5af275c12:00233] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
 {
  "per_cell": null,
  "pressure_loss": null,

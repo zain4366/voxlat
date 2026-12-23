@@ -1,14 +1,14 @@
 {
  "case": {
-  "w": 0.7974670509424935,
+  "w": 0.7974670509424933,
   "rho": 0.4656124590413795,
-  "cell_size": 0.0018239200479970834,
-  "gap": 0.002522663914234312,
+  "cell_size": 0.001823920047997083,
+  "gap": 0.002522663914234313,
   "liner_thickness": 0.0008,
   "conductivity": 320.0,
   "pressure": 7647126.245060982,
-  "temperature": 212.32248089418337,
-  "mass_flux": 2531.7071002067723,
+  "temperature": 212.32248089418343,
+  "mass_flux": 2531.7071002067714,
   "gas_coefficient": 12194.019551553118,
   "gas_temperature": 3001.396125526082,
   "cells": 2,
@@ -27,7 +27,7 @@
   "length": 2,
   "layers": 22,
   "layer_thickness": 0.040625,
-  "first_layer": 4.563276128666162e-05,
+  "first_layer": 4.563276128666161e-05,
   "core_cells": 32866,
   "surface_quads": 17204,
   "thin_layer_share": 0.17396877184805407,
@@ -44,23 +44,23 @@
    1.0
   ],
   "cells": 493906,
-  "volume": 3.6434315395382124,
-  "min_volume": 1.8181770337237754e-09,
+  "volume": 3.643431539538214,
+  "min_volume": 1.8181770338407462e-09,
   "bad_pyramids": 0,
-  "max_non_orthogonality": 85.34557057059966,
-  "mean_non_orthogonality": 12.663860790909217,
+  "max_non_orthogonality": 85.34557057059934,
+  "mean_non_orthogonality": 12.663860790904042,
   "share_above_70": 0.0008905876784253425,
-  "max_skewness": 7.449828031846618,
+  "max_skewness": 7.449828031846264,
   "skew_faces": 741,
   "wall_area": {
    "cold": 1.0656693580189827,
    "gas_side": 2.0,
-   "lattice_end": 0.9343306419810175
+   "lattice_end": 0.9343306419810172
   }
  },
- "mass_flow": 0.006224937216632066,
- "inlet_velocity": 17.63663064752789,
- "dh": 0.001016929214574014,
+ "mass_flow": 0.006224937216632065,
+ "inlet_velocity": 17.63663064752792,
+ "dh": 0.0010169292145740137,
  "mesh_ok_fluid": false,
  "mesh_ok_solid": true
 }
