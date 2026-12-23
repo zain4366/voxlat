@@ -1,19 +1,13 @@
 # OpenFOAM runs of Tasks R4 and R5. A push that changes this file starts the GitHub Actions workflow rocket-cfd,
 # one job per case of the selected stage. Results: results/rocket_cfd/<case>.json.
-stage: r4
-revision: 6       # raise to repeat a stage
+stage: smoke
+revision: 7       # raise to repeat a stage
 
 stages:
-  smoke:      # workflow and solver check: creeping flow against published permeability, steady against transient solution
-    defaults: {w: 0.0, rho: 0.40, iterations: 3000, average: 1000, base: 32}
+  smoke:      # short check of the workflow after a change of the solver or the case files
+    defaults: {w: 0.5, rho: 0.40, iterations: 300, average: 100, base: 32, reynolds: [3000, 10000]}
     cases:
-      - {name: smoke_simple, reynolds: [1, 1000, 10000]}
-      - {name: smoke_simplec, reynolds: [1000, 10000], solver: simplec}
-      - {name: smoke_pimple_1e3, reynolds: [1000], solver: pimple, iterations: 24, average: 12}
-      - {name: smoke_pimple_1e4, reynolds: [10000], solver: pimple, iterations: 24, average: 12}
-      - {name: smoke_high, reynolds: [30000, 300000]}
-      - {name: smoke_strip, reynolds: [10000], n_across: 1.0}
-      - {name: smoke_blend, reynolds: [10000], w: 0.5}
+      - {name: smoke_slices, n_across: 1.0, slices: true}
 
   r4:         # Task R4: bulk cells, 3 types x 3 densities, two meshes per cell (y+ about 1), plus a coarser and a finer mesh
     # trial 5: steady and time-resolved solutions agree within 7 % (f) and 5 % (Nu) at Re 1e4; the flow keeps oscillating, so
@@ -28,7 +22,11 @@ stages:
       - {name: r4_check_pimple_3e4, w: 0.0, rho: 0.40, reynolds: [30000], base: 32, solver: pimple, iterations: 24, average: 12}
 
   r5:         # Task R5: strips between a heated and an adiabatic wall; phase = position of the hot wall in the cell
-    defaults: {base: 36, reynolds: [3000, 10000, 30000]}
+    defaults: {base: 36, reynolds: [3000, 10000, 30000], iterations: 4000, average: 2000}
     grids:
-      - {name: "r5_w{w:03d}_r{rho}_n{n_across:03d}_p{phase:02d}", w: [0.0, 0.5, 1.0], rho: [0.25, 0.40, 0.55], n_across: [0.75, 1.0, 1.5, 2.0, 3.0, 4.0], phase: [0.0, 0.125]}
+      - {name: "r5_w{w:03d}_r{rho}_n{n_across:03d}_p{phase:02d}", w: [0.0, 0.5, 1.0], rho: [0.25, 0.55], n_across: [0.75, 1.0, 1.5, 2.0, 3.0, 4.0], phase: [0.0, 0.125]}
+      - {name: "r5_w{w:03d}_r{rho}_n{n_across:03d}_p{phase:02d}", w: [0.0, 0.5, 1.0], rho: [0.40], n_across: [0.75, 1.0, 1.5, 2.0, 3.0, 4.0], phase: [0.125]}
+      - {name: "r5_w{w:03d}_r{rho}_n{n_across:03d}_p{phase:02d}", w: [0.0, 0.5, 1.0], rho: [0.40], n_across: [0.75, 1.0, 1.5, 2.0, 3.0, 4.0], phase: [0.0], slices: [true]}
       - {name: "r5_w{w:03d}_r{rho}_n{n_across:03d}_p{phase:02d}", w: [0.0, 0.5, 1.0], rho: [0.40], n_across: [1.0, 2.0], phase: [0.25]}
+      # reference on the same grid: the bulk cell
+      - {name: "r5_w{w:03d}_r{rho}_bulk", w: [0.0, 0.5, 1.0], rho: [0.25, 0.40, 0.55], n_across: [0.0]}

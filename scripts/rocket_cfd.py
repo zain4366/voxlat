@@ -10,9 +10,10 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 import yaml
 
-from voxlat.rocket.cfd import CellCase, read_results, write_case
+from voxlat.rocket.cfd import CellCase, read_results, read_slices, write_case
 
 CONFIG = Path(__file__).resolve().parents[1] / "configs" / "rocket_cfd.yaml"
 
@@ -52,6 +53,9 @@ if __name__ == "__main__":
         r = read_results(sys.argv[2])
         Path(sys.argv[3]).parent.mkdir(parents=True, exist_ok=True)
         Path(sys.argv[3]).write_text(json.dumps(r, indent=1), encoding="utf-8")
+        cut = read_slices(sys.argv[2])
+        if cut:
+            np.savez_compressed(Path(sys.argv[3]).with_suffix(".npz"), **cut)
         for q in r["results"]:
             print(q["re_nominal"], f"f {q['f']:.4g} (drift {q['f_drift']:.1e})", {k: [round(v["Nu"], 2) for v in n] for k, n in q["nu"].items()})
     else:

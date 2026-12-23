@@ -26,7 +26,7 @@ from scipy.optimize import brentq
 from voxlat.geometry.tpms import level_set, threshold_from_table
 from voxlat.rocket.periodic_mesh import HexMesh, build_mesh, layer_heights
 
-__all__ = ["CellCase", "build_case_mesh", "fit_closure", "read_results", "result_table", "wall_layers", "write_case"]
+__all__ = ["CellCase", "build_case_mesh", "fit_closure", "read_results", "read_slices", "result_table", "wall_layers", "write_case"]
 
 
 @dataclass(frozen=True)
@@ -46,6 +46,7 @@ class CellCase:
     solver: str = "simple"
     iterations: float = 3000  # per Reynolds number; flow time in L / U for "pimple"
     average: float = 1000  # last part, used for the mean fields
+    slices: bool = False  # keep velocity and temperature in the plane y = 0.25 (figures)
 
     def __post_init__(self) -> None:
         if self.solver not in ("simple", "simplec", "pimple"):
@@ -152,6 +153,7 @@ while read -r re nu model force end mean; do
   $MPI SOLVER -parallel < /dev/null > log.flow_$re 2>&1
   $MPI periodicTheta -parallel < /dev/null > log.theta_$re 2>&1 || echo "heat solver failed at Re $re"
   for d in processor*/$end; do cp -n "$(dirname $d)"/0/{k,omega,nut} $d/; done  # a laminar run does not write them
+  if ls slice_*.txt > /dev/null 2>&1; then cat slice_*.txt > cut_$re.txt; rm slice_*.txt; fi
   echo "Re $re done at $(date +%T)"
 done < reynolds.txt
 """
@@ -211,7 +213,7 @@ functions
     put("system/fvOptions", _foam("dictionary", "fvOptions", "drive { type vectorSemiImplicitSource; active yes; selectionMode all; volumeMode specific; "
                                   "sources { U ((0 0 1) 0); } injectionRateSuSp { U ((0 0 1) 0); } }"))
     put("system/thetaDict", _foam("dictionary", "thetaDict", f"nu 1; Prt 0.85; Pr ({' '.join(map(str, case.prandtl))}); iterations 1500; "
-                                  f"heated ({' '.join(w for w in walls if w != 'cold')});"))
+                                  f"heated ({' '.join(w for w in walls if w != 'cold')}); slice {'yes' if case.slices else 'no'};"))
     put("constant/transportProperties", _foam("dictionary", "transportProperties", "transportModel Newtonian; nu 1;"))
     put("constant/turbulenceProperties", _foam("dictionary", "turbulenceProperties",
         "simulationType RAS;\nRAS { RASModel kOmegaSST; turbulence on; printCoeffs off; }"))
@@ -291,10 +293,15 @@ def read_results(folder: str | Path) -> dict[str, Any]:
             d = {t_[j]: t_[j + 1] for j in range(1, len(t_) - 1, 2)}
             pr = float(d["Pr"])
             # unit kinematic flux: Nu = q dh / (alpha dT)
-            row["nu"].setdefault(t_[0], []).append({"pr": pr, "residual": float(d["residual"]), "iterations": int(d["iterations"]),
+            row["nu"].setdefault(t_[0], []).append({"pr": pr, "residual": float(d["residual"]), "change": float(d.get("change", "nan")), "iterations": int(d["iterations"]),
                 "Nu": dh / (nu / pr * float(d[f"dT_{t_[0]}"])), **{k: float(v) for k, v in d.items() if k.startswith("dT_")}})
         rows.append(row)
     return {**info, "results": rows}
+
+
+def read_slices(folder: str | Path) -> dict[str, np.ndarray]:
+    """Cells cut by the plane y = 0.25, one table per Reynolds number: x, z, u_z, temperature above the bulk for every heated wall."""
+    return {p.stem.removeprefix("cut_"): np.loadtxt(p, dtype=np.float32, ndmin=2) for p in sorted(Path(folder).glob("cut_*.txt"))}
 
 
 # ---------------------------------------------------------------------------------------------------------------------- fits

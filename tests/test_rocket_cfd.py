@@ -94,7 +94,7 @@ def test_reading_results(tmp_path):
         (folder / file).write_text("# Time value\n" + "".join(f"{t} " + value.format(u=2.0 if t < 180 else 0.9, f=drive * volume) + "\n" for t in range(110, 201, 10)))
     (tmp_path / "log.theta_1000").write_text(
         f"RESULT turbulence yes\nRESULT volume {volume} velocity 0.9 cells 10\nRESULT wall lattice area {area} yplus 1.5 yplusmax 3\n"
-        f"RESULT theta lattice Pr 1 iterations 20 residual 1e-08 dT_lattice {dt}\n")
+        f"RESULT theta lattice Pr 1 iterations 20 residual 1e-08 change 1e-06 dT_lattice {dt}\n")
     out = json.loads(json.dumps(read_results(tmp_path)))["results"]
     assert len(out) == 1  # the first Reynolds number has no output
     r, dh = out[0], 4 * volume / area
@@ -125,7 +125,7 @@ def test_stages_of_the_run_list():
     r4, r5 = mod.cases("r4"), mod.cases("r5")
     assert {(c.w, c.rho) for c in r4.values()} == {(w, r) for w in (0.0, 0.5, 1.0) for r in (0.25, 0.4, 0.55)}
     assert max(c.reynolds[-1] for c in r4.values()) == 3e5
-    assert {c.n_across for c in r5.values()} == {0.75, 1.0, 1.5, 2.0, 3.0, 4.0} and len(r5) <= 256
+    assert {c.n_across for c in r5.values()} == {0.0, 0.75, 1.0, 1.5, 2.0, 3.0, 4.0} and len(r5) <= 256
     assert all(set(c.reynolds) == {3e3, 1e4, 3e4} for c in r5.values())
 
 

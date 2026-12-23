@@ -5,11 +5,13 @@ T = G z + theta with theta periodic. For a unit kinematic wall flux q on one wal
     div(phi theta) = div(alphaEff grad theta) - G u_z,      G = q A / integral of u_z dV
 for every wall patch in "heated" and every Prandtl number, on the flow field of the latest time (time mean if present).
 Wall temperature: cell value plus Kader's (1981) all-y+ temperature law, which is linear for resolved walls.
-Prints lines "RESULT ..." that voxlat.rocket.cfd reads.
+Prints lines "RESULT ..." that voxlat.rocket.cfd reads. With "slice yes" the cells cut by the plane y = 0.25 are written to
+slice_<processor>.txt: x z u_z and theta of every heated wall for the middle Prandtl number.
 */
 #include "fvCFD.H"
 #include "fixedGradientFvPatchFields.H"
 #include "wallFvPatch.H"
+#include "OFstream.H"
 
 static autoPtr<volScalarField> readOptional(const word& name, const fvMesh& mesh)
 {
@@ -90,6 +92,24 @@ int main(int argc, char *argv[])
         Info<< endl;
     }
 
+    // cells cut by the plane y = 0.25
+    const bool slice = dict.getOrDefault<bool>("slice", false);
+    DynamicList<label> cut;
+    if (slice)
+    {
+        forAll(V, c)
+        {
+            scalar lo = GREAT, hi = -GREAT;
+            for (const label q : mesh.cellPoints()[c])
+            {
+                lo = min(lo, mesh.points()[q].y());
+                hi = max(hi, mesh.points()[q].y());
+            }
+            if (lo <= 0.25 && hi > 0.25) cut.append(c);
+        }
+    }
+    List<scalarField> cutT(heated.size(), scalarField(cut.size(), 0));
+
     forAll(heated, h)
     {
         const label hp = mesh.boundaryMesh().findPatchID(heated[h]);
@@ -110,10 +130,17 @@ int main(int argc, char *argv[])
             }
             volScalarField source(IOobject("source", runTime.timeName(), mesh), mesh, dimensionedScalar(dimTemperature/dimTime, 0));
             source.primitiveFieldRef() = -G*uz;
-            scalar residual = 1;
+            scalar residual = 1, before = 0, change = 1;  // change: of the wall superheat over the last 100 iterations
             label it = 0;
-            for (; it < nIter && residual > 1e-7; ++it)
+            for (; it < nIter && residual > 1e-7 && change > 1e-5; ++it)
             {
+                if (it % 100 == 0)
+                {
+                    const scalarField near(T.boundaryField()[hp].patchInternalField());
+                    const scalar now = gSum(near*mesh.boundary()[hp].magSf())/area - gSum(T.primitiveField()*uz*V)/flow;
+                    if (it > 100) change = mag(now/before - 1);
+                    before = now;
+                }
                 fvScalarMatrix eqn
                 (
                     fvm::div(phi, T, "div(phi,T)") - fvm::Sp(fvc::div(phi), T) - fvm::laplacian(aEff, T, "laplacian(aEff,T)") == source
@@ -123,7 +150,8 @@ int main(int argc, char *argv[])
             }
             const scalarField& Ti = T.primitiveField();
             const scalar Tb = gSum(Ti*uz*V)/flow;
-            Info<< "RESULT theta " << heated[h] << " Pr " << Pr << " iterations " << it << " residual " << residual;
+            if (i == Prs.size()/2) forAll(cut, c) cutT[h][c] = Ti[cut[c]] - Tb;
+            Info<< "RESULT theta " << heated[h] << " Pr " << Pr << " iterations " << it << " residual " << residual << " change " << change;
             forAll(mesh.boundary(), p)
             {
                 const fvPatch& P = mesh.boundary()[p];
@@ -148,6 +176,16 @@ int main(int argc, char *argv[])
                 Info<< " dT_" << P.name() << " " << gSum(Tw*P.magSf())/gSum(P.magSf()) - Tb;
             }
             Info<< endl;
+        }
+    }
+    if (slice)
+    {
+        OFstream os(runTime.globalPath()/("slice_" + Foam::name(Pstream::myProcNo()) + ".txt"));
+        forAll(cut, c)
+        {
+            os << mesh.C()[cut[c]].x() << ' ' << mesh.C()[cut[c]].z() << ' ' << uz[cut[c]];
+            forAll(heated, h) os << ' ' << cutT[h][c];
+            os << nl;
         }
     }
     Info<< "End" << endl;
