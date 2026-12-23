@@ -1,0 +1,105 @@
+# Lattice cooling jackets with one to three cells across the gap: finite-size error of turbulent TPMS closures and design of a methane-cooled thrust chamber
+
+*Draft of Task R11. `[R4]`, `[R5]`, `[R8]`, `[R9]`, `[R10]` mark numbers that the running tasks must supply. `[CHECK n]` marks statements
+that rest on a source we could not read in full; the list is at the end.*
+
+## Abstract
+
+Triply periodic minimal surface (TPMS) lattices are candidates for printed regenerative cooling jackets. Design models treat the
+lattice as a homogeneous medium with friction and heat-transfer laws of an infinite lattice. In a thrust chamber the coolant gap
+is only one to three cells high, so the premise is doubtful. We compute turbulent flow and heat transfer in periodic gyroid, diamond
+and blended network cells (Reynolds numbers 10^3 to 3x10^5, solid fraction 0.25 to 0.55) and in gaps of 0.75 to 4 cells, and
+quantify the error of the bulk laws. `[R5: size and sign of the error, form of the correction]`. The corrected laws enter a jacket model with
+supercritical methane, liner fatigue and printing limits. Optimized graded lattices are compared with optimized milled
+channels, a uniform gyroid and a density-graded lattice for a 5 kN LOX/methane chamber. `[R8: outcome]`. A conjugate simulation at
+the throat differs from the model by `[R10]`. All code, data and geometry are open.
+
+## 1. Introduction
+
+- Printed copper-alloy chambers allow coolant passages that cannot be milled. TPMS channels have been tested for regenerative
+  cooling, including graded and conformal versions (Gao et al. 2025) `[CHECK 1]`, and strut lattices have been studied for rocket
+  chambers (Fu et al. 2026) `[CHECK 2]`. We do not claim lattice cooling itself as new.
+- Design by homogenization needs friction and Nusselt laws. Published turbulent laws are for sheet cells in open flow; for
+  network cells we found none. They also assume many cells in every direction.
+- Questions: **RQ-R1** How large is the error of bulk laws when 0.75 to 4 cells fit across the gap, and does a correction of the form
+  1 + b/N remove it? **RQ-R2** With corrected laws and supercritical methane, does a graded lattice beat well-optimized milled
+  channels? **RQ-R3** Does a sample-efficient optimizer reach the front of an evolutionary one with far fewer evaluations?
+
+## 2. Reference engine and heat load
+
+LOX/methane, 5 kN at sea level, 25 bar, mixture ratio 3.0, contraction ratio 8, characteristic length 1.0 m, bell nozzle to 1 bar.
+All methane cools the CuCrZr liner (0.8 mm) in counterflow, entering at 120 K and 80 bar. Combustion states come from NASA CEA, the
+gas-side coefficient from Bartz's equation. Uncertainty of the gas side is about 20 % and shifts all designs alike.
+
+## 3. Lattice closures
+
+### 3.1 Simulation of periodic cells
+Incompressible k-omega SST flow (OpenFOAM v2512), driven by a uniform pressure gradient; laminar below Re 500. Mesh: hexahedra that are
+exactly periodic by construction, with complete wall layers (y+ about 1). Heat transfer: fully developed problem with constant wall
+flux on the mean flow field, turbulent Prandtl number 0.85, molecular Prandtl numbers 0.7, 1.5 and 3.
+Definitions: d_h = 4 phi / a_sf, pore velocity, Darcy friction factor.
+
+### 3.2 Verification
+- Creeping flow: permeability of the gyroid at solid fraction 0.40 within 2.5 % of the published law (Gajetti et al. 2025).
+- Balance of wall force and driving pressure gradient within 3 %.
+- Steady, SIMPLEC and time-resolved solutions at Re 10^4 agree within 7 % (friction) and 5 % (heat transfer). The flow keeps oscillating
+  by about 10 % in the pressure gradient, so all values are averages.
+- Mesh study with 28, 40 and 56 cells per lattice period: `[R4]`.
+
+### 3.3 Fitted laws
+ln y = c0 + c1 w + c2 (rho - 0.4) + c3 w (rho - 0.4) + (n0 + n1 w) ln(Re / 10^4) (+ m ln Pr for the Nusselt number). Coefficients and errors: `[R4]`.
+Comparison with sheet-cell data (Prusack et al. 2024, Brambati et al. 2024, Reynolds et al. 2023): `[R4]`.
+
+## 4. Thin gaps (RQ-R1)
+
+Strips of N = 0.75, 1, 1.5, 2, 3 and 4 cells between a heated and an adiabatic wall, two to three positions of the wall in the cell, nine
+cell geometries, Re 3x10^3, 10^4 and 3x10^4. Every strip is compared with the bulk cell on the same grid at the same superficial velocity,
+which is the comparison a homogenized model makes. From the heated-wall case we also obtain the ratio of bare-wall to lattice heat transfer
+and the constant of transverse mixing, both assumed so far in such models. Results: `[R5]`, figures `rocket_r5_error_vs_n`, `rocket_r5_slices`.
+
+## 5. Jacket model
+
+March along the wall with real methane properties (CoolProp); liner conduction, bare wall in parallel with the lattice as a fin, transverse
+mixing; correction for supercritical property variation calibrated on hot-fire data of smooth channels (Haemisch et al. 2019, 48 wall
+temperatures, 50 K rms). Mechanics: biaxial thermal strain by force balance, Coffin-Manson life with wrought CuCrZr data, hoop stress with the
+homogenized stiffness. Printing limits: wall 0.35 mm, pore 0.5 mm, density change per cell.
+
+## 6. Optimization (RQ-R2, RQ-R3)
+
+Objectives: peak hot-wall temperature, pressure drop, mass. Families: graded lattice (density, blend, cell size, gap), milled channels
+(rib, height, number), uniform gyroid, density-graded lattice. NSGA-II (2,000 evaluations), qNEHVI (200) and Sobol, five seeds each. Results: `[R8]`.
+
+*Interim result with literature closures, one seed: optimized milled channels gave the largest hypervolume (0.21 against 0.09 for the
+density-graded and 0.07 for the graded lattice). If this holds, the paper says so.*
+
+## 7. Printable geometry
+
+Liner, conformal graded lattice, jacket, manifolds and flanges built from one implicit function in PicoGK (Apache 2.0). Checks on voxels:
+smallest wall, smallest pore, connection from inlet to outlet, enclosed voids, loose pieces: `[R9]`.
+
+## 8. Conjugate check at the throat
+
+Flat sector with the local cell, gap and liner; coolant with tabulated methane properties, gas side as coefficient and driving temperature.
+The homogenized model is marched through the same sector. Hot-wall temperature, pressure loss, coolant heating: `[R10]`.
+
+## 9. Limitations
+
+- No hot-fire or flow test of the lattice. The closures come from RANS with a constant turbulent Prandtl number; supercritical property
+  effects in the lattice use a factor calibrated on smooth channels.
+- Smooth walls. As-printed roughness raises friction and heat transfer; tests of printed channels report a pressure drop above models
+  (Waugh et al. 2020).
+- Bartz's equation for the gas side; no film cooling, injector effects or combustion instability.
+- Fatigue data are for wrought alloy, so lives rank designs and do not predict service life. Creep and ratcheting are left out.
+- The conjugate check is flat, one cell wide and covers the throat only.
+
+## 10. Conclusions
+
+`[after R5, R8, R10]`
+
+## Statements to verify before submission
+
+1. Gao et al. 2025, *Energy* 322, 135530: only the abstract was read. Does it treat few cells across the gap, real fluids, or a homogenized model?
+2. Fu et al. 2026, *Int. Commun. Heat Mass Transf.* 175, 111069: only a listing was read.
+3. "No published turbulent law for network TPMS cells" and "no published finite-gap error at turbulent Re": based on our searches; repeat them before submission.
+4. Xu, Rao and Yeranee 2026 (turbulent gyroid and diamond channels, Re 9,000 to 33,400): not read; closest to our Reynolds range.
+5. Listings used for LPBF CuCrZr conductivity and strength (docs/rocket_r0_literature.md, section 2d).

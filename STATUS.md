@@ -30,10 +30,14 @@ Plan: project doc `claude/voxlat_task_plan.md`. Reference numbers: `configs/refe
 | R1 | Combustion and nozzle module | **done** (2026-12-23) |
 | R2 | Gas-side heat transfer | **done** (2026-12-23) |
 | R3 | 1D regen channel model + validation | **done** (2026-12-23) |
-| R4 | Turbulent TPMS closures | **in progress**: literature and interim closure done, periodic-cell CFD waits for OpenFOAM |
-| R5 | Finite-gap study at turbulent Re | not started (needs OpenFOAM) |
+| R4 | Turbulent TPMS closures | **in progress**: literature done; 23 OpenFOAM cases on GitHub Actions started 2026-12-23 |
+| R5 | Finite-gap study at turbulent Re | **in progress**: 123 OpenFOAM cases started 2026-12-23; analysis `scripts/rocket_r5_gap.py` ready |
 | R6 | Lattice jacket fast model, liner mechanics | **done** with the interim closure (2026-12-23); re-run after R4/R5 |
-| R7–R11 | see plan | not started |
+| R7 | Baselines C1 to C3 | interim runs done (one seed); final runs need R4/R5 |
+| R8 | Multi-objective optimization | interim runs done (one seed); 60 final runs prepared in `configs/rocket_jobs.yaml` |
+| R9 | PicoGK export | exporter and checks **done**; interim design passes; final design after R8 |
+| R10 | Conjugate CFD at the throat | case written, trial runs on GitHub Actions |
+| R11 | Reproducibility pass, manuscript | `scripts/rocket_run_all.py`, draft `docs/rocket_manuscript.md` with open numbers |
 
 ---
 
@@ -2390,3 +2394,71 @@ bare-wall h ×0.5 / ×1.5 → 793 / 714 K; mixing constant and k_s ≤ 20 K. **N
 was calibrated on smooth channels; its use on a lattice is an assumption that R10 must test.
 **Not modelled**: creep, ratcheting, chill-down, axial loads, conduction along the wall, friction change with wall temperature, stress in the wall-lattice joint.
 **Tests**: `tests/test_rocket_closures.py`, `tests/test_rocket_lattice_jacket.py`.
+
+## Where the heavy work runs
+
+Everything heavy runs on GitHub Actions; the laptop only edits and reads.
+- `configs/rocket_cfd.yaml` (workflow `rocket-cfd`): OpenFOAM stage, one job per case. `configs/rocket_jobs.yaml` (workflow `rocket-jobs`):
+  other jobs, one runner per entry, Windows runner with PicoGK if asked. **Pushing a change of the yaml starts the runs**; raise `revision` to repeat.
+- The last job commits the results to the branch: `results/rocket_cfd/<case>.json|.log|.npz`, `results/rocket_jobs/<name>.log`, and whatever
+  the job wrote in `results/` and `models/`. STL files stay in the artifact `stl-<name>` of the run.
+- CEA (`rocketcea`) uses shared scratch files: never build an engine in two processes on one machine; build once and pass the object.
+
+## Task R4 (part 2) — periodic-cell CFD  (running)
+
+**Built**
+- `voxlat.rocket.periodic_mesh.build_mesh`: hexahedral mesh of a cell or strip, periodic faces identical by construction, complete wall layers,
+  local repair until no OpenFOAM pyramid is negative. snappyHexMesh was given up: its periodic faces never matched.
+- `voxlat.rocket.cfd`: `CellCase` → `write_case` / `read_results`, `fit_closure`, `gap_table`, `fit_gap`. Everything in cell units (L = 1, U ≈ 1).
+- `cfd/periodicTheta`: solver of the fully developed constant-flux problem on the mean flow (Kader wall law, Pr_t 0.85).
+- `scripts/rocket_r4_closure.py`: table, mesh study, fit, comparison, `models/rocket_turbulent_closure.json` (picked up by `TurbulentClosure.load()`).
+
+**Checks from five trial rounds** (gyroid, ρ* 0.40)
+| check | result |
+|---|---|
+| permeability at Re 1 | K/L² = 0.00382, published law 0.00391 (−2.5 %) |
+| wall force against pressure gradient | 0.98 to 1.03 |
+| SIMPLE / SIMPLEC / time-resolved at Re ≈ 8,400 | f = 1.96 / 1.83 / 1.86; Nu (Pr 0.7) = 92 / 92 / 96 |
+| y+ of the first cell | mean 0.5 to 0.9, maximum 2.4 |
+The flow does not become steady: the mean velocity keeps oscillating (friction ± 10 %), also in the time-resolved run. Hence 4,000 iterations with the
+last 2,000 averaged. `meanVelocityForce` was dropped (it corrects the gradient twice per iteration), the pressure gradient is fixed instead.
+**Early warning**: at Re 2.9×10⁵ the CFD gives f ≈ 1.1, twice the interim closure (0.55), so pressure drops of all lattice designs will rise.
+
+## Task R5 — finite-gap study  (running)
+
+Strips N = 0.75, 1, 1.5, 2, 3, 4 between a heated and an adiabatic wall; w = 0, 0.5, 1; ρ* 0.25, 0.40, 0.55; cut phases 0 and 0.125 (0.25 for some);
+Re 3×10³, 10⁴, 3×10⁴; bulk cells on the same grid as reference. `gap_table` compares at equal superficial velocity with nominal porosity and d_h, which is
+what the jacket model sees. `fit_gap` returns b(Re, ρ, w) of 1 + b/N for friction and lattice heat transfer, the ratio of bare-wall to lattice coefficient and the transverse
+mixing constant, and compares no correction, 1 + b/N and b/N plus a Gaussian process by leaving one geometry out.
+`GapCorrection.load()` (closures.py) feeds the jacket model. **Model change**: milled channels no longer carry the mixing resistance, because the
+Gnielinski coefficient already holds the whole wall-to-bulk resistance; the interim C1 results below still had it.
+
+## Tasks R7 and R8 — baselines and optimization  (interim: literature closures, one NSGA-II seed, 2,000 evaluations each)
+
+`voxlat.rocket.optimize`: families `graded` (20 variables), `c1_channels`, `c2_gyroid`, `c3_density`; objectives peak hot wall, Δp, mass; constraints of R6.
+| family | hypervolume | coolest design with Δp ≤ 10 bar |
+|---|---|---|
+| C1 milled channels | **0.206** | 602 K, 9.5 bar, 1.67 kg |
+| C3 density-graded | 0.087 | 608 K, 9.5 bar, 2.37 kg |
+| graded lattice | 0.067 | 618 K, 9.8 bar, 2.49 kg |
+| C2 uniform gyroid | 0.027 | 701 K, 9.9 bar, 2.75 kg |
+With these formulas optimized channels win, and the graded family (which contains C3) had not converged. Do not quote before the final runs.
+
+## Task R9 — printable geometry  (exporter done, interim design)
+
+- `voxlat.export.rocket.RocketField` (numpy) and `RocketField.cs` (PicoGK) build liner, conformal graded TPMS, outer jacket, ring manifolds, ports and flanges
+  from one design JSON. ShapeKernel is not used. `scripts/rocket_r9_export.py checks | build | figure`.
+- Interim knee design: 30 places checked at 0.07 mm; smallest wall 0.380 mm (limit 0.35), smallest throat 0.605 mm (limit 0.5); inlet and outlet connected;
+  0 trapped pockets, 0 enclosed voids, 0 loose pieces; density error −0.05 % on average.
+- Found by looking at the section figure and closed: a sealed powder pocket between outlet ring and flange. `check_enclosed_voids` now tests for this.
+
+## Task R10 — conjugate CFD at the throat  (trial)
+
+`voxlat.rocket.conjugate`: flat sector with the local w, ρ*, L, h and liner of a design; `build_mesh(..., liner=, length=)` meshes coolant, lattice and plate with
+common faces, `split_regions` writes the two regions; chtMultiRegionSimpleFoam with tabulated methane at the local pressure. `planar_model` marches the closures of the
+jacket model through the same sector. `cfd/run_sector.sh` runs it on a runner. Open: mesh of blended cells at high density (few folded cells left after the repair).
+
+## Task R11 — reproducibility and manuscript  (started)
+
+`scripts/rocket_run_all.py [--quick]` remakes all figures and tables from stored results and writes `results/figures/ROCKET_GALLERY.md`.
+Draft: `docs/rocket_manuscript.md`; pending numbers and statements to verify are marked.
