@@ -1,11 +1,10 @@
 # Heavy jobs of the rocket extension other than OpenFOAM: a push that changes this file starts the GitHub Actions workflow
 # rocket-jobs, one runner per entry (format: scripts/rocket_jobs.py). New or changed files in results/ and models/ and the log of
 # every job (results/rocket_jobs/<name>.log) are committed to the branch; STL files stay in the artifact stl-<name> of the run.
-revision: 5       # raise to repeat the list
+revision: 6       # raise to repeat the list
 jobs:
-  - name: "r5_meshes_{part}"   # all meshes of the thin-gap stage with the grid variants, four at a time
-    run: "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/rocket_cfd.py meshes r5 {part} 4"
-    over: {part: [0, 1, 2, 3]}
+  - name: cea_compare          # can NASA's own package (Apache 2.0) replace RocketCEA (GPLv3)?
+    run: pip install -q cea && python scripts/rocket_cea_compare.py
 after: []
 
 # Tasks R7 and R8, after the fits of R4 and R5:
