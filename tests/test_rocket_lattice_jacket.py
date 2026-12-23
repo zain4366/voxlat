@@ -61,14 +61,10 @@ def test_hand_calculation_at_the_throat(jacket, uniform):
 
 def test_channel_core_matches_task_r3_solver():
     """Channels expressed as a homogenized core against the independent channel solver."""
-    j = ChannelJacket(CFG, options=JacketOptions(dispersion=1e9))
+    j = ChannelJacket(CFG, options=JacketOptions(dispersion=1e9, entrance_loss=-1.0))  # static inlet pressure, as in R3
     width = 2 * np.pi * (j.radius + CFG.liner.thickness) / 100 - 0.6e-3
 
-    class Fixed(ChannelDesign):
-        def fields(self, t):
-            return {"width": width, "gap": np.full(t.shape, 1e-3)}
-
-    r = j.evaluate(Fixed())
+    r = j.evaluate(ChannelDesign(rib=0.6e-3, gap=1e-3, channels=100))
     g = ChannelGeometry(j.path, j.radius, width, 1e-3, 100, CFG.liner.thickness, CFG.liner.conductivity, 5e-6)
     c = CFG.coolant
     ref = solve_channels(g, j.fluid, mass_flow=j.mass_flow, inlet_temperature=c.inlet_temperature, inlet_pressure=c.inlet_pressure,
@@ -76,6 +72,16 @@ def test_channel_core_matches_task_r3_solver():
     assert np.max(np.abs(ref.hot_wall_temperature - r.hot_wall_temperature)) < 6.0
     assert r.pressure_drop == pytest.approx(ref.pressure_drop, rel=0.01)
     assert r.heat_load == pytest.approx(ref.heat_load, rel=0.005)
+
+
+def test_widening_channel_cannot_gain_total_pressure():
+    """Without friction and entrance loss a widening channel recovers the velocity head and nothing more (Bernoulli).
+    An acceleration term G^2/rho instead of the integral of rho v dv recovers it twice and gives a pressure gain."""
+    design = ChannelDesign(rib=0.6e-3, gap=(0.6e-3, 0.6e-3, 1.5e-3, 3e-3, 3e-3), channels=80)
+    r = ChannelJacket(CFG).evaluate(design)
+    ideal = ChannelJacket(CFG, options=JacketOptions(entrance_loss=0.0)).evaluate(design)
+    assert 0 < ideal.pressure_drop < r.pressure_drop
+    assert r.coolant_pressure[0] < CFG.coolant.inlet_pressure  # the static pressure starts below the manifold pressure
 
 
 def test_trends(jacket, uniform):

@@ -86,6 +86,21 @@ namespace VoxLat.Export
             return f.DescribeJson();
         }
 
+        /// <summary>The same for the rocket jacket (Task R9).</summary>
+        public static void EvaluateRocketFile(string configPath, string pointsPath, string outPath)
+        {
+            RocketField f = new RocketField(configPath);
+            byte[] raw = File.ReadAllBytes(pointsPath);
+            double[] pts = new double[raw.Length / 8];
+            Buffer.BlockCopy(raw, 0, pts, 0, raw.Length);
+            double[] sd = new double[pts.Length / 3];
+            for (int i = 0; i < sd.Length; i++)
+                sd[i] = f.SignedDistance(pts[3 * i], pts[3 * i + 1], pts[3 * i + 2]);
+            byte[] outBytes = new byte[sd.Length * 8];
+            Buffer.BlockCopy(sd, 0, outBytes, 0, outBytes.Length);
+            File.WriteAllBytes(outPath, outBytes);
+        }
+
         /// <summary>Tabulated fields (rho, w, L, c) at world (theta [rad], z [mm]) pairs: in N x 2, out N x 4.</summary>
         public static void FieldsFile(string configPath, string pointsPath, string outPath)
         {

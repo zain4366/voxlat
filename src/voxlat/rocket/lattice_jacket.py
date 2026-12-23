@@ -25,7 +25,7 @@ from typing import Any
 
 import numpy as np
 
-from voxlat.optimize.parameterization import FastMinCellSize, clamped_bspline_basis
+from voxlat.optimize.parameterization import DEFAULT_CONSTRAINTS, FastMinCellSize, clamped_bspline_basis
 from voxlat.rocket.closures import TurbulentClosure, bilinear, surface_area
 from voxlat.rocket.config import RocketConfig, load_rocket_config
 from voxlat.rocket.fluid import coolant
@@ -83,15 +83,16 @@ class LatticeDesign:
 
 @dataclass(frozen=True)
 class ChannelDesign:
-    """Milled channels (baseline C1): constant number, width and height vary along the path like the lattice fields."""
+    """Milled channels (baseline C1): constant number; rib thickness and height vary along the path like the lattice fields.
+    The channel width is what the ribs leave at the channel floor."""
 
-    width: Any = 0.0010  # m
+    rib: Any = 0.0006  # m
     gap: Any = 0.0010  # m, channel height
     channels: int = 100
     roughness: float = 5e-6  # m
 
     def fields(self, t: np.ndarray) -> dict[str, np.ndarray]:
-        return {name: _spline(getattr(self, name), t) for name in ("width", "gap")}
+        return {name: _spline(getattr(self, name), t) for name in ("rib", "gap")}
 
 
 def _spline(control: Any, t: np.ndarray) -> np.ndarray:
@@ -122,8 +123,10 @@ class Core:
 @dataclass(frozen=True)
 class JacketOptions:
     stations: int = 161
+    control_weight: float = 0.5  # spline coordinate: share of the heat-load coordinate, rest is wall length
     wall_ratio: float = 1.0  # h_wall / h_sf at the bare liner surface (ASSUMED; Task R5 measures it)
     dispersion: float = 0.10  # transverse dispersion constant C_disp (ASSUMED; checked by CFD in Task R10)
+    entrance_loss: float = 0.5  # of the inlet velocity head, sharp-edged entrance
     gap_friction: float = 0.0  # b_f of Task R5
     gap_nusselt: float = 0.0  # b_Nu of Task R5
     exponents: tuple[float, float] = CALIBRATED_EXPONENTS
@@ -203,7 +206,10 @@ class LatticeJacket:
         self.gas = HotGas.from_config(self.cfg, x=x, engine=(comb, size, contour, flow), **hot_gas_options)
         ds = np.hypot(np.diff(x), np.diff(self.radius))
         self.path = np.concatenate([[0.0], np.cumsum(ds)])
-        self.t = self.path / self.path[-1]
+        # design splines use a mix of wall length and heat load, so the narrow throat region gets its own control points
+        load = _trapz_cumulative(self.gas.heat_flux(np.full(x.shape, 600.0)) * self.radius, self.path)
+        c = self.options.control_weight
+        self.t = (1 - c) * self.path / self.path[-1] + c * load / load[-1]
         ratio = flow.along(contour, x)
         self.gas_pressure = ratio["pressure"] if "pressure" in ratio else self._isentropic_pressure()
         self.mass_flow = size.fuel_flow * self.cfg.coolant.fuel_fraction
@@ -221,7 +227,10 @@ class LatticeJacket:
             raise ValueError("cell size must be positive and rho inside (0, 1)")
         eff, n, closure = lattice_properties(rho, w), h / L, self.closure
         a_sf = surface_area(rho, w) / L
+        # Task 11 rules: 1 % margin on the table and no cells next to a pinch-neck valley of the blends
         l_min = self.minimum_cell(w, rho)
+        l_min = np.maximum((1 + DEFAULT_CONSTRAINTS["cell_margin"]) * l_min,
+                           L * DEFAULT_CONSTRAINTS["valley_wall"] / np.maximum(self.minimum_cell.quad_min_wall(w, rho), 1e-6))
         dh = 4 * (1 - rho) / a_sf
         return Core(
             rho=rho, a_sf=a_sf, dh=dh, conductivity=eff["k"] * self.cfg.liner.conductivity, modulus_inplane=eff["E"],
@@ -265,7 +274,11 @@ class LatticeJacket:
             b = fluid.bulk(enthalpy, p)
             re = G * dh / b["viscosity"]
             f = core.friction(re)
-            dp = _trapz_cumulative(f * G**2 / (2 * b["density"] * dh), s) + G**2 / b["density"] - G[0] ** 2 / b["density"][0]
+            v = G / b["density"]
+            # momentum in a passage of varying area: dp = -friction - rho v dv. The inlet pressure is that of the ring manifold, so
+            # the entrance costs the velocity head and an entrance loss; the exit velocity head is lost in the outlet ring.
+            dp = _trapz_cumulative(f * G**2 / (2 * b["density"] * dh), s) + _trapz_cumulative(G, v) + (
+                0.5 * (1 + o.entrance_loss) * G[0] * v[0])
             # properties stop at the table edge; the true (possibly negative) pressure goes into the constraint
             p_true, p_new = p_in - dp, np.clip(p_in - dp, 1.001 * fluid.pressure_range[0], 0.999 * fluid.pressure_range[1])
             h0 = core.nusselt(re, b["prandtl"]) * b["conductivity"] / dh
@@ -324,13 +337,14 @@ class LatticeJacket:
             "outlet_pressure": 1 - float(p_true[-1]) / cfg.coolant.min_outlet_pressure,
             "life": 1 - life / li.min_cycles,
             "outer_hoop": float(np.max(mech.outer_hoop_ratio)) - 1,
+            "liner_bending": float(np.max(mech.liner_bending_stress / li.yield_strength(hot))) - 1,
             "lattice_stress": float(np.max(mech.core_stress_ratio)) - 1,
         }
         return JacketResult(
             x=self.x, path=s, fields=F, hot_wall_temperature=hot, cold_wall_temperature=tw, solid_temperature=ts,
             coolant_temperature=tb, coolant_pressure=p_true, heat_flux=q, conductance=u, h_interstitial=h_s, fin_efficiency=eta,
             reynolds=re, pore_mass_flux=G, cells_across=core.cells_across, min_cell_size=core.min_cell_size, mechanics=mech,
-            max_hot_wall_temperature=t_max, pressure_drop=float(p_true[0] - p_true[-1]), outlet_temperature=float(tb[-1]),
+            max_hot_wall_temperature=t_max, pressure_drop=float(p_in - p_true[-1]), outlet_temperature=float(tb[-1]),
             outlet_pressure=float(p_true[-1]), heat_load=load, mass=float(li.density * _trapz_cumulative(solid, s)[-1]),
             life_cycles=life, max_grading=core.grading, energy_error=max(abs(absorbed / load - 1), abs(gained / load - 1)),
             iterations=it, converged=converged, constraints=g)
@@ -347,13 +361,11 @@ class ChannelJacket(LatticeJacket):
         cfg = self.cfg
 
         def core(F: dict[str, np.ndarray]) -> Core:
-            width, h = F["width"], F["gap"]
-            pitch = 2 * np.pi * (self.radius + cfg.liner.thickness + 0.5 * h) / design.channels
-            # ribs keep their floor thickness to the top, so the channel widens slightly with radius; use mid height
-            rib = pitch - width
-            if np.any(rib <= 0) or np.any(width <= 0):
-                raise ValueError("channels overlap or have no width")
-            rho, dh = rib / pitch, 2 * width * h / (width + h)
+            rib, h = F["rib"], F["gap"]
+            floor = 2 * np.pi * (self.radius + cfg.liner.thickness) / design.channels
+            pitch = floor * (1 + 0.5 * h / (self.radius + cfg.liner.thickness))  # at mid height
+            width = np.maximum(floor - rib, 1e-4)  # too narrow channels are reported through size_ratio
+            rho, dh = 1 - width / pitch, 2 * width * h / (width + h)
 
             def nusselt(re: np.ndarray, pr: np.ndarray) -> np.ndarray:
                 f = friction_factor(re, design.roughness / dh) / 8

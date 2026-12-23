@@ -218,7 +218,9 @@ def solve_channels(
         b = fluid.bulk(enthalpy, p)
         re = G * dh / b["viscosity"]
         f = friction_factor(re, rel_rough)
-        dp = _trapz_cumulative(f * G**2 / (2 * b["density"] * dh), s) + G**2 / b["density"] - G[0] ** 2 / b["density"][0]
+        v = G / b["density"]
+        # momentum in a channel of varying area: dp = -friction - rho v dv; the inlet value is the static pressure
+        dp = _trapz_cumulative(f * G**2 / (2 * b["density"] * dh), s) + _trapz_cumulative(G, v)
         p_new = inlet_pressure - dp
         if np.any(p_new < fluid.pressure_range[0]):
             raise ValueError("coolant pressure falls below the property table: pressure drop too large")

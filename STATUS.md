@@ -2361,27 +2361,32 @@ Nu = Gnielinski packed bed with d_p = 6(1−φ)/a_sf (between Brambati and Prusa
 
 **Built**
 - `voxlat.rocket.lattice_jacket`: `LatticeJacket(cfg).evaluate(LatticeDesign(rho, w, cell_size, gap)) -> JacketResult`; each argument is a scalar or
-  B-spline control values along the wall, nozzle exit first. `ChannelJacket(cfg).evaluate(ChannelDesign(width, gap, channels))` runs milled channels
+  B-spline control values along the wall, nozzle exit first. `ChannelJacket(cfg).evaluate(ChannelDesign(rib, gap, channels))` runs milled channels
   through the same march, mechanics and checks (baseline C1 of R7).
 - `voxlat.rocket.mechanics.wall_mechanics`: biaxial thermal strain by force balance of liner, core and jacket, Coffin–Manson life, hoop stress of two
   rings tied by the lattice, lattice peak stress (Task 3 stiffness and concentration).
 - Heat path: liner conduction → bare liner surface + lattice fin (closed-form two-equation model, k_eff of Task 2) → cross-gap mixing → methane.
 - Config: `liner.thermal_expansion` 17.5e-6, `assembly_temperature`, `min_cycles` 100 (all ASSUMED).
-- Outputs: peak hot wall, Δp, outlet state, mass, life, and seven constraints g ≤ 0. A too large Δp is reported as a violation, not an error.
+- Outputs: peak hot wall, Δp, outlet state, mass, life, and eight constraints g ≤ 0. A too large Δp is reported as a violation, not an error.
 
 **Results** (`scripts/rocket_r6_jacket.py`, ~20 s; 0.25–0.3 s per evaluation)
 | Design | peak hot wall | Δp | mass | life (mean curve) |
 |---|---|---|---|---|
-| uniform gyroid, ρ* 0.4, L = h = 2 mm | 711 K | 20.7 bar | 2.05 kg | 915 |
-| uniform diamond, same | 658 K | 18.8 bar | 2.05 kg | 1,500 |
-| diamond, 3 mm outside and ~2 mm near the throat | 755 K | 7.2 bar | 2.26 kg | 605 |
-| 100 milled channels, 1.0 mm high, 0.6 mm ribs, no entrance effect | 677 K | 3.0 bar | 1.65 kg | 1,330 |
+| uniform gyroid, ρ* 0.4, L = h = 2 mm | 711 K | 21.1 bar | 2.05 kg | 917 |
+| uniform diamond, same | 657 K | 19.3 bar | 2.05 kg | 1,502 |
+| diamond, 3 mm outside and ~2 mm near the throat | 750 K | 7.4 bar | 2.27 kg | 630 |
+| 100 milled channels, 1.0 mm high, 0.6 mm ribs, no entrance effect (before the correction below) | 677 K | 3.0 bar | 1.65 kg | 1,330 |
+
+**Correction (found by the R7 optimizer)**: the acceleration term was the constant-area form Δ(G²/ρ); in a widening passage it recovers the velocity head
+twice, and optimized channels reached a negative Δp. Both solvers now integrate ρ v dv, and the jacket model counts Δp from the manifold (total) pressure
+with a sharp-edged entrance loss (0.5 velocity heads). R3 validation numbers do not change (constant channel area). Design splines now use a mix of wall
+length and heat load as their coordinate, so the throat has its own control points; that moved the graded design by 5 K.
 
 **With the interim closure milled channels are better than these hand-made lattices** in every column. R7/R8 decide after optimization.
 **Verification**: hand calculation at the throat; channels written as a homogenized core agree with the independent R3 solver within 4.2 K, 0.2 % in Δp and
 heat load; energy balance < 1e-5; 81 → 641 stations change the peak temperature by < 0.01 K.
-**Sensitivity of the graded diamond** (peak hot wall 755 K): Nu ×0.5 / ×2 → 981 / 586 K; property factor off → 585 K; Bartz ×0.8 / ×1.2 → 648 / 818 K;
-bare-wall h ×0.5 / ×1.5 → 798 / 718 K; mixing constant and k_s ≤ 20 K. **Nu and the supercritical property factor decide the comparison.** The factor
+**Sensitivity of the graded diamond** (peak hot wall 750 K): Nu ×0.5 / ×2 → 974 / 583 K; property factor off → 585 K; Bartz ×0.8 / ×1.2 → 643 / 813 K;
+bare-wall h ×0.5 / ×1.5 → 793 / 714 K; mixing constant and k_s ≤ 20 K. **Nu and the supercritical property factor decide the comparison.** The factor
 was calibrated on smooth channels; its use on a lattice is an assumption that R10 must test.
 **Not modelled**: creep, ratcheting, chill-down, axial loads, conduction along the wall, friction change with wall temperature, stress in the wall-lattice joint.
 **Tests**: `tests/test_rocket_closures.py`, `tests/test_rocket_lattice_jacket.py`.
