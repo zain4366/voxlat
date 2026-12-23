@@ -1,0 +1,14 @@
+Task R0, 2026-12-23, laptop (Windows 11, Python 3.13.7). Full suite, -m "not slow", as three parallel runs:
+
+--- part 1
+170 passed in 457.47s (0:07:37)
+
+--- part 2
+SKIPPED [1] tests\test_conduction.py:294: pyamg not installed
+SKIPPED [1] tests\test_elasticity.py:289: pyamg not installed
+198 passed, 2 skipped, 15 deselected in 322.01s (0:05:22)
+
+--- part 3
+191 passed, 3 deselected, 115 warnings in 329.27s (0:05:29)
+
+Total: 559 passed, 2 skipped (pyamg), 18 deselected (slow).

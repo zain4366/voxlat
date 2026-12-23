@@ -1,0 +1,57 @@
+# Validation case of Task R3: methane-cooled CuCrZr chamber segment, DLR test bench P8.
+# Source: J. Haemisch, D. Suslov, M. Oschwald, "Experimental Study of Methane Heat Transfer
+#   Deterioration in a Subscale Combustion Chamber", J. Propulsion and Power 35(4), 2019,
+#   pp. 819-826, doi:10.2514/1.B37394 (open access: elib.dlr.de/131456).
+# Transcribed by hand from the text and Tables 2-7. SI units.
+# Wall temperatures from Figs. 12-15 are in haemisch2019_wall_temperature.csv.
+
+segment:
+  inner_diameter: 0.080            # m
+  length: 0.200                    # m
+  liner_conductivity: 350.0        # W/(m K), measured by the authors
+  sand_grain_roughness: 0.2e-6     # m, k_s, channels polished before closing
+  liner_material: CuCrZr (Elbrodur)
+  closeout: electrodeposited copper and nickel
+  coolant: LNG (> 98 % methane)
+  hot_gas: LOX / LNG
+  flow_split: equal mass flow per sector by orifices (average maximum deviation 10 %)
+
+# Four 90 degree sectors, each with its own rectangular channel (Table 2)
+sectors:
+  Q1: {height: 2.0e-3, width: 1.2e-3, channels: 25}
+  Q2: {height: 2.8e-3, width: 0.8e-3, channels: 29}
+  Q3: {height: 9.0e-3, width: 0.3e-3, channels: 38}
+  Q4: {height: 4.6e-3, width: 0.5e-3, channels: 34}
+hot_wall_thickness: 1.1e-3         # m, channel bottom to hot-gas side
+rib_width: 1.4e-3                  # m, distance between channels
+
+# Table 3. The printed header reads "P1 P1 P3 P4"; taken as P1-P4.
+thermocouples:
+  axial_from_coolant_inlet: [0.052, 0.085, 0.119, 0.152]          # m
+  distance_from_hot_side: [0.7e-3, 1.1e-3, 1.5e-3, 1.9e-3, 7.5e-3] # m, T1-T5
+
+# Tables 4 and 5
+uncertainty:
+  pressure: 0.25e+5                # Pa
+  thermocouple: 2.5                # K
+  mass_flow: 0.03                  # relative
+  heat_flux_calorimetric: 0.11     # relative
+  hot_wall_temperature: 0.015      # relative (inverse method)
+
+# Table 6. mass_flow is the TOTAL of the four sectors. flux_ratio_q1 is q_w/G of sector Q1 (J/kg).
+cases:
+  b1: {chamber_pressure: 30.66e+5, mass_flow: 0.80, heat_flux: 9.22e+6,  flux_ratio_q1: 2440.0, inlet_pressure: 60.52e+5,  outlet_pressure: 57.74e+5,  inlet_temperature: 143.79}
+  b2: {chamber_pressure: 38.88e+5, mass_flow: 1.01, heat_flux: 11.30e+6, flux_ratio_q1: 2460.0, inlet_pressure: 69.20e+5,  outlet_pressure: 64.59e+5,  inlet_temperature: 141.73}
+  b3: {chamber_pressure: 51.49e+5, mass_flow: 1.01, heat_flux: 12.15e+6, flux_ratio_q1: 2480.0, inlet_pressure: 102.64e+5, outlet_pressure: 99.61e+5,  inlet_temperature: 139.44}
+  b4: {chamber_pressure: 51.00e+5, mass_flow: 1.31, heat_flux: 13.77e+6, flux_ratio_q1: 2420.0, inlet_pressure: 120.84e+5, outlet_pressure: 117.15e+5, inlet_temperature: 135.22}
+  y1: {chamber_pressure: 52.72e+5, mass_flow: 2.16, heat_flux: 14.46e+6, flux_ratio_q1: 1560.0, inlet_pressure: 92.61e+5,  outlet_pressure: 83.92e+5,  inlet_temperature: 136.34}
+  y2: {chamber_pressure: 50.15e+5, mass_flow: 1.56, heat_flux: 15.11e+6, flux_ratio_q1: 1960.0, inlet_pressure: 90.50e+5,  outlet_pressure: 83.67e+5,  inlet_temperature: 140.14}
+  y3: {chamber_pressure: 49.79e+5, mass_flow: 0.88, heat_flux: 11.92e+6, flux_ratio_q1: 2690.0, inlet_pressure: 85.99e+5,  outlet_pressure: 83.54e+5,  inlet_temperature: 140.41}
+  y4: {chamber_pressure: 50.42e+5, mass_flow: 0.79, heat_flux: 12.47e+6, flux_ratio_q1: 3170.0, inlet_pressure: 88.23e+5,  outlet_pressure: 84.41e+5,  inlet_temperature: 139.24}
+  c1: {chamber_pressure: 39.78e+5, mass_flow: 0.83, heat_flux: 11.09e+6, flux_ratio_q1: 2850.0, inlet_pressure: 71.71e+5,  outlet_pressure: 68.49e+5,  inlet_temperature: 138.95}
+
+# Cases of sector Q1 described in the text as showing a wall-temperature peak (deterioration)
+deteriorated_q1: [b1, b2, y3, y4, c1]
+
+# Coolant temperature at the outlet manifold in case c1, from the end points of the lines in Fig. 15 (K)
+outlet_temperature_c1: {Q1: 276.0, Q2: 317.2, Q3: 272.4, Q4: 365.2}

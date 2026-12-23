@@ -22,6 +22,14 @@ Plan: project doc `claude/voxlat_task_plan.md`. Reference numbers: `configs/refe
 | 13 | Reproducibility pass + figure set | not started |
 | 14 | Manuscript draft (+ JOSS) | not started |
 
+**Rocket extension (VoxLat-R)**, plan: project doc `claude/voxlat_rocket_plan.md`, log: section "Rocket" at the end of this file.
+
+| # | Task | State |
+|---|---|---|
+| R0 | Literature sweep, reference engine, validation data | **done** (2026-12-23); novelty wording provisional until two paywalled papers are read |
+| R1 | Combustion and nozzle module | not started (next) |
+| R2–R11 | see plan | not started |
+
 ---
 
 ## Task 0 — Repo scaffold + config  ✅
@@ -2194,3 +2202,61 @@ _not started_
 
 ## Task 14 — Manuscript draft
 _not started_
+
+
+---
+
+# Rocket (VoxLat-R)
+
+Every R-task appends here. Numbers: `configs/rocket_reference.yaml`. Reasoning and sources: `docs/rocket_r0_literature.md`.
+
+## Task R0 — Literature sweep, reference engine, validation data  ✅
+
+**Built**
+- `docs/rocket_r0_literature.md`: sources with access level, gap table, novelty statement, validation-engine choice, every
+  reference number (plan draft vs final vs basis).
+- `configs/rocket_reference.yaml` + `voxlat.rocket.config` (Task 0 pattern: frozen dataclasses, SI, unknown keys rejected).
+- `data/validation/haemisch2019_harcc.yaml` + `haemisch2019_wall_temperature.csv` + `voxlat.rocket.validation`.
+- `scripts/rocket_r0_reference_check.py` (CEA + Bartz scoping, ~10 s; needs the extra) → `results/rocket_r0_of_sweep.csv`,
+  `rocket_r0_summary.json`, `figures/rocket_r0_reference.png`. `scripts/rocket_r0_digitize_haemisch.py` (figure points; needs
+  pypdfium2 and the paper's PDF, which is not in the repo).
+- `pyproject.toml`: extra `rocket` = rocketcea, CoolProp. Install: `pip install -e ".[rocket]"`.
+
+**Public API (`voxlat.rocket`)**
+```python
+load_rocket_config(path=None, overrides=None) -> RocketConfig     # $VOXLAT_ROCKET_CONFIG overrides the default path
+cfg.engine / chamber / nozzle / coolant / liner / jacket / design_bounds / manufacturing
+cfg.cells_across_gap                                              # N = h/L range over the design space
+cfg.liner.youngs_modulus(T) / yield_strength(T) / ultimate_strength(T)   # T in K -> Pa, wrought aged CuCrZr
+cfg.liner.lcf_strain_range(N) / lcf_cycles(strain_range)          # total strain range, wrought data
+load_haemisch2019()                                               # cases keyed ("c1", "Q1")
+htd_threshold(inlet_pressure, perimeter_ratio)                                # J/kg, Haemisch 2019 Eq. 6 (ratio = U/L_HG), open channels only
+```
+
+**Changes from the plan draft**
+| item | draft | final | why |
+|---|---|---|---|
+| O/F | 3.2 | **3.0** | CEA ideal sea-level Isp optimum (276.1 vs 275.3 s), ~5 % more methane for cooling |
+| coolant inlet pressure | 60 bar | **80 bar** (sweep 60/80/100) | margin above p_crit = 45.99 bar after pressure drop; lower c_p peak |
+| cell size | 1.0–3.0 mm | **1.5–3.0 mm** | 1.0 mm is below the 0.35 mm wall / 0.5 mm pore limits at nearly all densities |
+
+**Key numbers (scoping, replaced by R1–R3)**: throat 42.1 mm, chamber 119.1 mm, exit 90.3 mm, 1.983 kg/s (methane 0.496), delivered
+Isp 257 s, throat h_g 11.8 kW/m²K, throat flux ~27 MW/m², heat load ~530 kW, coolant outlet ~395 K, N = h/L 0.5–2.67.
+
+**Validation engine for R3**: Haemisch, Suslov & Oschwald 2019 (DLR P8, doi:10.2514/1.B37394): CuCrZr, methane-cooled cylindrical
+segment, four channel shapes, nine load points, 62 wall/structure temperatures. It does not validate the gas side at a throat.
+
+**Findings that bind later tasks**
+1. Throat q/G is 7–20 kJ/kg against ≤ 3.2 kJ/kg in the DLR tests and a ~2.3 kJ/kg open-channel deterioration threshold at 80 bar.
+   R6 must report q/G; the throat should be the R10 CFD sector.
+2. N goes below 1. R5 should add N = 0.75, and the design space should require h ≥ 0.75 L (recommendation, not yet in the config).
+3. Bartz must use **frozen** CEA transport properties: equilibrium c_p gives ~84–98 MW/m² at the throat (unphysical).
+4. No LCF data for LPBF CuCrZr at temperature was found; fatigue life ranks designs only.
+
+**Open issues**
+1. Full text of Gao et al. 2025 (Energy 322) and Fu et al. 2026 (ICHMT 175:111069) not read (paywalled). Fu et al. was not in the plan.
+2. Sources marked "listing" in the doc must be verified before citing.
+3. DLR data: reported q/G for Q1 implies 3–21 % more flow than an equal split; run both as bounds in R3.
+4. ASSUMED in the config: c* and nozzle efficiencies, minimum outlet pressure, density, Poisson ratio, outer wall.
+
+**Tests**: `tests/test_rocket_config.py`, `tests/test_rocket_validation_data.py` 27 passed (8 s). Full suite `-m "not slow"`: **559 passed, 2 skipped** in 7.6 min (three parallel parts, `results/rocket_r0_pytest_log.txt`).
