@@ -1,1 +1,1 @@
-graded_nsga2_s4.csv: 2400 evaluations, 117 s, hypervolume 0.0279
+graded_nsga2_s4.csv: 20000 evaluations, 677 s, hypervolume 0.0546

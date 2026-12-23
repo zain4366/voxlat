@@ -1,1 +1,1 @@
-c1_channels_nsga2_s3.csv: 2400 evaluations, 75 s, hypervolume 0.2401
+c1_channels_nsga2_s3.csv: 20000 evaluations, 614 s, hypervolume 0.3022

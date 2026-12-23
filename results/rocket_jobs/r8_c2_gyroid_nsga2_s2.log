@@ -1,1 +1,1 @@
-c2_gyroid_nsga2_s2.csv: 2400 evaluations, 85 s, hypervolume 0.0083
+c2_gyroid_nsga2_s2.csv: 20000 evaluations, 469 s, hypervolume 0.0094
