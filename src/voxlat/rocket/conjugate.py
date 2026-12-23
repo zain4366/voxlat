@@ -48,6 +48,9 @@ class SectorCase:
     iterations: int = 3000
     average: int = 1000
     yplus: float = 1.0  # target of the first cell centre
+    correction: float = 0.33  # limit of the non-orthogonal correction in the coupled run
+    frozen: int = 0  # first iterations of the coupled run with the flow held (temperature only)
+    start_relaxation: tuple[float, float, float, float] = (0.05, 0.1, 0.3, 0.2)  # rho, p_rgh, U, h
     fluid: str = "Methane"
 
     @property
@@ -171,8 +174,13 @@ decomposePar -allRegions -force > log.decompose 2>&1
 # first-order schemes and strong damping, then the real settings
 swap() { for f in controlDict fluid/fvSchemes fluid/fvSolution; do cp "$1/$f" "system/$f"; done; }
 mkdir -p final/fluid; for f in controlDict fluid/fvSchemes fluid/fvSolution; do cp "system/$f" "final/$f"; done
-swap start
-mpirun --oversubscribe -np $NP chtMultiRegionSimpleFoam -parallel < /dev/null > log.start 2>&1
+: > log.start
+for phase in frozen start; do
+  [ -d $phase ] || continue
+  echo "=== $phase" >> log.start
+  swap $phase
+  mpirun --oversubscribe -np $NP chtMultiRegionSimpleFoam -parallel < /dev/null >> log.start 2>&1
+done
 swap final
 mpirun --oversubscribe -np $NP chtMultiRegionSimpleFoam -parallel < /dev/null > log.flow 2>&1
 """.replace("PREF", f"{P_REF:g}")
@@ -291,7 +299,7 @@ divSchemes
 laplacianSchemes { default Gauss linear limited corrected 0.5; }
 interpolationSchemes { default linear; }
 snGradSchemes { default limited corrected 0.5; }
-wallDist { method meshWave; }""")
+wallDist { method meshWave; }""".replace("corrected 0.5", f"corrected {case.correction:g}"))
     rho = q["density"]
     dictionary("system/fluid/fvSolution", f"""
 solvers
@@ -304,7 +312,7 @@ SIMPLE {{ momentumPredictor yes; nNonOrthogonalCorrectors 1; pRefCell 0; pRefVal
 relaxationFactors {{ fields {{ rho 0.5; p_rgh 0.3; }} equations {{ U 0.6; h 0.6; "(k|omega)" 0.5; }} }}""")
     dictionary("system/solid/fvSchemes", """
 ddtSchemes { default steadyState; } gradSchemes { default Gauss linear; } divSchemes { default none; }
-laplacianSchemes { default Gauss linear limited corrected 0.5; } interpolationSchemes { default linear; } snGradSchemes { default limited corrected 0.5; }""")
+laplacianSchemes { default Gauss linear limited corrected 0.5; } interpolationSchemes { default linear; } snGradSchemes { default limited corrected 0.5; }""".replace("corrected 0.5", f"corrected {case.correction:g}"))
     dictionary("system/solid/fvSolution", """
 solvers { h { solver PCG; preconditioner DIC; tolerance 1e-10; relTol 0.01; } }
 SIMPLE { nNonOrthogonalCorrectors 1; }
@@ -359,16 +367,21 @@ writeFormat ascii; writePrecision 10; timeFormat general; runTimeModifiable fals
     put("precursor/0/p", _foam("volScalarField", "p", "dimensions [0 2 -2 0 0 0 0];\ninternalField uniform 0;\nboundaryField\n{\n"
         f'    "per_.*" {{ type cyclic; }}\n    outlet {{ type fixedValue; value uniform 0; }}\n    "(inlet|{wall[1:-1]})" {{ type zeroGradient; }}\n}}'))
     # start phase
-    begin = min(300, case.iterations // 3)
-    (root / "start" / "fluid").mkdir(parents=True, exist_ok=True)
-    dictionary("start/controlDict", f"""
+    begin = case.frozen + min(300, case.iterations // 3)
+    control = lambda begin: f"""
 application chtMultiRegionSimpleFoam; startFrom latestTime; startTime 0; stopAt endTime; endTime {begin}; deltaT 1;
 writeControl timeStep; writeInterval {begin}; purgeWrite 1; writeFormat binary; writePrecision 10; timeFormat general; runTimeModifiable false;
-functions {{ {extremes.format("region fluid;", "U p_rgh T")} }}""")
+functions {{ {extremes.format("region fluid;", "U p_rgh T")} }}"""  # noqa: E731
+    dictionary("start/controlDict", control(begin))
     put("start/fluid/fvSchemes", first_order((root / "system/fluid/fvSchemes").read_text(encoding="utf-8")))
     text = (root / "system/fluid/fvSolution").read_text(encoding="utf-8")
     i = text.index("relaxationFactors")
-    put("start/fluid/fvSolution", text[:i] + 'relaxationFactors { fields { rho 0.05; p_rgh 0.1; } equations { U 0.3; h 0.2; "(k|omega)" 0.3; } }\n')
+    rr, rp, ru, rh = case.start_relaxation
+    put("start/fluid/fvSolution", text[:i] + f'relaxationFactors {{ fields {{ rho {rr}; p_rgh {rp}; }} equations {{ U {ru}; h {rh}; "(k|omega)" {ru}; }} }}\n')
+    if case.frozen:
+        dictionary("frozen/controlDict", control(case.frozen))
+        put("frozen/fluid/fvSchemes", (root / "start/fluid/fvSchemes").read_text(encoding="utf-8"))
+        put("frozen/fluid/fvSolution", text[:i].replace("SIMPLE {", "SIMPLE { frozenFlow yes;") + "relaxationFactors { equations { h 0.9; } }\n")
     return info
 
 

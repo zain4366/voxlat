@@ -8,6 +8,7 @@
 import argparse
 import json
 import time
+from dataclasses import replace
 from pathlib import Path
 
 from voxlat.rocket.conjugate import planar_model, read_sector, sector_from_design, write_sector
@@ -22,6 +23,10 @@ def main():
         ap.add_argument(f"--{name}", type=int, default=default)
     ap.add_argument("--phase", type=float, default=0.0)
     ap.add_argument("--yplus", type=float, default=1.0)
+    ap.add_argument("--correction", type=float, default=0.33)
+    ap.add_argument("--frozen", type=int, default=0, help="first iterations of the coupled run that change only the temperature")
+    ap.add_argument("--start-relaxation", type=float, nargs=4, default=(0.05, 0.1, 0.3, 0.2), metavar=("RHO", "P", "U", "H"))
+    ap.add_argument("--unheated", action="store_true", help="test of the flow alone")
     a = ap.parse_args()
     if a.command == "read":
         out = read_sector(a.source)
@@ -29,7 +34,10 @@ def main():
         Path(a.target).write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
         print(json.dumps({k: out.get(k) for k in ("per_cell", "pressure_loss", "cells")}, indent=1))
         return
-    case = sector_from_design(a.source, cells=a.cells, base=a.base, iterations=a.iterations, average=a.average, phase=a.phase, yplus=a.yplus)
+    case = sector_from_design(a.source, cells=a.cells, base=a.base, iterations=a.iterations, average=a.average, phase=a.phase, yplus=a.yplus,
+                              correction=a.correction, frozen=a.frozen, start_relaxation=tuple(a.start_relaxation))
+    if a.unheated:
+        case = replace(case, gas_coefficient=1.0)
     print(case)
     if a.command == "model":
         m = planar_model(case)
