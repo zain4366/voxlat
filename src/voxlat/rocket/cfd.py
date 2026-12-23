@@ -98,6 +98,31 @@ def write_surface(case: CellCase, offset: Any, path: str | Path, n: int = 96, ma
     return len(t)
 
 
+def write_cut_lines(case: CellCase, offset: Any, path: str | Path, n: int = 192) -> int:
+    """Lines where the lattice surface cuts the six box faces (OBJ). The mesher snaps to them, so that opposite faces get the
+    same outline; without them the periodic faces overlap by only about 85 %."""
+    from skimage.measure import find_contours
+
+    size, verts, lines = case.size, [], []
+    for a in range(3):
+        b, c = (k for k in range(3) if k != a)
+        u, v = (np.linspace(0, size[k], int(round(n * size[k])) + 1) for k in (b, c))
+        for end in (0.0, size[a]):
+            p: list[Any] = [None] * 3
+            p[a], p[b], p[c] = end, u[:, None], v[None, :]
+            for q in find_contours(np.broadcast_to(_phi(case, *p, offset), (len(u), len(v))).copy(), 0.0):
+                q = q[:: 2] if np.allclose(q[-1], q[::2][-1]) else np.vstack([q[::2], q[-1:]])
+                k = len(verts)
+                for i, j in q:
+                    w = [0.0] * 3
+                    w[a], w[b], w[c] = end, i / n, j / n
+                    verts.append(w)
+                lines += [(k + i + 1, k + i + 2) for i in range(len(q) - 1)]
+    text = "".join(f"v {x:.7f} {y:.7f} {z:.7f}\n" for x, y, z in verts) + "".join(f"l {i} {j}\n" for i, j in lines)
+    Path(path).write_text(text, encoding="utf-8", newline="\n")
+    return len(lines)
+
+
 def _foam(cls: str, obj: str, body: str) -> str:
     return f"FoamFile {{ version 2.0; format ascii; class {cls}; object {obj}; }}\n{body}\n"
 
@@ -169,6 +194,7 @@ def write_case(case: CellCase, folder: str | Path) -> dict[str, Any]:
 
     pos = choose_offset(case)
     tri = write_surface(case, pos["offset"], root / "constant/triSurface/lattice.stl")
+    write_cut_lines(case, pos["offset"], root / "constant/triSurface/cuts.obj")
     a_sf = float(surface_area(case.rho, case.w))
     dh = 4 * (1 - case.rho) / a_sf
     info = {"case": asdict(case), **pos, "triangles": tri, "a_sf": a_sf, "dh": dh}
@@ -188,7 +214,7 @@ def write_case(case: CellCase, folder: str | Path) -> dict[str, Any]:
             continue
         for s, o, sign in (("m", "p", 1), ("p", "m", -1)):
             sep = " ".join(str(sign * c) for c in vec)
-            patches.append(f"{a}{s} {{ type cyclicAMI; neighbourPatch {a}{o}; transform translational; separationVector ({sep}); "
+            patches.append(f"{a}{s} {{ type cyclicAMI; neighbourPatch {a}{o}; transform translational; separationVector ({sep}); lowWeightCorrection 0.2; "
                            f"faces ({faces[a + s]}); }}")
     put("system/blockMeshDict", _foam("dictionary", "blockMeshDict", f"scale 1;\nvertices ( {verts} );\nblocks ( hex (0 1 2 3 4 5 6 7) "
         f"({nx} {ny} {nz}) simpleGrading (1 1 1) );\nboundary\n(\n" + "\n".join(patches) + "\n);"))
@@ -201,10 +227,10 @@ geometry {{ lattice.stl {{ type triSurfaceMesh; name lattice; }} }}
 castellatedMeshControls
 {{
     maxLocalCells 4000000; maxGlobalCells 4000000; minRefinementCells 0; nCellsBetweenLevels 2; maxLoadUnbalance 0.1;
-    features (); refinementSurfaces {{ lattice {{ level ({lv} {lv}); patchInfo {{ type wall; }} }} }}
+    features ( {{ file "cuts.obj"; level {lv}; }} ); refinementSurfaces {{ lattice {{ level ({lv} {lv}); patchInfo {{ type wall; }} }} }}
     refinementRegions {{}} resolveFeatureAngle 60; locationInMesh ({seed}); allowFreeStandingZoneFaces false;
 }}
-snapControls {{ nSmoothPatch 5; tolerance 2; nSolveIter 60; nRelaxIter 5; nFeatureSnapIter 0; }}
+snapControls {{ nSmoothPatch 5; tolerance 2; nSolveIter 60; nRelaxIter 5; nFeatureSnapIter 15; explicitFeatureSnap true; implicitFeatureSnap false; multiRegionFeatureSnap false; }}
 addLayersControls
 {{
     relativeSizes true; layers {{ "({'|'.join(walls)})" {{ nSurfaceLayers {case.layers}; }} }}
