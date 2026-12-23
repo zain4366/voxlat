@@ -2368,7 +2368,7 @@ Nu = Gnielinski packed bed with d_p = 6(1−φ)/a_sf (between Brambati and Prusa
 - Friction factor 1 + w (0.143 + 1.365 r) + (0.148 + 0.033 r) / N. Rms error in units of the bulk value: 28 % without correction, 25 % for the planned form
   1 + b / N (geometry left out), 20 % for this one (left out). Relative to the strip values the planned form is no better than no correction (20 against 19 %).
 - Bare wall 0.83 times the lattice coefficient; transverse mixing constant 0.025 instead of the assumed 0.10: heat stays within about one cell of the hot wall.
-- Not solved: 5 strips of the blend w = 0.5 (diverge; other cut positions exist for the same N except where marked in the table), 7 replaced by shifted cuts,
+- Not solved: 5 strips of the blend w = 0.5 (diverge; another cut position exists for the same N, but at density 0.55 and N = 0.75 it settled only at Re 3e4), 7 replaced by shifted cuts,
   4 results left out as unsettled (listed in the fit file).
 
 ## Task R6 — lattice jacket fast model  ✅ (interim closure)

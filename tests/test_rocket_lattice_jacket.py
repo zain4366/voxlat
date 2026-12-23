@@ -7,7 +7,7 @@ pytest.importorskip("CoolProp")
 pytest.importorskip("cea")
 
 from voxlat.rocket import load_rocket_config  # noqa: E402
-from voxlat.rocket.closures import TurbulentClosure  # noqa: E402
+from voxlat.rocket.closures import GapCorrection, TurbulentClosure  # noqa: E402
 from voxlat.rocket.lattice_jacket import (  # noqa: E402
     ChannelDesign, ChannelJacket, JacketOptions, LatticeDesign, LatticeJacket, lattice_properties)
 from voxlat.rocket.mechanics import wall_mechanics  # noqa: E402
@@ -18,7 +18,7 @@ CFG = load_rocket_config()
 
 @pytest.fixture(scope="module")
 def jacket():
-    return LatticeJacket(CFG, closure=TurbulentClosure())
+    return LatticeJacket(CFG, closure=TurbulentClosure(), gap=GapCorrection())  # not the fits in models/: the hand calculation uses these
 
 
 @pytest.fixture(scope="module")
