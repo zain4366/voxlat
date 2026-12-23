@@ -21,8 +21,8 @@ static autoPtr<volScalarField> readOptional(const word& name, const fvMesh& mesh
 static scalar kader(const scalar yp, const scalar Pr)
 {
     const scalar G = 0.01*pow4(Pr*yp)/(1 + 5*pow3(Pr)*yp);
-    const scalar beta = sqr(3.85*cbrt(Pr) - 1.3) + 2.12*log(Pr);
-    return Pr*yp*exp(-G) + (2.12*log(1 + yp) + beta)*exp(-1/max(G, 1e-12));
+    const scalar beta = sqr(3.85*Foam::cbrt(Pr) - 1.3) + 2.12*Foam::log(Pr);
+    return Pr*yp*Foam::exp(-G) + (2.12*Foam::log(1 + yp) + beta)*Foam::exp(-1/max(G, 1e-12));
 }
 
 int main(int argc, char *argv[])

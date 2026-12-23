@@ -1,6 +1,7 @@
 # OpenFOAM runs of Tasks R4 and R5. A push that changes this file starts the GitHub Actions workflow rocket-cfd,
 # one job per case of the selected stage. Results: results/rocket_cfd/<case>.json.
 stage: smoke
+revision: 2       # raise to repeat a stage
 
 stages:
   smoke:      # workflow and solver check: creeping flow against Task 3 / literature permeability, one turbulent point

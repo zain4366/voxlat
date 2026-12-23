@@ -56,7 +56,7 @@ jobs:
           sudo chown -R "$USER" run
           mkdir -p out
           python scripts/rocket_cfd.py read run/case "out/${{ matrix.case }}.json" || true
-          { for f in run/log.wmake run/case/log.*; do echo "=== $f"; tail -n 40 "$f"; done; } > "out/${{ matrix.case }}.log" 2>&1 || true
+          { grep -A3 "error" run/log.wmake; for f in run/log.wmake run/case/log.*; do echo "=== $f"; tail -n 40 "$f"; done; } > "out/${{ matrix.case }}.log" 2>&1 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
