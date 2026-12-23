@@ -11,6 +11,7 @@ voxels); connection between the rings, trapped powder and loose pieces for the w
 import argparse
 import json
 import math
+import os
 import time
 from pathlib import Path
 
@@ -52,7 +53,7 @@ def build(a):
     f = RocketField.from_design(a.design)
     OUT.mkdir(parents=True, exist_ok=True)
     stem = OUT / f"{Path(a.design).stem}_{'full' if a.sector == 0 else f'sector{a.sector:g}'}"
-    print(json.dumps(build_picogk(f, stem, voxel=a.voxel, sector_deg=a.sector), indent=1))
+    print(json.dumps(build_picogk(f, stem, voxel=a.voxel, sector_deg=a.sector, picogk_dir=os.environ.get("PICOGK_BIN")), indent=1))
 
 
 def figure(a):

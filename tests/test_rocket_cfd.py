@@ -129,6 +129,23 @@ def test_stages_of_the_run_list():
     assert all(set(c.reynolds) == {3e3, 1e4, 3e4} for c in r5.values())
 
 
+def test_job_list_of_the_other_runs():
+    import importlib.util
+    from pathlib import Path
+
+    import yaml
+
+    spec = importlib.util.spec_from_file_location("rocket_jobs", Path(__file__).parents[1] / "scripts/rocket_jobs.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.jobs(yaml.safe_load(mod.CONFIG.read_text(encoding="utf-8")))
+    out = mod.jobs({"jobs": [{"name": "a_{s}", "run": "x {s}", "over": {"s": [1, 2]}}, {"name": "b", "run": "y", "os": "windows-latest"}]})
+    assert out == [{"name": "a_1", "run": "x 1", "os": "ubuntu-latest"}, {"name": "a_2", "run": "x 2", "os": "ubuntu-latest"},
+                   {"name": "b", "run": "y", "os": "windows-latest"}]
+    with pytest.raises(ValueError):
+        mod.jobs({"jobs": [{"name": "a", "run": "x", "over": {"s": [1, 2]}}]})
+
+
 def test_fit_recovers_the_closure_form():
     import pandas as pd
 

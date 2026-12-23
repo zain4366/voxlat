@@ -23,17 +23,20 @@ jobs:
         with: {python-version: "3.12"}
       - run: pip install -q pyyaml
       - id: m
-        run: echo "jobs=$(python -c 'import json, yaml; print(json.dumps(yaml.safe_load(open("configs/rocket_jobs.yaml"))["jobs"]))')" >> "$GITHUB_OUTPUT"
+        run: echo "jobs=$(python scripts/rocket_jobs.py matrix)" >> "$GITHUB_OUTPUT"
 
   run:
     needs: plan
     name: ${{ matrix.job.name }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.job.os }}
     timeout-minutes: 350
     strategy:
       fail-fast: false
       matrix:
         job: ${{ fromJson(needs.plan.outputs.jobs) }}
+    defaults:
+      run:
+        shell: bash
     env:
       PYTHONUNBUFFERED: "1"
       NAME: ${{ matrix.job.name }}
@@ -42,6 +45,23 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
+      # PicoGK as in task12-export.yml
+      - if: runner.os == 'Windows'
+        uses: actions/checkout@v4
+        with: {repository: leap71/PicoGK, ref: PicoGK-v1.7.7.5, path: ext/PicoGK}
+      - if: runner.os == 'Windows'
+        uses: actions/setup-dotnet@v4
+        with: {dotnet-version: "9.0.x"}
+      - name: PicoGK and exporter
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $bin = "$env:GITHUB_WORKSPACE\ext\picogk_bin"
+          dotnet build ext/PicoGK/PicoGK.csproj -c Release -o $bin -p:GeneratePackageOnBuild=false
+          Copy-Item ext/PicoGK/native/win-x64/* $bin
+          dotnet build src/voxlat/export/dotnet/VoxLat.Export/VoxLat.Export.csproj -c Release "-p:PicoGKDir=$bin"
+          pip install -q -e ".[export]"
+          "PICOGK_BIN=$bin" >> $env:GITHUB_ENV
       - name: Install
         run: |
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
@@ -57,12 +77,20 @@ jobs:
           mkdir -p out results/rocket_jobs
           git add -A -f results models
           git diff --cached --name-only --diff-filter=d -z | xargs -0 -r cp --parents -t out
+          mkdir -p stl
+          find out -type f -name "*.stl" -exec mv {} stl/ \;
           find out -type f -size +20M -print -delete
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: job-${{ matrix.job.name }}
           path: out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stl-${{ matrix.job.name }}
+          path: stl
+          if-no-files-found: ignore
 
   commit:
     needs: run
@@ -74,6 +102,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: {pattern: "job-*", path: ., merge-multiple: true}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - name: Summary of all jobs
+        run: |
+          pip install -q pyyaml
+          python scripts/rocket_jobs.py after > after.sh
+          if [ -n "$(tr -d '[:space:]' < after.sh)" ]; then
+            pip install -q -e ".[opt,rocket]"
+            bash -x after.sh > results/rocket_jobs/after.log 2>&1 || echo "failed" >> results/rocket_jobs/after.log
+          fi
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
