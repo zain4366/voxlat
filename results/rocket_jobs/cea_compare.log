@@ -1,0 +1,54 @@
+USER_HOME_DIR=/home/runner
+cea 3.3.4 R 8314.51
+None
+weights [12.010315 36.030945] hc -203.8342735558141
+converged True stations 3
+                                 RocketCEA      NASA cea    change
+cstar                              1848.21       1848.48     0.01%
+chamber_temperature                3352.36       3352.96     0.02%
+expansion_ratio                    4.59395       4.59454     0.01%
+isp_vacuum                         311.225       311.279     0.02%
+isp_sea_level                      276.134       276.179     0.02%
+chamber pressure                   2.5e+06       2.5e+06     0.00%
+chamber temperature                3352.36       3352.96     0.02%
+chamber density                    1.81419       1.81369    -0.03%
+chamber sound speed                1249.71       1249.88     0.01%
+chamber gamma                      1.13335       1.13334    -0.00%
+chamber molar mass                0.020227     0.0202249    -0.01%
+chamber cp eq                      6832.38       6833.72     0.02%
+chamber cp frozen                   2415.6       2414.03    -0.07%
+chamber viscosity              0.000106406   0.000106417     0.01%
+chamber conductivity eq            1.46349    0.00146513   -99.90%
+chamber conductivity frozen       0.391277   0.000391353   -99.90%
+chamber Prandtl eq                0.496427      0.496357    -0.01%
+chamber Prandtl frozen            0.656469      0.656427    -0.01%
+throat pressure                1.44479e+06   1.44481e+06     0.00%
+throat temperature                 3182.44       3183.06     0.02%
+throat density                     1.11809       1.11778    -0.03%
+throat sound speed                 1209.79       1209.96     0.01%
+throat gamma                       1.13265       1.13262    -0.00%
+throat molar mass                0.0204771     0.0204752    -0.01%
+throat cp eq                       6284.96       6287.29     0.04%
+throat cp frozen                    2401.3       2399.74    -0.06%
+throat viscosity               0.000102744   0.000102757     0.01%
+throat conductivity eq              1.2917    0.00129338   -99.90%
+throat conductivity frozen        0.372391   0.000372467   -99.90%
+throat Prandtl eq                 0.499583      0.499515    -0.01%
+throat Prandtl frozen             0.662087      0.662047    -0.01%
+exit pressure                      99995.5        100000     0.00%
+exit temperature                    2359.4       2360.39     0.04%
+exit density                      0.108548      0.108505    -0.04%
+exit sound speed                    1039.1       1039.28     0.02%
+exit gamma                          1.1721       1.17198    -0.01%
+exit molar mass                  0.0212953     0.0212947    -0.00%
+exit cp eq                         2943.65       2945.08     0.05%
+exit cp frozen                     2182.29       2296.64     5.24%
+exit viscosity                 6.83341e-05   8.34985e-05    22.19%
+exit conductivity eq              0.446701     0.0004476   -99.90%
+exit conductivity frozen          0.219335   0.000280457   -99.87%
+exit Prandtl eq                   0.549702      0.549389    -0.06%
+exit Prandtl frozen                0.67944      0.683763     0.64%
+converged True stations 3
+n_frz 1 Isp vacuum [  0.         228.95416659          nan] RocketCEA frozen from the throat, sea level 268.9141382095405 here nan
+converged True stations 3
+n_frz 2 Isp vacuum [  0.         232.31528425          nan] RocketCEA frozen from the throat, sea level 268.9141382095405 here nan
