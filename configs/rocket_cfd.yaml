@@ -1,10 +1,39 @@
 # OpenFOAM runs of Tasks R4 and R5. A push that changes this file starts the GitHub Actions workflow rocket-cfd,
 # one job per case of the selected stage. Results: results/rocket_cfd/<case>.json.
 stage: smoke
-revision: 3       # raise to repeat a stage
+revision: 4       # raise to repeat a stage
 
 stages:
-  smoke:      # workflow and solver check: creeping flow against Task 3 / literature permeability, one turbulent point
+  smoke:      # workflow and solver check: creeping flow against Task 3 / literature permeability, turbulent points
+    defaults: {iterations: 800, average: 300, base: 32}
     cases:
-      - {name: smoke_gyroid_040, w: 0.0, rho: 0.40, reynolds: [1, 100, 10000], iterations: 600, average: 200, base: 20}
-      - {name: smoke_strip_040, w: 0.0, rho: 0.40, n_across: 1.0, reynolds: [10000], iterations: 600, average: 200, base: 20}
+      - {name: smoke_gyroid_040, w: 0.0, rho: 0.40, reynolds: [1, 10000]}
+      - {name: smoke_gyroid_040_hi, w: 0.0, rho: 0.40, reynolds: [300000]}
+      - {name: smoke_strip_040, w: 0.0, rho: 0.40, n_across: 1.0, reynolds: [10000]}
+      - {name: smoke_blend_040, w: 0.5, rho: 0.40, reynolds: [10000]}
+
+  r4:         # Task R4: bulk cells, 3 types x 3 densities, two meshes per cell (y+ about 1), plus a coarser and a finer mesh
+    defaults: {base: 40, iterations: 1500, average: 500}
+    cases:
+      - {name: r4_w000_r25_lo, w: 0.0, rho: 0.25, reynolds: [1, 100, 1000, 3000, 10000]}
+      - {name: r4_w000_r25_hi, w: 0.0, rho: 0.25, reynolds: [30000, 100000, 300000]}
+      - {name: r4_w000_r40_lo, w: 0.0, rho: 0.40, reynolds: [1, 100, 1000, 3000, 10000]}
+      - {name: r4_w000_r40_hi, w: 0.0, rho: 0.40, reynolds: [30000, 100000, 300000]}
+      - {name: r4_w000_r55_lo, w: 0.0, rho: 0.55, reynolds: [1, 100, 1000, 3000, 10000]}
+      - {name: r4_w000_r55_hi, w: 0.0, rho: 0.55, reynolds: [30000, 100000, 300000]}
+      - {name: r4_w050_r25_lo, w: 0.5, rho: 0.25, reynolds: [1, 100, 1000, 3000, 10000]}
+      - {name: r4_w050_r25_hi, w: 0.5, rho: 0.25, reynolds: [30000, 100000, 300000]}
+      - {name: r4_w050_r40_lo, w: 0.5, rho: 0.40, reynolds: [1, 100, 1000, 3000, 10000]}
+      - {name: r4_w050_r40_hi, w: 0.5, rho: 0.40, reynolds: [30000, 100000, 300000]}
+      - {name: r4_w050_r55_lo, w: 0.5, rho: 0.55, reynolds: [1, 100, 1000, 3000, 10000]}
+      - {name: r4_w050_r55_hi, w: 0.5, rho: 0.55, reynolds: [30000, 100000, 300000]}
+      - {name: r4_w100_r25_lo, w: 1.0, rho: 0.25, reynolds: [1, 100, 1000, 3000, 10000]}
+      - {name: r4_w100_r25_hi, w: 1.0, rho: 0.25, reynolds: [30000, 100000, 300000]}
+      - {name: r4_w100_r40_lo, w: 1.0, rho: 0.40, reynolds: [1, 100, 1000, 3000, 10000]}
+      - {name: r4_w100_r40_hi, w: 1.0, rho: 0.40, reynolds: [30000, 100000, 300000]}
+      - {name: r4_w100_r55_lo, w: 1.0, rho: 0.55, reynolds: [1, 100, 1000, 3000, 10000]}
+      - {name: r4_w100_r55_hi, w: 1.0, rho: 0.55, reynolds: [30000, 100000, 300000]}
+      - {name: r4_w000_r40_coarse_lo, w: 0.0, rho: 0.40, base: 28, reynolds: [1, 1000, 10000]}
+      - {name: r4_w000_r40_coarse_hi, w: 0.0, rho: 0.40, base: 28, reynolds: [30000, 300000]}
+      - {name: r4_w000_r40_fine_lo, w: 0.0, rho: 0.40, base: 56, reynolds: [1, 1000, 10000]}
+      - {name: r4_w000_r40_fine_hi, w: 0.0, rho: 0.40, base: 56, reynolds: [30000, 300000]}

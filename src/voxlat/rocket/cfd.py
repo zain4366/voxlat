@@ -1,8 +1,8 @@
 """OpenFOAM cases for the turbulent closures (Tasks R4 and R5): geometry, case files, result reading.
 
 One periodic cell of the network lattice (R4) or a strip of ``n_across`` cells between two walls (R5). Everything is scaled by
-the cell size: L = 1, mean pore velocity 1, viscosity 1 / Re_L. The flow runs along z, the walls of a strip are at x = 0 and
-x = n_across. The periodic faces are cyclicAMI pairs, because snappyHexMesh does not keep opposite faces identical.
+the cell size: L = 1, mean pore velocity 1, viscosity d_h / Re. The flow runs along z, the walls of a strip are at x = 0 and
+x = n_across. The mesh comes from ``periodic_mesh`` (exactly periodic, wall layers with y+ about 1 at the highest Reynolds number).
 
 Flow: incompressible, k-omega SST with all-y+ wall treatment (laminar for the lowest Reynolds numbers), driven by a uniform
 pressure gradient that keeps the mean velocity. Heat: ``cfd/periodicTheta``, fully developed constant-flux problem.
@@ -19,10 +19,12 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from scipy.optimize import brentq
 
 from voxlat.geometry.tpms import level_set, threshold_from_table
+from voxlat.rocket.periodic_mesh import HexMesh, build_mesh, layer_heights
 
-__all__ = ["CellCase", "choose_offset", "read_results", "write_case", "write_surface"]
+__all__ = ["CellCase", "build_case_mesh", "fit_closure", "read_results", "result_table", "wall_layers", "write_case"]
 
 
 @dataclass(frozen=True)
@@ -35,9 +37,10 @@ class CellCase:
     prandtl: tuple[float, ...] = (0.7, 1.5, 3.0)
     n_across: float = 0.0  # 0: bulk cell, otherwise strip height in cells
     phase: float = 0.0  # cut phase of a strip at the hot wall
-    base: int = 28  # background cells per L
-    level: int = 1  # refinement level at the walls
-    layers: int = 3
+    base: int = 40  # grid cells per L
+    layer_share: float = 1.3  # thickness of the wall layers in grid cells
+    growth: float = 1.3  # largest height ratio of neighbouring layers
+    yplus: float = 1.0  # target of the first cell centre at the highest Reynolds number
     iterations: int = 1500
     average: int = 500  # last iterations used for the mean fields
 
@@ -46,81 +49,35 @@ class CellCase:
         return (self.n_across or 1.0, 1.0, 1.0)
 
 
-def _phi(case: CellCase, x: Any, y: Any, z: Any, off: Any) -> np.ndarray:
-    return level_set(np.asarray(x) + off[0], np.asarray(y) + off[1], np.asarray(z) + off[2], case.w) - float(
-        threshold_from_table(case.w, case.rho))
+def wall_layers(case: CellCase, dh: float) -> np.ndarray:
+    """Wall distances of the layer points. First cell from y+ with an assumed friction velocity of 0.15 (f about 0.2)."""
+    t = case.layer_share / case.base
+    y1 = min(2 * case.yplus * dh / max(case.reynolds) / 0.15, t / 4)
+    n = int(np.ceil(np.log(1 + t * (case.growth - 1) / y1) / np.log(case.growth)))
+    ratio = 1.0 if n * y1 >= t else brentq(lambda q: y1 * (q**n - 1) / (q - 1) - t, 1 + 1e-6, case.growth + 1e-6)
+    h = layer_heights(y1, ratio, n)
+    return h * t / h[-1]
 
 
-def choose_offset(case: CellCase, n: int = 40) -> dict[str, Any]:
-    """Shift of the lattice for which the fluid inside the box is one connected region (snappyHexMesh keeps only the region of the
-    seed point), and that seed point: the fluid voxel farthest from the solid."""
+def build_case_mesh(case: CellCase) -> HexMesh:
+    from voxlat.rocket.closures import surface_area
+
+    c = float(threshold_from_table(case.w, case.rho))
+    dh = 4 * (1 - case.rho) / float(surface_area(case.rho, case.w))
+    return build_mesh(lambda p: level_set(p[:, 0] + case.phase, p[:, 1], p[:, 2], case.w) - c,
+                      n=case.base, layers=wall_layers(case, dh), height=case.n_across)
+
+
+def pore_volume(case: CellCase, n: int = 100) -> dict[str, float]:
+    """Volume of the pore space in the box and the share of it that is cut off from the main flow region by the walls."""
     from scipy import ndimage
 
     ax = [(np.arange(int(round(n * s))) + 0.5) / n for s in case.size]
-    g = np.meshgrid(*ax, indexing="ij")
-    best: tuple[float, tuple[float, ...], tuple[float, ...]] | None = None
-    shifts = np.arange(8) / 8
-    for ox in ([case.phase] if case.n_across else shifts):
-        for oy in shifts:
-            for oz in shifts:
-                fluid = _phi(case, *g, (ox, oy, oz)) > 0
-                lab, k = ndimage.label(fluid)
-                size = np.bincount(lab.ravel())[1:]
-                lost = 1 - size.max() / fluid.sum()
-                if best is None or lost < best[0] - 1e-12:
-                    d = ndimage.distance_transform_edt(np.pad(lab == 1 + int(size.argmax()), 1))[1:-1, 1:-1, 1:-1]
-                    q = np.unravel_index(int(d.argmax()), d.shape)
-                    best = (float(lost), (float(ox), float(oy), float(oz)), tuple(float(a[i]) for a, i in zip(ax, q, strict=True)))
-                if best[0] == 0:
-                    break
-            if best and best[0] == 0:
-                break
-        if best and best[0] == 0:
-            break
-    assert best is not None
-    return {"lost_fluid": best[0], "offset": best[1], "seed": best[2]}
-
-
-def write_surface(case: CellCase, offset: Any, path: str | Path, n: int = 96, margin: float = 0.1) -> int:
-    """Lattice surface as binary STL, reaching beyond the box on all sides."""
-    from skimage.measure import marching_cubes
-
-    ax = [np.arange(-margin, s + margin + 0.5 / n, 1 / n) for s in case.size]
-    v, f, _, _ = marching_cubes(_phi(case, *np.meshgrid(*ax, indexing="ij"), offset), 0.0, spacing=(1 / n,) * 3)
-    v = v - margin
-    t = v[f].astype("<f4")
-    normal = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
-    normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-30)
-    rec = np.zeros(len(t), dtype=[("n", "<f4", 3), ("v", "<f4", (3, 3)), ("a", "<u2")])
-    rec["n"], rec["v"] = normal, t
-    with open(path, "wb") as fh:
-        fh.write(b"lattice".ljust(80) + np.uint32(len(t)).tobytes() + rec.tobytes())
-    return len(t)
-
-
-def write_cut_lines(case: CellCase, offset: Any, path: str | Path, n: int = 192) -> int:
-    """Lines where the lattice surface cuts the six box faces (OBJ). The mesher snaps to them, so that opposite faces get the
-    same outline; without them the periodic faces overlap by only about 85 %."""
-    from skimage.measure import find_contours
-
-    size, verts, lines = case.size, [], []
-    for a in range(3):
-        b, c = (k for k in range(3) if k != a)
-        u, v = (np.linspace(0, size[k], int(round(n * size[k])) + 1) for k in (b, c))
-        for end in (0.0, size[a]):
-            p: list[Any] = [None] * 3
-            p[a], p[b], p[c] = end, u[:, None], v[None, :]
-            for q in find_contours(np.broadcast_to(_phi(case, *p, offset), (len(u), len(v))).copy(), 0.0):
-                q = q[:: 2] if np.allclose(q[-1], q[::2][-1]) else np.vstack([q[::2], q[-1:]])
-                k = len(verts)
-                for i, j in q:
-                    w = [0.0] * 3
-                    w[a], w[b], w[c] = end, i / n, j / n
-                    verts.append(w)
-                lines += [(k + i + 1, k + i + 2) for i in range(len(q) - 1)]
-    text = "".join(f"v {x:.7f} {y:.7f} {z:.7f}\n" for x, y, z in verts) + "".join(f"l {i} {j}\n" for i, j in lines)
-    Path(path).write_text(text, encoding="utf-8", newline="\n")
-    return len(lines)
+    x, y, z = np.meshgrid(*ax, indexing="ij")
+    fluid = level_set(x + case.phase, y, z, case.w) > float(threshold_from_table(case.w, case.rho))
+    lab, _ = ndimage.label(np.tile(fluid, (1 if case.n_across else 2, 2, 2)))
+    size = np.bincount(lab.ravel())[1:]
+    return {"volume": float(fluid.sum() / n**3), "trapped": float(1 - size.max() / size.sum())}
 
 
 def _foam(cls: str, obj: str, body: str) -> str:
@@ -161,10 +118,8 @@ cd "$(dirname "$0")"
 NP=${1:-4}
 MPI="mpirun --oversubscribe -np $NP"
 foamDictionary system/decomposeParDict -entry numberOfSubdomains -set $NP > /dev/null
-blockMesh > log.mesh
-snappyHexMesh -overwrite >> log.mesh
-checkMesh > log.checkMesh || true
-decomposePar -force > log.decompose
+checkMesh > log.checkMesh 2>&1 || true
+decomposePar -force > log.decompose 2>&1
 start=0
 while read -r re nu model omega; do
   end=$((start + ITER))
@@ -173,8 +128,8 @@ while read -r re nu model omega; do
   foamDictionary system/controlDict -entry endTime -set $end > /dev/null
   foamDictionary system/controlDict -entry functions/mean/timeStart -set $((end - AVERAGE)) > /dev/null
   foamDictionary system/thetaDict -entry nu -set $nu > /dev/null
-  $MPI simpleFoam -parallel < /dev/null > log.flow_$re
-  $MPI periodicTheta -parallel < /dev/null > log.theta_$re
+  $MPI simpleFoam -parallel < /dev/null > log.flow_$re 2>&1
+  $MPI periodicTheta -parallel < /dev/null > log.theta_$re 2>&1 || echo "heat solver failed at Re $re"
   echo "Re $re done at $(date +%T)"
   start=$end
 done < reynolds.txt
@@ -186,65 +141,26 @@ def write_case(case: CellCase, folder: str | Path) -> dict[str, Any]:
     from voxlat.rocket.closures import surface_area
 
     root = Path(folder)
-    for sub in ("0", "constant/triSurface", "system"):
+    for sub in ("0", "constant", "system"):
         (root / sub).mkdir(parents=True, exist_ok=True)
 
     def put(path: str, text: str) -> None:
         (root / path).write_text(text, encoding="utf-8", newline="\n")
 
-    pos = choose_offset(case)
-    tri = write_surface(case, pos["offset"], root / "constant/triSurface/lattice.stl")
-    write_cut_lines(case, pos["offset"], root / "constant/triSurface/cuts.obj")
     a_sf = float(surface_area(case.rho, case.w))
     dh = 4 * (1 - case.rho) / a_sf
-    info = {"case": asdict(case), **pos, "triangles": tri, "a_sf": a_sf, "dh": dh}
+    mesh = build_case_mesh(case)
+    mesh.write(root)
+    quality = mesh.quality()
+    if quality["bad_pyramids"] or quality["min_volume"] <= 0:
+        raise RuntimeError(f"invalid cells in the mesh of {case.name}: {quality}")
+    pore = pore_volume(case)
+    lost = 1 - quality["volume"] / (pore["volume"] * (1 - pore["trapped"]))
+    if abs(lost) > 0.02:
+        raise RuntimeError(f"the mesh of {case.name} misses {lost:.1%} of the pore volume; use a finer grid (base)")
+    info = {"case": asdict(case), "a_sf": a_sf, "dh": dh, "pore": {**pore, "lost_by_mesh": lost}, "mesh": {**mesh.info, **quality}}
     put("case.json", json.dumps(info, indent=1))
-
-    X, Y, Z = case.size
-    nx, ny, nz = (max(4, round(case.base * s)) for s in case.size)
-    verts = " ".join(f"({x} {y} {z})" for z in (0, Z) for x, y in ((0, 0), (X, 0), (X, Y), (0, Y)))
-    faces = {"xm": "(0 4 7 3)", "xp": "(1 2 6 5)", "ym": "(0 1 5 4)", "yp": "(3 7 6 2)", "zm": "(0 3 2 1)", "zp": "(4 5 6 7)"}
-    strip = case.n_across > 0
-    walls = ["lattice"]
-    patches = []
-    for a, vec in (("x", (X, 0, 0)), ("y", (0, Y, 0)), ("z", (0, 0, Z))):
-        if a == "x" and strip:
-            patches += [f"hot {{ type wall; faces ({faces['xm']}); }}", f"cold {{ type wall; faces ({faces['xp']}); }}"]
-            walls += ["hot", "cold"]
-            continue
-        for s, o, sign in (("m", "p", 1), ("p", "m", -1)):
-            sep = " ".join(str(sign * c) for c in vec)
-            patches.append(f"{a}{s} {{ type cyclicAMI; neighbourPatch {a}{o}; transform translational; separationVector ({sep}); lowWeightCorrection 0.2; "
-                           f"faces ({faces[a + s]}); }}")
-    put("system/blockMeshDict", _foam("dictionary", "blockMeshDict", f"scale 1;\nvertices ( {verts} );\nblocks ( hex (0 1 2 3 4 5 6 7) "
-        f"({nx} {ny} {nz}) simpleGrading (1 1 1) );\nboundary\n(\n" + "\n".join(patches) + "\n);"))
-    lv = case.level
-    seed = " ".join(f"{v + 1.7e-4:.7f}" for v in pos["seed"])
-    add = "true" if case.layers else "false"
-    put("system/snappyHexMeshDict", _foam("dictionary", "snappyHexMeshDict", f"""
-castellatedMesh true; snap true; addLayers {add};
-geometry {{ lattice.stl {{ type triSurfaceMesh; name lattice; }} }}
-castellatedMeshControls
-{{
-    maxLocalCells 4000000; maxGlobalCells 4000000; minRefinementCells 0; nCellsBetweenLevels 2; maxLoadUnbalance 0.1;
-    features ( {{ file "cuts.obj"; level {lv}; }} ); refinementSurfaces {{ lattice {{ level ({lv} {lv}); patchInfo {{ type wall; }} }} }}
-    refinementRegions {{}} resolveFeatureAngle 60; locationInMesh ({seed}); allowFreeStandingZoneFaces false;
-}}
-snapControls {{ nSmoothPatch 5; tolerance 2; nSolveIter 60; nRelaxIter 5; nFeatureSnapIter 15; explicitFeatureSnap true; implicitFeatureSnap false; multiRegionFeatureSnap false; }}
-addLayersControls
-{{
-    relativeSizes true; layers {{ "({'|'.join(walls)})" {{ nSurfaceLayers {case.layers}; }} }}
-    expansionRatio 1.4; finalLayerThickness 0.5; minThickness 0.05; nGrow 0; featureAngle 130; slipFeatureAngle 30; nRelaxIter 5;
-    nSmoothSurfaceNormals 3; nSmoothNormals 3; nSmoothThickness 10; maxFaceThicknessRatio 0.5; maxThicknessToMedialRatio 0.4;
-    minMedialAxisAngle 90; nBufferCellsNoExtrude 0; nLayerIter 50;
-}}
-meshQualityControls
-{{
-    maxNonOrtho 65; maxBoundarySkewness 20; maxInternalSkewness 4; maxConcave 80; minVol 1e-15; minTetQuality 1e-15; minArea -1;
-    minTwist 0.02; minDeterminant 0.001; minFaceWeight 0.05; minVolRatio 0.01; minTriangleTwist -1; nSmoothScale 4; errorReduction 0.75;
-}}
-mergeTolerance 1e-6;
-"""))
+    walls = [q["name"] for q in mesh.patches if q["type"] == "wall"]
     put("system/controlDict", _foam("dictionary", "controlDict", f"""
 application simpleFoam; startFrom latestTime; startTime 0; stopAt endTime; endTime {case.iterations}; deltaT 1;
 writeControl timeStep; writeInterval {case.iterations}; purgeWrite 2; writeFormat binary; writePrecision 10; timeFormat general;
@@ -274,7 +190,7 @@ functions
 
     def field(name: str, dims: str, value: str, wall: str, kind: str = "volScalarField") -> None:
         put(f"0/{name}", _foam(kind, name, f"dimensions {dims};\ninternalField uniform {value};\nboundaryField\n{{\n"
-            f'    "[xyz][mp]" {{ type cyclicAMI; }}\n    "({"|".join(walls)})" {{ {wall} }}\n}}'))
+            f'    "per_.*" {{ type cyclic; }}\n    "({"|".join(walls)})" {{ {wall} }}\n}}'))
 
     k0, om0 = 0.02, np.sqrt(0.02) / (0.09**0.25 * 0.07 * dh)
     field("U", "[0 1 -1 0 0 0 0]", "(0 0 1)", "type noSlip;", "volVectorField")
@@ -294,6 +210,7 @@ def read_results(folder: str | Path) -> dict[str, Any]:
     info = json.loads((root / "case.json").read_text(encoding="utf-8"))
     case, rows = info["case"], []
     mesh = (root / "log.checkMesh").read_text(errors="replace") if (root / "log.checkMesh").exists() else ""
+    info["mesh_ok"] = "Mesh OK" in mesh
     for key, pat in (("max_non_orthogonality", r"non-orthogonality Max: ([\d.]+)"), ("max_skewness", r"Max skewness = ([\d.]+)")):
         m = re.search(pat, mesh)
         info[key] = float(m.group(1)) if m else None
@@ -316,7 +233,11 @@ def read_results(folder: str | Path) -> dict[str, Any]:
         half = len(last) // 2
         row = {"re_nominal": re_, "re": speed * dh / nu, "f": 2 * dh * float(last.mean()) / speed**2, "f_std": float(last.std() / abs(last.mean())),
                "f_drift": float(last[half:].mean() / last[:half].mean() - 1), "cells": cells, "porosity": volume / box, "dh": dh, "area": area,
-               "yplus": {n: float(a) for n, a in re.findall(rf"RESULT wall (\w+) area \S+ yplus {num}", text)}, "nu": {}}
+               "yplus": {n: float(a) for n, a in re.findall(rf"RESULT wall (\w+) area \S+ yplus {num}", text)},
+               "yplus_max": {n: float(a) for n, a in re.findall(rf"RESULT wall (\w+) area \S+ yplus \S+ yplusmax {num}", text)}, "nu": {}}
+        m = re.search(r"RESULT slabs volume (.*) flux (.*)", text)
+        if m and case["n_across"]:
+            row["slabs"] = {k: [float(v) for v in g.split()] for k, g in zip(("volume", "flux"), m.groups(), strict=True)}
         for line in re.findall(r"RESULT theta (.*)", text):
             t = line.split()
             d = {t[i]: t[i + 1] for i in range(1, len(t) - 1, 2)}
@@ -326,3 +247,47 @@ def read_results(folder: str | Path) -> dict[str, Any]:
                 "Nu": dh / (nu / pr * float(d[f"dT_{t[0]}"])), **{k: float(v) for k, v in d.items() if k.startswith("dT_")}})
         rows.append(row)
     return {**info, "results": rows}
+
+
+# ---------------------------------------------------------------------------------------------------------------------- fits
+def result_table(folder: str | Path, pattern: str = "r4_*.json") -> Any:
+    """One row per case, Reynolds number and Prandtl number."""
+    import pandas as pd
+
+    rows = []
+    for path in sorted(Path(folder).glob(pattern)):
+        d = json.loads(path.read_text(encoding="utf-8"))
+        for r in d["results"]:
+            base = {"case": d["case"]["name"], "w": d["case"]["w"], "rho": d["case"]["rho"], "base": d["case"]["base"],
+                    "laminar": r["re_nominal"] < d["case"]["laminar_below"], **{k: r[k] for k in ("re_nominal", "re", "f", "f_std", "f_drift",
+                    "cells", "porosity", "dh")}, "dh_design": d["dh"], "yplus": r["yplus"].get("lattice")}
+            rows += [{**base, "pr": n["pr"], "Nu": n["Nu"], "nu_residual": n["residual"]} for n in r["nu"].get("lattice", [])]
+    return pd.DataFrame(rows)
+
+
+def fit_closure(table: Any, re_min: float = 900.0) -> dict[str, Any]:
+    """Least squares in logarithms for the form of ``TurbulentClosure`` (docstring of ``_power_law``), one row per case and Re for f.
+
+    ``error`` holds the rms and largest relative error of the fit and of leave-one-geometry-out predictions."""
+    t = table[(table.re >= re_min) & ~table.laminar]
+    out: dict[str, Any] = {"re_range": [float(t.re.min()), float(t.re.max())], "pr_range": [float(t.pr.min()), float(t.pr.max())],
+                           "rho_range": [float(t.rho.min()), float(t.rho.max())], "error": {}}
+
+    def design(q: Any, heat: bool) -> np.ndarray:
+        r, w, x = q.rho.to_numpy() - 0.4, q.w.to_numpy(), np.log(q.re.to_numpy() / 1e4)
+        cols = [np.ones(len(q)), w, r, w * r, x, w * x]
+        return np.column_stack([*cols, np.log(q.pr.to_numpy())] if heat else cols)
+
+    for key, col, heat in (("f", "f", False), ("Nu", "Nu", True)):
+        q = t if heat else t.drop_duplicates(["case", "re_nominal"])
+        A, y = design(q, heat), np.log(q[col].to_numpy())
+        c = np.linalg.lstsq(A, y, rcond=None)[0]
+        left = np.empty(len(q))
+        geometry = list(zip(q.w, q.rho, strict=True))
+        for g in set(geometry):
+            m = np.array([v == g for v in geometry])
+            left[m] = A[m] @ np.linalg.lstsq(A[~m], y[~m], rcond=None)[0]
+        out[key] = {"c": c[:4].tolist(), "n": c[4:6].tolist(), **({"m": float(c[6])} if heat else {})}
+        out["error"][key] = {n: {"rms": float(np.sqrt(np.mean((np.exp(p - y) - 1) ** 2))), "max": float(np.max(np.abs(np.exp(p - y) - 1)))}
+                             for n, p in (("fit", A @ c), ("left_out", left))}
+    return out

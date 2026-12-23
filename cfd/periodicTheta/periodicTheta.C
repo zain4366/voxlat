@@ -64,6 +64,26 @@ int main(int argc, char *argv[])
             << " yplusmax " << gMax(yp) << endl;
     }
 
+    // share of the fluid volume and of the flow in slabs across x (finite-gap study)
+    {
+        const scalar x1 = gMax(mesh.points().component(vector::X)), x0 = gMin(mesh.points().component(vector::X));
+        const label nb = 40;
+        scalarField vol(nb, 0), flux(nb, 0);
+        forAll(V, c)
+        {
+            const label b = min(nb - 1, max(label(0), label(nb*(mesh.C()[c].x() - x0)/(x1 - x0))));
+            vol[b] += V[c];
+            flux[b] += V[c]*uz[c];
+        }
+        reduce(vol, sumOp<scalarField>());
+        reduce(flux, sumOp<scalarField>());
+        Info<< "RESULT slabs volume";
+        forAll(vol, b) Info<< " " << vol[b];
+        Info<< " flux";
+        forAll(vol, b) Info<< " " << flux[b];
+        Info<< endl;
+    }
+
     forAll(heated, h)
     {
         const label hp = mesh.boundaryMesh().findPatchID(heated[h]);
@@ -82,7 +102,7 @@ int main(int argc, char *argv[])
                 forAll(mesh.boundary(), p)  // periodic patches keep the neighbour value; walls molecular (the flux is imposed)
                     if (!isA<wallFvPatch>(mesh.boundary()[p])) aEff.boundaryFieldRef()[p] = alpha + nut->boundaryField()[p]/Prt;
             }
-            volScalarField source(IOobject("source", runTime.timeName(), mesh), mesh, dimensionedScalar(dimless/dimTime, 0));
+            volScalarField source(IOobject("source", runTime.timeName(), mesh), mesh, dimensionedScalar(dimTemperature/dimTime, 0));
             source.primitiveFieldRef() = -G*uz;
             scalar residual = 1;
             label it = 0;
