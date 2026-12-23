@@ -1,0 +1,19 @@
+uniform gyroid {'max_hot_wall_temperature': 712.9, 'pressure_drop': 4359000.0, 'outlet_temperature': 455.9, 'outlet_pressure': 3641000.0, 'heat_load': 614400.0, 'mass': 2.054, 'life_cycles': 880.1, 'max_grading': 1.137e-16, 'energy_error': 6.334e-09, 'feasible': 0.0}
+uniform diamond {'max_hot_wall_temperature': 682.4, 'pressure_drop': 4085000.0, 'outlet_temperature': 458.7, 'outlet_pressure': 3915000.0, 'heat_load': 618200.0, 'mass': 2.054, 'life_cycles': 1152.0, 'max_grading': 1.137e-16, 'energy_error': 5.922e-09, 'feasible': 0.0}
+graded diamond {'max_hot_wall_temperature': 773.1, 'pressure_drop': 1396000.0, 'outlet_temperature': 447.4, 'outlet_pressure': 6604000.0, 'heat_load': 598500.0, 'mass': 2.269, 'life_cycles': 506.9, 'max_grading': 1.648e-16, 'energy_error': 4.776e-09, 'feasible': 0.0}
+                      parameter side  T_hot_wall_K  pressure_drop_Pa  outlet_temperature_K  life_cycles  feasible
+          lattice Nu: x0.5 / x2  low    987.942474      1.207960e+06            418.398997    93.705628     False
+          lattice Nu: x0.5 / x2 high    611.944275      1.523585e+06            464.647828  2286.748662      True
+  lattice friction: x0.7 / x1.4  low    771.874484      9.622556e+05            447.989081   512.786932     False
+  lattice friction: x0.7 / x1.4 high    774.687777      2.020010e+06            446.428862   498.941303     False
+gas-side h (Bartz): x0.8 / x1.2  low    658.800806      1.069675e+06            377.709463  1448.770347      True
+gas-side h (Bartz): x0.8 / x1.2 high    846.753128      1.735122e+06            508.319067   275.818479     False
+   bare-wall h ratio: 0.5 / 1.5  low    800.807456      1.373930e+06            444.063492   395.195967     False
+   bare-wall h ratio: 0.5 / 1.5 high    725.027692      1.435444e+06            452.910386   790.541686      True
+   cross-gap mixing: 0.03 / 0.3  low    769.865594      1.405420e+06            449.003575   522.310194     False
+   cross-gap mixing: 0.03 / 0.3 high    754.508249      1.448259e+06            456.774885   603.738401     False
+ CuCrZr conductivity: 280 / 350  low    793.119046      1.379729e+06            444.905664   415.729764     False
+ CuCrZr conductivity: 280 / 350 high    760.353071      1.407049e+06            448.887997   576.865007     False
+  property exponents: none / R3  low    608.422159      1.495003e+06            458.649463  3994.634490      True
+  property exponents: none / R3 high    773.050300      1.396459e+06            447.354630   506.940518     False 
+ {'81': {'max_hot_wall_temperature': 773.0530435693546, 'pressure_drop': 1396752.661216381, 'life_cycles': 506.93570732960274}, '161': {'max_hot_wall_temperature': 773.0502997479348, 'pressure_drop': 1396459.3517977986, 'life_cycles': 506.94051815802663}, '321': {'max_hot_wall_temperature': 773.0494694213437, 'pressure_drop': 1396396.1317869425, 'life_cycles': 506.9430740756373}, '641': {'max_hot_wall_temperature': 773.0646380986012, 'pressure_drop': 1396382.1025013719, 'life_cycles': 506.94376026327967}} [0.2612329310001087, 0.05931603499993798, 0.05334391700000651]

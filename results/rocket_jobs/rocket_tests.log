@@ -1,13 +1,40 @@
-........................................................................ [ 86%]
-...........                                                              [100%]
+...............................................s.......F................ [ 72%]
+............................                                             [100%]
+=================================== FAILURES ===================================
+_____________________ test_hand_calculation_at_the_throat ______________________
+
+jacket = <voxlat.rocket.lattice_jacket.LatticeJacket object at 0x7fca04385490>
+uniform = JacketResult(x=array([ 0.07273374,  0.0712824 ,  0.06983105,  0.06837971,  0.06692836,
+        0.06547702,  0.06402567...20499, 'outer_hoop': -0.7346432991013132, 'liner_bending': -0.9307780389051827, 'lattice_stress': -0.6587508227295151})
+
+    def test_hand_calculation_at_the_throat(jacket, uniform):
+        """Uniform gyroid, rho 0.4, L = h = 2 mm: every step redone with plain numbers."""
+        r, i, li = uniform, int(np.argmin(np.abs(uniform.x))), CFG.liner
+        a_sf = 3.04 / 2e-3  # Task 1: gyroid a_sf L at rho 0.4
+        dh = 4 * 0.6 / a_sf
+        rt = jacket.radius[i]
+        G = jacket.mass_flow / (2 * np.pi * (rt + li.thickness + 1e-3) * 2e-3 * 0.6)
+        assert r.pore_mass_flux[i] == pytest.approx(G, rel=1e-6)
+        b = jacket.fluid.wall(r.coolant_temperature[i], r.coolant_pressure[i])
+        assert r.reynolds[i] == pytest.approx(G * dh / b["viscosity"], rel=0.01)
+        k_lattice = 0.243 * li.conductivity  # Task 2: k_eff / k_s at rho 0.4
+        hs = r.h_interstitial[i]
+        m = np.sqrt(hs * a_sf / k_lattice)
+        fin = k_lattice * m * np.tanh(m * 2e-3)
+        mixing = 2e-3 / (3 * (0.1 * G * b["cp"] * dh + b["conductivity"]))
+        low, high = (1 / (1 / (0.6 * h_wall + fin) + mixing) for h_wall in (0.8 * hs, hs))  # hotter liner surface: lower h
+>       assert low < r.conductance[i] < 1.02 * high
+E       assert np.float64(58072.879788331775) < np.float64(56568.00715070593)
+
+tests/test_rocket_lattice_jacket.py:54: AssertionError
 =============================== warnings summary ===============================
-tests/test_rocket_closures.py: 48 warnings
+tests/test_rocket_cfd.py: 48 warnings
   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/skimage/measure/_marching_cubes_lewiner.py:237: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
   As an alternative, you can create a new view using np.reshape (with copy=False if needed).
     ar.shape = shape
 
-tests/test_rocket_closures.py: 2 warnings
 tests/test_rocket_cfd.py: 23 warnings
+tests/test_rocket_closures.py: 2 warnings
   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/skimage/measure/_marching_cubes_lewiner.py:213: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
   As an alternative, you can create a new view using np.reshape (with copy=False if needed).
     faces.shape = -1, 3
@@ -21,4 +48,7 @@ tests/test_rocket_cfd.py: 12 warnings
     warnings.warn(
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-83 passed, 97 warnings in 48.08s
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_rocket_export.py:83: VoxLat.Export.Probe is not built
+FAILED tests/test_rocket_lattice_jacket.py::test_hand_calculation_at_the_throat - assert np.float64(58072.879788331775) < np.float64(56568.00715070593)
+1 failed, 98 passed, 1 skipped, 97 warnings in 62.71s (0:01:02)

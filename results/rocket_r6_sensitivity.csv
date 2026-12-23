@@ -1,15 +1,15 @@
 parameter,side,T_hot_wall_K,pressure_drop_Pa,outlet_temperature_K,life_cycles,feasible
-lattice Nu: x0.5 / x2,low,974.31,636025,424.131,99.2914,False
-lattice Nu: x0.5 / x2,high,582.495,803261,473.797,3237.73,True
-lattice friction: x0.7 / x1.4,low,749.359,519509,455.626,634.703,True
-lattice friction: x0.7 / x1.4,high,750.867,1.03558e+06,454.928,625.132,False
-gas-side h (Bartz): x0.8 / x1.2,low,642.885,568729,383.876,1728,True
-gas-side h (Bartz): x0.8 / x1.2,high,813.294,906670,517.987,371.163,False
-bare-wall h ratio: 0.5 / 1.5,low,792.696,719201,450.173,427.722,False
-bare-wall h ratio: 0.5 / 1.5,high,713.564,751549,459.645,888.738,True
-cross-gap mixing: 0.03 / 0.3,low,762.519,720561,449.337,560.091,False
-cross-gap mixing: 0.03 / 0.3,high,746.254,741408,457.096,653.54,True
-CuCrZr conductivity: 280 / 350,low,770.205,728170,452.837,513.388,False
-CuCrZr conductivity: 280 / 350,high,737.199,741988,456.898,721.295,True
-property exponents: none / R3,low,584.602,785508,466.699,5589.23,True
-property exponents: none / R3,high,750.001,736633,455.333,630.611,False
+lattice Nu: x0.5 / x2,low,987.942,1.20796e+06,418.399,93.7056,False
+lattice Nu: x0.5 / x2,high,611.944,1.52359e+06,464.648,2286.75,True
+lattice friction: x0.7 / x1.4,low,771.874,962256,447.989,512.787,False
+lattice friction: x0.7 / x1.4,high,774.688,2.02001e+06,446.429,498.941,False
+gas-side h (Bartz): x0.8 / x1.2,low,658.801,1.06968e+06,377.709,1448.77,True
+gas-side h (Bartz): x0.8 / x1.2,high,846.753,1.73512e+06,508.319,275.818,False
+bare-wall h ratio: 0.5 / 1.5,low,800.807,1.37393e+06,444.063,395.196,False
+bare-wall h ratio: 0.5 / 1.5,high,725.028,1.43544e+06,452.91,790.542,True
+cross-gap mixing: 0.03 / 0.3,low,769.866,1.40542e+06,449.004,522.31,False
+cross-gap mixing: 0.03 / 0.3,high,754.508,1.44826e+06,456.775,603.738,False
+CuCrZr conductivity: 280 / 350,low,793.119,1.37973e+06,444.906,415.73,False
+CuCrZr conductivity: 280 / 350,high,760.353,1.40705e+06,448.888,576.865,False
+property exponents: none / R3,low,608.422,1.495e+06,458.649,3994.63,True
+property exponents: none / R3,high,773.05,1.39646e+06,447.355,506.941,False
