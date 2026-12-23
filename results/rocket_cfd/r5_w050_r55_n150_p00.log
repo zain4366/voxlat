@@ -1,0 +1,123 @@
+=== run/case/log.checkMesh
+    per_z_1             3394     3576     ok (non-closed singly connected)  
+    per_yzn_0           30       64       ok (non-closed singly connected)  
+    per_yzn_1           30       64       ok (non-closed singly connected)  
+    per_y_0             3873     4068     ok (non-closed singly connected)  
+    per_y_1             3873     4068     ok (non-closed singly connected)  
+    ".*"                23980    23982    ok (closed singly connected)      
+
+
+Checking faceZone topology for multiply connected surfaces...
+    No faceZones found.
+
+Checking basic cellZone addressing...
+    No cellZones found.
+
+Checking basic pointZone addressing...
+    No pointZones found.
+
+Checking geometry...
+    Overall domain bounding box (-0.0001515611021 -0.02935822365 -0.04512697449) (1.5 1.04359361 1.048860581)
+    Mesh has 3 geometric (non-empty/wedge) directions (1 1 1)
+    Mesh has 3 solution (non-empty) directions (1 1 1)
+    Boundary openness (-1.370442484e-17 8.983024824e-17 9.568139989e-17) OK.
+ ***High aspect ratio cells found, Max aspect ratio: 6285.269342, number of cells 65
+  <<Writing 65 cells with high aspect ratio to set highAspectRatioCells
+    Minimum face area = 3.537314687e-07. Maximum face area = 0.004692918735.  Face area magnitudes OK.
+    Min volume = 4.761528341e-09. Max volume = 0.0001018940629.  Total volume = 0.6544236725.  Cell volumes OK.
+    Mesh non-orthogonality Max: 86.67222092 average: 12.90957941
+   *Number of severely non-orthogonal (> 70 degrees) faces: 365.
+    Non-orthogonality check OK.
+  <<Writing 365 non-orthogonal faces to set nonOrthoFaces
+ ***Error in face pyramids: 54 faces are incorrectly oriented.
+  <<Writing 54 faces with incorrect orientation to set wrongOrientedFaces
+ ***Max skewness = 14.68097617, 333 highly skew faces detected which may impair the quality of the results
+  <<Writing 333 skew faces to set skewFaces
+    Coupled point location match (average 1.931936181e-12) OK.
+
+Failed 3 mesh checks.
+
+End
+
+=== run/case/log.decompose
+    Number of faces shared with processor 3 = 1701
+    Number of processor patches = 5
+    Number of processor faces = 4051
+    Number of boundary faces = 6067
+
+Processor 2
+    Number of cells = 40296
+    Number of points = 45897
+    Number of faces shared with processor 1 = 544
+    Number of faces shared with processor 1 = 33
+    Number of faces shared with processor 3 = 2345
+    Number of faces shared with processor 3 = 99
+    Number of processor patches = 4
+    Number of processor faces = 3021
+    Number of boundary faces = 7707
+
+Processor 3
+    Number of cells = 40371
+    Number of points = 43985
+    Number of faces shared with processor 1 = 1701
+    Number of faces shared with processor 2 = 2345
+    Number of faces shared with processor 2 = 99
+    Number of processor patches = 3
+    Number of processor faces = 4145
+    Number of boundary faces = 2917
+
+Number of processor faces = 6495
+Max number of cells = 40705 (0.6353837025% above average 40448)
+Max number of processor patches = 5 (42.85714286% above average 3.5)
+Max number of faces between processors = 4145 (27.63664357% above average 3247.5)
+
+Time = 0
+
+Processor 0: field transfer
+Processor 1: field transfer
+Processor 2: field transfer
+Processor 3: field transfer
+
+End
+
+=== run/case/log.flow_3000
+[464ff37a333e:00378] Signal: Floating point exception (8)
+[464ff37a333e:00378] Signal code:  (-6)
+[464ff37a333e:00378] Failing at address: 0x17a
+[464ff37a333e:00378] [ 0] /lib/x86_64-linux-gnu/libc.so.6(+0x45330)[0x7fe219d2b330]
+[464ff37a333e:00378] [ 1] /lib/x86_64-linux-gnu/libc.so.6(pthread_kill+0x11c)[0x7fe219d84b2c]
+[464ff37a333e:00378] [ 2] /lib/x86_64-linux-gnu/libc.so.6(gsignal+0x1e)[0x7fe219d2b27e]
+[464ff37a333e:00378] [ 3] /lib/x86_64-linux-gnu/libc.so.6(+0x45330)[0x7fe219d2b330]
+[464ff37a333e:00378] [ 4] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so(_ZN4Foam6divideERNS_5FieldIdEERKdRKNS_5UListIdEE+0x24)[0x7fe21a892404]
+[464ff37a333e:00378] [ 5] simpleFoam(+0x404bf)[0x55beb88d24bf]
+[464ff37a333e:00378] [ 6] simpleFoam(+0x2016c)[0x55beb88b216c]
+[464ff37a333e:00378] [ 7] simpleFoam(+0x1a805)[0x55beb88ac805]
+[464ff37a333e:00378] [ 8] /lib/x86_64-linux-gnu/libc.so.6(+0x2a1ca)[0x7fe219d101ca]
+[464ff37a333e:00378] [ 9] /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b)[0x7fe219d1028b]
+[464ff37a333e:00378] [10] simpleFoam(+0x1d025)[0x55beb88af025]
+[464ff37a333e:00378] *** End of error message ***
+ in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/simpleFoam
+[0] =============
+[464ff37a333e:00377] *** Process received signal ***
+[464ff37a333e:00377] Signal: Floating point exception (8)
+[464ff37a333e:00377] Signal code:  (-6)
+[464ff37a333e:00377] Failing at address: 0x179
+[464ff37a333e:00377] [ 0] /lib/x86_64-linux-gnu/libc.so.6(+0x45330)[0x7f9afb2d0330]
+[464ff37a333e:00377] [ 1] /lib/x86_64-linux-gnu/libc.so.6(pthread_kill+0x11c)[0x7f9afb329b2c]
+[464ff37a333e:00377] [ 2] /lib/x86_64-linux-gnu/libc.so.6(gsignal+0x1e)[0x7f9afb2d027e]
+[464ff37a333e:00377] [ 3] /lib/x86_64-linux-gnu/libc.so.6(+0x45330)[0x7f9afb2d0330]
+[464ff37a333e:00377] [ 4] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so(_ZN4Foam6divideERNS_5FieldIdEERKdRKNS_5UListIdEE+0x24)[0x7f9afbe37404]
+[464ff37a333e:00377] [ 5] simpleFoam(+0x404bf)[0x558ffc0ce4bf]
+[464ff37a333e:00377] [ 6] simpleFoam(+0x2016c)[0x558ffc0ae16c]
+[464ff37a333e:00377] [ 7] simpleFoam(+0x1a805)[0x558ffc0a8805]
+[464ff37a333e:00377] [ 8] /lib/x86_64-linux-gnu/libc.so.6(+0x2a1ca)[0x7f9afb2b51ca]
+[464ff37a333e:00377] [ 9] /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b)[0x7f9afb2b528b]
+[464ff37a333e:00377] [10] simpleFoam(+0x1d025)[0x558ffc0ab025]
+[464ff37a333e:00377] *** End of error message ***
+--------------------------------------------------------------------------
+Primary job  terminated normally, but 1 process returned
+a non-zero exit code. Per user-direction, the job has been aborted.
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+mpirun noticed that process rank 0 with PID 0 on node 464ff37a333e exited on signal 8 (Floating point exception).
+--------------------------------------------------------------------------

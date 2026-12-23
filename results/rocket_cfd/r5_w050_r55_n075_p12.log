@@ -1,0 +1,5 @@
+grep: run/log.wmake: No such file or directory
+grep: run/case/log.*: No such file or directory
+=== run/case/log.*
+grep: run/case/log.*: No such file or directory
+tail: cannot open 'run/case/log.*' for reading: No such file or directory

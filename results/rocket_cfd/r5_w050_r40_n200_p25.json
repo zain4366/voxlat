@@ -1,0 +1,66 @@
+{
+ "case": {
+  "name": "r5_w050_r40_n200_p25",
+  "w": 0.5,
+  "rho": 0.4,
+  "reynolds": [
+   3000.0,
+   10000.0,
+   30000.0
+  ],
+  "laminar_below": 500.0,
+  "prandtl": [
+   0.7,
+   1.5,
+   3.0
+  ],
+  "n_across": 2.0,
+  "phase": 0.25,
+  "base": 36,
+  "layer_share": 1.3,
+  "growth": 1.3,
+  "yplus": 1.0,
+  "solver": "simple",
+  "iterations": 4000,
+  "average": 2000,
+  "slices": false
+ },
+ "a_sf": 3.454498714870877,
+ "dh": 0.694746241956471,
+ "pore": {
+  "volume": 1.199992,
+  "trapped": 0.0,
+  "lost_by_mesh": 0.000914011621465094
+ },
+ "mesh": {
+  "n": 36,
+  "layers": 14,
+  "layer_thickness": 0.036111111111111115,
+  "first_layer": 0.00030877610753571403,
+  "core_cells": 42276,
+  "surface_quads": 14460,
+  "thin_layer_share": 0.11805844065918848,
+  "min_layer_scale": 0.10071978926302931,
+  "repaired_cells": 114,
+  "repair_sweeps": 37,
+  "cells_below_target": 0,
+  "cells": 244716,
+  "volume": 1.1988951933663348,
+  "min_volume": 1.095662475003375e-08,
+  "bad_pyramids": 0,
+  "max_non_orthogonality": 85.46144829610645,
+  "mean_non_orthogonality": 8.019227415898621,
+  "share_above_70": 0.0003880058731248709,
+  "max_skewness": 7.094395384129491,
+  "skew_faces": 371,
+  "wall_area": {
+   "lattice": 6.914706588592718,
+   "hot": 0.5873798392802788,
+   "cold": 0.5874177911926266
+  }
+ },
+ "mesh_ok": false,
+ "max_non_orthogonality": 85.46144811,
+ "max_skewness": 7.094395385,
+ "results": []
+}

@@ -1,0 +1,123 @@
+=== run/case/log.checkMesh
+    per_z_1             4650     4868     ok (non-closed singly connected)  
+    per_yzn_0           30       64       ok (non-closed singly connected)  
+    per_yzn_1           30       64       ok (non-closed singly connected)  
+    per_y_0             4608     4825     ok (non-closed singly connected)  
+    per_y_1             4608     4825     ok (non-closed singly connected)  
+    ".*"                31598    31596    ok (closed singly connected)      
+
+
+Checking faceZone topology for multiply connected surfaces...
+    No faceZones found.
+
+Checking basic cellZone addressing...
+    No cellZones found.
+
+Checking basic pointZone addressing...
+    No pointZones found.
+
+Checking geometry...
+    Overall domain bounding box (0 -0.06322117741 -0.05368896509) (2 1.04839996 1.049095252)
+    Mesh has 3 geometric (non-empty/wedge) directions (1 1 1)
+    Mesh has 3 solution (non-empty) directions (1 1 1)
+    Boundary openness (-1.137583919e-16 -1.759197028e-16 3.314301554e-16) OK.
+ ***High aspect ratio cells found, Max aspect ratio: 6077.90242, number of cells 22
+  <<Writing 22 cells with high aspect ratio to set highAspectRatioCells
+    Minimum face area = 4.540709072e-07. Maximum face area = 0.004699016024.  Face area magnitudes OK.
+    Min volume = 1.332046523e-08. Max volume = 8.840557149e-05.  Total volume = 0.898193108.  Cell volumes OK.
+    Mesh non-orthogonality Max: 87.22300547 average: 13.11161537
+   *Number of severely non-orthogonal (> 70 degrees) faces: 275.
+    Non-orthogonality check OK.
+  <<Writing 275 non-orthogonal faces to set nonOrthoFaces
+ ***Error in face pyramids: 11 faces are incorrectly oriented.
+  <<Writing 11 faces with incorrect orientation to set wrongOrientedFaces
+ ***Max skewness = 10.4414281, 196 highly skew faces detected which may impair the quality of the results
+  <<Writing 196 skew faces to set skewFaces
+    Coupled point location match (average 1.723921066e-12) OK.
+
+Failed 3 mesh checks.
+
+End
+
+=== run/case/log.decompose
+    Number of faces shared with processor 0 = 13
+    Number of processor patches = 3
+    Number of processor faces = 1883
+    Number of boundary faces = 6933
+
+Processor 2
+    Number of cells = 56047
+    Number of points = 61238
+    Number of faces shared with processor 0 = 2504
+    Number of faces shared with processor 0 = 15
+    Number of faces shared with processor 0 = 95
+    Number of faces shared with processor 3 = 1750
+    Number of faces shared with processor 3 = 16
+    Number of processor patches = 5
+    Number of processor faces = 4380
+    Number of boundary faces = 5826
+
+Processor 3
+    Number of cells = 55787
+    Number of points = 61436
+    Number of faces shared with processor 2 = 1750
+    Number of faces shared with processor 2 = 16
+    Number of processor patches = 2
+    Number of processor faces = 1766
+    Number of boundary faces = 9128
+
+Number of processor faces = 6263
+Max number of cells = 56289 (0.3713395416% above average 56080.75)
+Max number of processor patches = 6 (50% above average 4)
+Max number of faces between processors = 4497 (43.60530097% above average 3131.5)
+
+Time = 0
+
+Processor 0: field transfer
+Processor 1: field transfer
+Processor 2: field transfer
+Processor 3: field transfer
+
+End
+
+=== run/case/log.flow_3000
+[1fff45b7ae8c:00377] [ 9] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so(_ZNK4Foam10GAMGSolver5solveERNS_5FieldIdEERKS2_h+0x43c)[0x7f8b42cf00fc]
+[1fff45b7ae8c:00377] [10] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so(_ZN4Foam8fvMatrixIdE15solveSegregatedERKNS_10dictionaryE+0x43f)[0x7f8b450eb9ff]
+[1fff45b7ae8c:00377] [11] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so(+0x541472)[0x7f8b44c2b472]
+[1fff45b7ae8c:00377] [12] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so(_ZNK4Foam6fvMesh5solveERNS_8fvMatrixIdEERKNS_10dictionaryE+0x2a)[0x7f8b44c1a03a]
+[1fff45b7ae8c:00377] [13] simpleFoam(+0x1b49c)[0x555bd359a49c]
+[1fff45b7ae8c:00377] [14] /lib/x86_64-linux-gnu/libc.so.6(+0x2a1ca)[0x7f8b422aa1ca]
+[1fff45b7ae8c:00377] [15] /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b)[0x7f8b422aa28b]
+[1fff45b7ae8c:00377] [16] simpleFoam(+0x1d025)[0x555bd359c025]
+[1fff45b7ae8c:00377] *** End of error message ***
+ in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/simpleFoam
+[1] =============
+[1fff45b7ae8c:00378] *** Process received signal ***
+[1fff45b7ae8c:00378] Signal: Floating point exception (8)
+[1fff45b7ae8c:00378] Signal code:  (-6)
+[1fff45b7ae8c:00378] Failing at address: 0x17a
+[1fff45b7ae8c:00378] [ 0] /lib/x86_64-linux-gnu/libc.so.6(+0x45330)[0x7f8e8f283330]
+[1fff45b7ae8c:00378] [ 1] /lib/x86_64-linux-gnu/libc.so.6(pthread_kill+0x11c)[0x7f8e8f2dcb2c]
+[1fff45b7ae8c:00378] [ 2] /lib/x86_64-linux-gnu/libc.so.6(gsignal+0x1e)[0x7f8e8f28327e]
+[1fff45b7ae8c:00378] [ 3] /lib/x86_64-linux-gnu/libc.so.6(+0x45330)[0x7f8e8f283330]
+[1fff45b7ae8c:00378] [ 4] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so(_ZN4Foam7sumProdIdEENS_13scalarProductIT_S2_E4typeERKNS_5UListIS2_EES8_+0x45)[0x7f8e8fdea245]
+[1fff45b7ae8c:00378] [ 5] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so(+0x4a3ce3)[0x7f8e8fc8fce3]
+[1fff45b7ae8c:00378] [ 6] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so(_ZNK4Foam3PCG11scalarSolveERNS_5FieldIdEERKS2_h+0x516)[0x7f8e8fc92dc6]
+[1fff45b7ae8c:00378] [ 7] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so(_ZNK4Foam10GAMGSolver18solveCoarsestLevelERNS_5FieldIdEERKS2_+0x238)[0x7f8e8fcac8e8]
+[1fff45b7ae8c:00378] [ 8] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so(_ZNK4Foam10GAMGSolver6VcycleERKNS_7PtrListINS_9lduMatrix8smootherEEERNS_5FieldIdEERKS8_S9_S9_S9_S9_S9_RNS1_IS8_EESD_h+0x3ee)[0x7f8e8fcad0ae]
+[1fff45b7ae8c:00378] [ 9] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so(_ZNK4Foam10GAMGSolver5solveERNS_5FieldIdEERKS2_h+0x43c)[0x7f8e8fcae0fc]
+[1fff45b7ae8c:00378] [10] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so(_ZN4Foam8fvMatrixIdE15solveSegregatedERKNS_10dictionaryE+0x43f)[0x7f8e920a99ff]
+[1fff45b7ae8c:00378] [11] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so(+0x541472)[0x7f8e91be9472]
+[1fff45b7ae8c:00378] [12] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so(_ZNK4Foam6fvMesh5solveERNS_8fvMatrixIdEERKNS_10dictionaryE+0x2a)[0x7f8e91bd803a]
+[1fff45b7ae8c:00378] [13] simpleFoam(+0x1b49c)[0x55d11599349c]
+[1fff45b7ae8c:00378] [14] /lib/x86_64-linux-gnu/libc.so.6(+0x2a1ca)[0x7f8e8f2681ca]
+[1fff45b7ae8c:00378] [15] /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b)[0x7f8e8f26828b]
+[1fff45b7ae8c:00378] [16] simpleFoam(+0x1d025)[0x55d115995025]
+[1fff45b7ae8c:00378] *** End of error message ***
+--------------------------------------------------------------------------
+Primary job  terminated normally, but 1 process returned
+a non-zero exit code. Per user-direction, the job has been aborted.
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+mpirun noticed that process rank 0 with PID 0 on node 1fff45b7ae8c exited on signal 8 (Floating point exception).
+--------------------------------------------------------------------------

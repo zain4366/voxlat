@@ -1,0 +1,328 @@
+=== run/case/log.checkMesh
+    per_yzn_0           36       78       ok (non-closed singly connected)  
+    per_yzn_1           36       78       ok (non-closed singly connected)  
+    per_y_0             6952     7310     ok (non-closed singly connected)  
+    per_y_1             6952     7310     ok (non-closed singly connected)  
+    per_yz_0            36       78       ok (non-closed singly connected)  
+    per_yz_1            36       78       ok (non-closed singly connected)  
+    ".*"                46996    46980    ok (closed singly connected)      
+
+
+Checking faceZone topology for multiply connected surfaces...
+    No faceZones found.
+
+Checking basic cellZone addressing...
+    No cellZones found.
+
+Checking basic pointZone addressing...
+    No pointZones found.
+
+Checking geometry...
+    Overall domain bounding box (0 -0.08125362283 -0.04024950712) (3 1.081253623 1.040408401)
+    Mesh has 3 geometric (non-empty/wedge) directions (1 1 1)
+    Mesh has 3 solution (non-empty) directions (1 1 1)
+    Boundary openness (-4.238368505e-18 -6.6032876e-17 1.607465783e-16) OK.
+    Max cell openness = 6.651372089e-15 OK.
+    Max aspect ratio = 456.5615171 OK.
+    Minimum face area = 1.218949422e-06. Maximum face area = 0.006469824203.  Face area magnitudes OK.
+    Min volume = 2.890568235e-08. Max volume = 0.000149996032.  Total volume = 2.249591863.  Cell volumes OK.
+    Mesh non-orthogonality Max: 80.43457303 average: 12.04575894
+   *Number of severely non-orthogonal (> 70 degrees) faces: 410.
+    Non-orthogonality check OK.
+  <<Writing 410 non-orthogonal faces to set nonOrthoFaces
+    Face pyramids OK.
+ ***Max skewness = 7.34798308, 618 highly skew faces detected which may impair the quality of the results
+  <<Writing 618 skew faces to set skewFaces
+    Coupled point location match (average 1.348861402e-12) OK.
+
+Failed 1 mesh checks.
+
+End
+
+=== run/case/log.decompose
+    Number of faces shared with processor 0 = 73
+    Number of faces shared with processor 0 = 13
+    Number of faces shared with processor 2 = 2850
+    Number of faces shared with processor 2 = 12
+    Number of processor patches = 7
+    Number of processor faces = 5544
+    Number of boundary faces = 10816
+
+Processor 2
+    Number of cells = 80395
+    Number of points = 89467
+    Number of faces shared with processor 1 = 2850
+    Number of faces shared with processor 1 = 12
+    Number of faces shared with processor 3 = 2688
+    Number of processor patches = 3
+    Number of processor faces = 5550
+    Number of boundary faces = 12310
+
+Processor 3
+    Number of cells = 79812
+    Number of points = 87004
+    Number of faces shared with processor 2 = 2688
+    Number of processor patches = 1
+    Number of processor faces = 2688
+    Number of boundary faces = 11466
+
+Number of processor faces = 8232
+Max number of cells = 81010 (0.8214063472% above average 80350)
+Max number of processor patches = 7 (75% above average 4)
+Max number of faces between processors = 5550 (34.83965015% above average 4116)
+
+Time = 0
+
+Processor 0: field transfer
+Processor 1: field transfer
+Processor 2: field transfer
+Processor 3: field transfer
+
+End
+
+=== run/case/log.flow_10000
+ExecutionTime = 1831.48 s  ClockTime = 1854 s
+
+fieldAverage mean write:
+    Calculating averages
+
+Time = 7999
+
+DILUPBiCGStab:  Solving for Ux, Initial residual = 0.02183495095, Final residual = 0.0001173055946, No Iterations 2
+DILUPBiCGStab:  Solving for Uy, Initial residual = 0.02126935392, Final residual = 0.0001252490363, No Iterations 2
+DILUPBiCGStab:  Solving for Uz, Initial residual = 0.012669036, Final residual = 7.339326251e-05, No Iterations 2
+GAMG:  Solving for p, Initial residual = 0.1452916195, Final residual = 0.001774410488, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.03073016696, Final residual = 0.0006064719651, No Iterations 3
+time step continuity errors : sum local = 0.0008833121739, global = -1.699304955e-13, cumulative = -4.769848626e-10
+DILUPBiCGStab:  Solving for omega, Initial residual = 8.634881586e-08, Final residual = 1.669305085e-10, No Iterations 1
+DILUPBiCGStab:  Solving for k, Initial residual = 0.008978796003, Final residual = 4.886596566e-05, No Iterations 1
+ExecutionTime = 1831.96 s  ClockTime = 1854 s
+
+fieldAverage mean write:
+    Calculating averages
+
+Time = 8000
+
+DILUPBiCGStab:  Solving for Ux, Initial residual = 0.0218478531, Final residual = 0.0001129390165, No Iterations 2
+DILUPBiCGStab:  Solving for Uy, Initial residual = 0.02126118695, Final residual = 0.0001257333966, No Iterations 2
+DILUPBiCGStab:  Solving for Uz, Initial residual = 0.0127333122, Final residual = 7.395060648e-05, No Iterations 2
+GAMG:  Solving for p, Initial residual = 0.1461203276, Final residual = 0.001776609104, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.03113150583, Final residual = 0.0006065182195, No Iterations 3
+time step continuity errors : sum local = 0.0008845625456, global = -1.754049823e-13, cumulative = -4.771602676e-10
+DILUPBiCGStab:  Solving for omega, Initial residual = 8.767121214e-08, Final residual = 1.692875852e-10, No Iterations 1
+DILUPBiCGStab:  Solving for k, Initial residual = 0.008985910887, Final residual = 4.91725398e-05, No Iterations 1
+ExecutionTime = 1832.42 s  ClockTime = 1855 s
+
+fieldAverage mean write:
+    Calculating averages
+
+    Writing average fields
+
+End
+
+Finalising parallel run
+=== run/case/log.flow_3000
+ExecutionTime = 1850.62 s  ClockTime = 1873 s
+
+fieldAverage mean write:
+    Calculating averages
+
+Time = 3999
+
+DILUPBiCGStab:  Solving for Ux, Initial residual = 0.01742684123, Final residual = 8.020333104e-05, No Iterations 2
+DILUPBiCGStab:  Solving for Uy, Initial residual = 0.01651754907, Final residual = 0.0002943108508, No Iterations 2
+DILUPBiCGStab:  Solving for Uz, Initial residual = 0.007169528941, Final residual = 4.117614858e-05, No Iterations 2
+GAMG:  Solving for p, Initial residual = 0.1179102767, Final residual = 0.001077637052, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.02492081809, Final residual = 0.0003296061772, No Iterations 3
+time step continuity errors : sum local = 0.0004601417321, global = -1.529478135e-13, cumulative = -2.404228251e-10
+DILUPBiCGStab:  Solving for omega, Initial residual = 6.466334589e-08, Final residual = 1.589003501e-10, No Iterations 1
+DILUPBiCGStab:  Solving for k, Initial residual = 0.004153193697, Final residual = 2.336760953e-05, No Iterations 1
+ExecutionTime = 1851.06 s  ClockTime = 1874 s
+
+fieldAverage mean write:
+    Calculating averages
+
+Time = 4000
+
+DILUPBiCGStab:  Solving for Ux, Initial residual = 0.01746272123, Final residual = 7.605645599e-05, No Iterations 2
+DILUPBiCGStab:  Solving for Uy, Initial residual = 0.01661237733, Final residual = 0.0002392781412, No Iterations 2
+DILUPBiCGStab:  Solving for Uz, Initial residual = 0.007180938268, Final residual = 4.18304209e-05, No Iterations 2
+GAMG:  Solving for p, Initial residual = 0.1180768974, Final residual = 0.001082994989, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.02497097162, Final residual = 0.0003297163113, No Iterations 3
+time step continuity errors : sum local = 0.0004607964361, global = -1.546238981e-13, cumulative = -2.40577449e-10
+DILUPBiCGStab:  Solving for omega, Initial residual = 7.334620108e-08, Final residual = 1.599246567e-10, No Iterations 1
+DILUPBiCGStab:  Solving for k, Initial residual = 0.004167192936, Final residual = 2.311126572e-05, No Iterations 1
+ExecutionTime = 1851.54 s  ClockTime = 1874 s
+
+fieldAverage mean write:
+    Calculating averages
+
+    Writing average fields
+
+End
+
+Finalising parallel run
+=== run/case/log.flow_30000
+ExecutionTime = 1847.85 s  ClockTime = 1872 s
+
+fieldAverage mean write:
+    Calculating averages
+
+Time = 11999
+
+DILUPBiCGStab:  Solving for Ux, Initial residual = 0.0164612585, Final residual = 0.0003174728806, No Iterations 1
+DILUPBiCGStab:  Solving for Uy, Initial residual = 0.01625058263, Final residual = 0.0001937656838, No Iterations 2
+DILUPBiCGStab:  Solving for Uz, Initial residual = 0.0112080548, Final residual = 5.675400515e-05, No Iterations 2
+GAMG:  Solving for p, Initial residual = 0.115021964, Final residual = 0.001777809324, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.0254814746, Final residual = 0.000441767903, No Iterations 5
+time step continuity errors : sum local = 0.0005828142766, global = -4.972838174e-14, cumulative = -7.615501506e-10
+DILUPBiCGStab:  Solving for omega, Initial residual = 3.422258717e-07, Final residual = 1.08478126e-09, No Iterations 1
+DILUPBiCGStab:  Solving for k, Initial residual = 0.01231643633, Final residual = 5.830127783e-05, No Iterations 1
+ExecutionTime = 1848.29 s  ClockTime = 1873 s
+
+fieldAverage mean write:
+    Calculating averages
+
+Time = 12000
+
+DILUPBiCGStab:  Solving for Ux, Initial residual = 0.01649303787, Final residual = 0.0003176002133, No Iterations 1
+DILUPBiCGStab:  Solving for Uy, Initial residual = 0.01625851983, Final residual = 0.0001853559158, No Iterations 2
+DILUPBiCGStab:  Solving for Uz, Initial residual = 0.01121298804, Final residual = 5.461982786e-05, No Iterations 2
+GAMG:  Solving for p, Initial residual = 0.1151449, Final residual = 0.001784086311, No Iterations 4
+GAMG:  Solving for p, Initial residual = 0.02572121394, Final residual = 0.0004432836008, No Iterations 5
+time step continuity errors : sum local = 0.0005849888651, global = -6.515123572e-14, cumulative = -7.616153018e-10
+DILUPBiCGStab:  Solving for omega, Initial residual = 3.463370574e-07, Final residual = 1.093300247e-09, No Iterations 1
+DILUPBiCGStab:  Solving for k, Initial residual = 0.0123088486, Final residual = 5.846104324e-05, No Iterations 1
+ExecutionTime = 1848.79 s  ClockTime = 1873 s
+
+fieldAverage mean write:
+    Calculating averages
+
+    Writing average fields
+
+End
+
+Finalising parallel run
+=== run/case/log.theta_10000
+DILUPBiCGStab:  Solving for T, Initial residual = 1.225280468e-07, Final residual = 1.131368141e-10, No Iterations 7
+DILUPBiCGStab:  Solving for T, Initial residual = 1.21712724e-07, Final residual = 1.211819678e-10, No Iterations 6
+DILUPBiCGStab:  Solving for T, Initial residual = 1.213160745e-07, Final residual = 1.125052004e-10, No Iterations 7
+DILUPBiCGStab:  Solving for T, Initial residual = 1.204614443e-07, Final residual = 1.204166932e-10, No Iterations 6
+DILUPBiCGStab:  Solving for T, Initial residual = 1.198547881e-07, Final residual = 1.108756037e-10, No Iterations 7
+DILUPBiCGStab:  Solving for T, Initial residual = 1.19284081e-07, Final residual = 1.090308148e-10, No Iterations 8
+DILUPBiCGStab:  Solving for T, Initial residual = 1.186879808e-07, Final residual = 1.183028422e-10, No Iterations 6
+DILUPBiCGStab:  Solving for T, Initial residual = 1.181296997e-07, Final residual = 1.15448547e-10, No Iterations 7
+DILUPBiCGStab:  Solving for T, Initial residual = 1.175264888e-07, Final residual = 1.096919924e-10, No Iterations 7
+DILUPBiCGStab:  Solving for T, Initial residual = 1.169726003e-07, Final residual = 1.039438738e-10, No Iterations 8
+DILUPBiCGStab:  Solving for T, Initial residual = 1.163942914e-07, Final residual = 1.142185414e-10, No Iterations 6
+DILUPBiCGStab:  Solving for T, Initial residual = 1.158452748e-07, Final residual = 1.134187228e-10, No Iterations 7
+DILUPBiCGStab:  Solving for T, Initial residual = 1.152469296e-07, Final residual = 1.086757039e-10, No Iterations 7
+DILUPBiCGStab:  Solving for T, Initial residual = 1.147095416e-07, Final residual = 1.019501424e-10, No Iterations 8
+DILUPBiCGStab:  Solving for T, Initial residual = 1.141491188e-07, Final residual = 1.118404441e-10, No Iterations 6
+DILUPBiCGStab:  Solving for T, Initial residual = 1.136211043e-07, Final residual = 1.12259862e-10, No Iterations 7
+DILUPBiCGStab:  Solving for T, Initial residual = 1.130610707e-07, Final residual = 1.075550329e-10, No Iterations 7
+DILUPBiCGStab:  Solving for T, Initial residual = 1.125375915e-07, Final residual = 1.010387417e-10, No Iterations 8
+DILUPBiCGStab:  Solving for T, Initial residual = 1.119959936e-07, Final residual = 1.101571975e-10, No Iterations 6
+DILUPBiCGStab:  Solving for T, Initial residual = 1.114787677e-07, Final residual = 1.109931014e-10, No Iterations 7
+DILUPBiCGStab:  Solving for T, Initial residual = 1.109339852e-07, Final residual = 1.065331404e-10, No Iterations 7
+DILUPBiCGStab:  Solving for T, Initial residual = 1.104229564e-07, Final residual = 1.001265602e-10, No Iterations 8
+DILUPBiCGStab:  Solving for T, Initial residual = 1.098995933e-07, Final residual = 1.086238955e-10, No Iterations 6
+DILUPBiCGStab:  Solving for T, Initial residual = 1.093990986e-07, Final residual = 1.066143342e-10, No Iterations 7
+DILUPBiCGStab:  Solving for T, Initial residual = 1.088734862e-07, Final residual = 1.077563054e-10, No Iterations 6
+DILUPBiCGStab:  Solving for T, Initial residual = 1.083872309e-07, Final residual = 1.05553398e-10, No Iterations 7
+DILUPBiCGStab:  Solving for T, Initial residual = 1.078810298e-07, Final residual = 1.066154961e-10, No Iterations 6
+DILUPBiCGStab:  Solving for T, Initial residual = 1.073897945e-07, Final residual = 1.049033073e-10, No Iterations 7
+DILUPBiCGStab:  Solving for T, Initial residual = 1.068831749e-07, Final residual = 1.05895556e-10, No Iterations 6
+DILUPBiCGStab:  Solving for T, Initial residual = 1.064094164e-07, Final residual = 1.043709532e-10, No Iterations 7
+DILUPBiCGStab:  Solving for T, Initial residual = 1.059209222e-07, Final residual = 1.05193489e-10, No Iterations 6
+DILUPBiCGStab:  Solving for T, Initial residual = 1.054420537e-07, Final residual = 1.038322414e-10, No Iterations 7
+DILUPBiCGStab:  Solving for T, Initial residual = 1.049528052e-07, Final residual = 1.045621386e-10, No Iterations 6
+DILUPBiCGStab:  Solving for T, Initial residual = 1.044907177e-07, Final residual = 1.033499971e-10, No Iterations 7
+DILUPBiCGStab:  Solving for T, Initial residual = 1.040113285e-07, Final residual = 1.039623881e-10, No Iterations 6
+DILUPBiCGStab:  Solving for T, Initial residual = 1.035414934e-07, Final residual = 1.028741291e-10, No Iterations 7
+DILUPBiCGStab:  Solving for T, Initial residual = 1.030646529e-07, Final residual = 9.401814084e-11, No Iterations 8
+RESULT theta hot Pr 3 iterations 201 residual 1.030646529e-07 change 2.362046114e-10 dT_lattice 1.990659174 dT_hot 216.4776955 dT_cold -17.68371792
+End
+Finalising parallel run
+=== run/case/log.theta_3000
+DILUPBiCGStab:  Solving for T, Initial residual = 1.077175862e-06, Final residual = 7.026458343e-10, No Iterations 36
+DILUPBiCGStab:  Solving for T, Initial residual = 1.069806667e-06, Final residual = 9.0239318e-10, No Iterations 36
+DILUPBiCGStab:  Solving for T, Initial residual = 1.06774845e-06, Final residual = 6.793522971e-10, No Iterations 36
+DILUPBiCGStab:  Solving for T, Initial residual = 1.060671706e-06, Final residual = 8.88753914e-10, No Iterations 36
+DILUPBiCGStab:  Solving for T, Initial residual = 1.058717776e-06, Final residual = 6.466648705e-10, No Iterations 36
+DILUPBiCGStab:  Solving for T, Initial residual = 1.0517442e-06, Final residual = 8.880078105e-10, No Iterations 36
+DILUPBiCGStab:  Solving for T, Initial residual = 1.049912543e-06, Final residual = 6.19667141e-10, No Iterations 36
+DILUPBiCGStab:  Solving for T, Initial residual = 1.043040185e-06, Final residual = 8.849416297e-10, No Iterations 36
+DILUPBiCGStab:  Solving for T, Initial residual = 1.041335064e-06, Final residual = 5.933177593e-10, No Iterations 36
+DILUPBiCGStab:  Solving for T, Initial residual = 1.03457856e-06, Final residual = 8.875305713e-10, No Iterations 36
+DILUPBiCGStab:  Solving for T, Initial residual = 1.032987887e-06, Final residual = 5.70008132e-10, No Iterations 36
+DILUPBiCGStab:  Solving for T, Initial residual = 1.0263267e-06, Final residual = 8.95827437e-10, No Iterations 36
+DILUPBiCGStab:  Solving for T, Initial residual = 1.02484603e-06, Final residual = 5.538769386e-10, No Iterations 36
+DILUPBiCGStab:  Solving for T, Initial residual = 1.008284596e-06, Final residual = 9.140763951e-10, No Iterations 36
+DILUPBiCGStab:  Solving for T, Initial residual = 9.786454379e-07, Final residual = 5.923701839e-10, No Iterations 36
+DILUPBiCGStab:  Solving for T, Initial residual = 9.741539827e-07, Final residual = 9.355877475e-10, No Iterations 36
+DILUPBiCGStab:  Solving for T, Initial residual = 9.708616301e-07, Final residual = 5.892341353e-10, No Iterations 36
+DILUPBiCGStab:  Solving for T, Initial residual = 9.665274345e-07, Final residual = 9.585095727e-10, No Iterations 36
+DILUPBiCGStab:  Solving for T, Initial residual = 9.633329242e-07, Final residual = 8.72240829e-10, No Iterations 35
+DILUPBiCGStab:  Solving for T, Initial residual = 9.595680389e-07, Final residual = 9.122492661e-10, No Iterations 35
+DILUPBiCGStab:  Solving for T, Initial residual = 9.560928626e-07, Final residual = 8.760515924e-10, No Iterations 35
+DILUPBiCGStab:  Solving for T, Initial residual = 9.52292135e-07, Final residual = 8.375074146e-10, No Iterations 35
+DILUPBiCGStab:  Solving for T, Initial residual = 9.489428733e-07, Final residual = 9.408534469e-10, No Iterations 35
+DILUPBiCGStab:  Solving for T, Initial residual = 9.453524592e-07, Final residual = 9.247139827e-10, No Iterations 34
+DILUPBiCGStab:  Solving for T, Initial residual = 9.085723863e-07, Final residual = 8.129870918e-10, No Iterations 35
+DILUPBiCGStab:  Solving for T, Initial residual = 9.005891863e-07, Final residual = 8.525799777e-10, No Iterations 35
+DILUPBiCGStab:  Solving for T, Initial residual = 8.97437128e-07, Final residual = 8.672195972e-10, No Iterations 35
+DILUPBiCGStab:  Solving for T, Initial residual = 8.939662324e-07, Final residual = 8.917857492e-10, No Iterations 34
+DILUPBiCGStab:  Solving for T, Initial residual = 8.90932904e-07, Final residual = 7.619498686e-10, No Iterations 35
+DILUPBiCGStab:  Solving for T, Initial residual = 8.873868761e-07, Final residual = 8.352069273e-10, No Iterations 35
+DILUPBiCGStab:  Solving for T, Initial residual = 8.844167131e-07, Final residual = 7.922676145e-10, No Iterations 35
+DILUPBiCGStab:  Solving for T, Initial residual = 8.810737104e-07, Final residual = 8.704870944e-10, No Iterations 34
+DILUPBiCGStab:  Solving for T, Initial residual = 8.782137557e-07, Final residual = 7.115941748e-10, No Iterations 35
+DILUPBiCGStab:  Solving for T, Initial residual = 8.748016632e-07, Final residual = 8.135715496e-10, No Iterations 35
+DILUPBiCGStab:  Solving for T, Initial residual = 8.719758004e-07, Final residual = 7.648030798e-10, No Iterations 35
+DILUPBiCGStab:  Solving for T, Initial residual = 8.687349072e-07, Final residual = 7.876800012e-10, No Iterations 34
+DILUPBiCGStab:  Solving for T, Initial residual = 8.659620603e-07, Final residual = 7.071678741e-10, No Iterations 35
+RESULT theta hot Pr 3 iterations 201 residual 8.659620603e-07 change 1.144115699e-06 dT_lattice 1.734318516 dT_hot 143.5353811 dT_cold -13.58428941
+End
+Finalising parallel run
+=== run/case/log.theta_30000
+DILUPBiCGStab:  Solving for T, Initial residual = 2.31358153e-06, Final residual = 1.37411293e-09, No Iterations 93
+DILUPBiCGStab:  Solving for T, Initial residual = 1.776383583e-06, Final residual = 1.470626641e-09, No Iterations 67
+DILUPBiCGStab:  Solving for T, Initial residual = 1.407644237e-06, Final residual = 1.362702116e-09, No Iterations 66
+DILUPBiCGStab:  Solving for T, Initial residual = 1.140128822e-06, Final residual = 8.511979446e-10, No Iterations 67
+DILUPBiCGStab:  Solving for T, Initial residual = 9.536352907e-07, Final residual = 8.91133769e-10, No Iterations 44
+DILUPBiCGStab:  Solving for T, Initial residual = 8.10563137e-07, Final residual = 4.926193952e-10, No Iterations 52
+DILUPBiCGStab:  Solving for T, Initial residual = 6.936139616e-07, Final residual = 5.552741052e-10, No Iterations 35
+DILUPBiCGStab:  Solving for T, Initial residual = 5.982478142e-07, Final residual = 5.713365404e-10, No Iterations 38
+DILUPBiCGStab:  Solving for T, Initial residual = 5.226107953e-07, Final residual = 5.05840696e-10, No Iterations 43
+DILUPBiCGStab:  Solving for T, Initial residual = 4.47030941e-07, Final residual = 4.389930611e-10, No Iterations 60
+DILUPBiCGStab:  Solving for T, Initial residual = 3.973389733e-07, Final residual = 3.93302715e-10, No Iterations 52
+DILUPBiCGStab:  Solving for T, Initial residual = 3.541555656e-07, Final residual = 3.448201514e-10, No Iterations 63
+DILUPBiCGStab:  Solving for T, Initial residual = 3.182887635e-07, Final residual = 3.15413159e-10, No Iterations 58
+DILUPBiCGStab:  Solving for T, Initial residual = 2.871372663e-07, Final residual = 2.848202333e-10, No Iterations 59
+DILUPBiCGStab:  Solving for T, Initial residual = 2.612113224e-07, Final residual = 2.406471948e-10, No Iterations 59
+DILUPBiCGStab:  Solving for T, Initial residual = 2.385391366e-07, Final residual = 2.351207541e-10, No Iterations 61
+DILUPBiCGStab:  Solving for T, Initial residual = 2.196936441e-07, Final residual = 2.147253526e-10, No Iterations 42
+DILUPBiCGStab:  Solving for T, Initial residual = 2.03178892e-07, Final residual = 1.917784786e-10, No Iterations 75
+DILUPBiCGStab:  Solving for T, Initial residual = 1.895462533e-07, Final residual = 1.882983556e-10, No Iterations 42
+DILUPBiCGStab:  Solving for T, Initial residual = 1.774273117e-07, Final residual = 1.740100655e-10, No Iterations 49
+DILUPBiCGStab:  Solving for T, Initial residual = 1.671367085e-07, Final residual = 1.594337934e-10, No Iterations 45
+DILUPBiCGStab:  Solving for T, Initial residual = 1.573140131e-07, Final residual = 1.516446653e-10, No Iterations 50
+DILUPBiCGStab:  Solving for T, Initial residual = 1.49893892e-07, Final residual = 1.393231168e-10, No Iterations 45
+DILUPBiCGStab:  Solving for T, Initial residual = 1.431232744e-07, Final residual = 1.391024528e-10, No Iterations 48
+DILUPBiCGStab:  Solving for T, Initial residual = 1.375482126e-07, Final residual = 1.351748108e-10, No Iterations 36
+DILUPBiCGStab:  Solving for T, Initial residual = 1.323267523e-07, Final residual = 1.1808788e-10, No Iterations 50
+DILUPBiCGStab:  Solving for T, Initial residual = 1.281048476e-07, Final residual = 1.25754226e-10, No Iterations 39
+DILUPBiCGStab:  Solving for T, Initial residual = 1.240530454e-07, Final residual = 1.232246984e-10, No Iterations 28
+DILUPBiCGStab:  Solving for T, Initial residual = 1.207274078e-07, Final residual = 1.206002084e-10, No Iterations 37
+DILUPBiCGStab:  Solving for T, Initial residual = 1.133235623e-07, Final residual = 1.114914189e-10, No Iterations 160
+DILUPBiCGStab:  Solving for T, Initial residual = 1.105524047e-07, Final residual = 1.096468902e-10, No Iterations 25
+DILUPBiCGStab:  Solving for T, Initial residual = 1.078964114e-07, Final residual = 1.015971325e-10, No Iterations 25
+DILUPBiCGStab:  Solving for T, Initial residual = 1.058611409e-07, Final residual = 1.047267141e-10, No Iterations 24
+DILUPBiCGStab:  Solving for T, Initial residual = 1.037175866e-07, Final residual = 9.936439155e-11, No Iterations 25
+DILUPBiCGStab:  Solving for T, Initial residual = 1.021016794e-07, Final residual = 1.00362389e-10, No Iterations 28
+DILUPBiCGStab:  Solving for T, Initial residual = 1.002870308e-07, Final residual = 9.815374044e-11, No Iterations 25
+DILUPBiCGStab:  Solving for T, Initial residual = 9.847140672e-08, Final residual = 9.823720079e-11, No Iterations 28
+RESULT theta hot Pr 3 iterations 67 residual 9.847140672e-08 change 1 dT_lattice 2.025492344 dT_hot 286.8783667 dT_cold -15.76160832
+End
+Finalising parallel run
