@@ -2458,7 +2458,8 @@ With these formulas optimized channels win, and the graded family (which contain
 
 `voxlat.rocket.conjugate`: flat sector with the local w, ρ*, L, h and liner of a design; `build_mesh(..., liner=, length=)` meshes coolant, lattice and plate with
 common faces, `split_regions` writes the two regions; chtMultiRegionSimpleFoam with tabulated methane at the local pressure. `planar_model` marches the closures of the
-jacket model through the same sector. `cfd/run_sector.sh` runs it on a runner. Open: mesh of blended cells at high density (few folded cells left after the repair).
+jacket model through the same sector. `cfd/run_sector.sh` runs it on a runner. Checked against the v2512 sources: the thermo combination (tabulated, hTabulated,
+icoTabulated) is compiled in, table syntax, fields read at the start. Not checked: the two coupled wall conditions (moved out of `src/TurbulenceModels`). Open: mesh of blended cells at high density (few folded cells left after the repair).
 
 ## Task R11 — reproducibility and manuscript  (started)
 
