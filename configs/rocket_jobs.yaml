@@ -1,11 +1,10 @@
 # Heavy jobs of the rocket extension other than OpenFOAM: a push that changes this file starts the GitHub Actions workflow
 # rocket-jobs, one runner per entry (format: scripts/rocket_jobs.py). New or changed files in results/ and models/ and the log of
 # every job (results/rocket_jobs/<name>.log) are committed to the branch; STL files stay in the artifact stl-<name> of the run.
-revision: 2       # raise to repeat the list
+revision: 3       # raise to repeat the list
 jobs:
-  - name: r9_picogk_interim
-    os: windows-latest
-    run: python scripts/rocket_r9_export.py build results/rocket_designs/interim_graded_knee.json --voxel 0.1 --sector 30
+  - name: openfoam_reference
+    run: docker run --rm --user root --entrypoint bash -v "$PWD:/w" -w /w opencfd/openfoam-dev:2512 /w/cfd/show_reference.sh
 after: []
 
 # Tasks R7 and R8, after the fits of R4 and R5:
