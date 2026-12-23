@@ -2371,7 +2371,7 @@ Nu = Gnielinski packed bed with d_p = 6(1−φ)/a_sf (between Brambati and Prusa
 - Not solved: 5 strips of the blend w = 0.5 (diverge; another cut position exists for the same N, but at density 0.55 and N = 0.75 it settled only at Re 3e4), 7 replaced by shifted cuts,
   4 results left out as unsettled (listed in the fit file).
 
-## Task R6 — lattice jacket fast model  ✅ (interim closure)
+## Task R6 — lattice jacket fast model  ✅
 
 **Built**
 - `voxlat.rocket.lattice_jacket`: `LatticeJacket(cfg).evaluate(LatticeDesign(rho, w, cell_size, gap)) -> JacketResult`; each argument is a scalar or
@@ -2396,6 +2396,10 @@ twice, and optimized channels reached a negative Δp. Both solvers now integrate
 with a sharp-edged entrance loss (0.5 velocity heads). R3 validation numbers do not change (constant channel area). Design splines now use a mix of wall
 length and heat load as their coordinate, so the throat has its own control points; that moved the graded design by 5 K.
 
+**With the closures of R4 and R5** (2026-12-23, the table above used the literature closures): uniform gyroid 713 K, 43.6 bar; uniform diamond 682 K, 40.9 bar;
+graded diamond 773 K, 14.0 bar. Pressure drops double. Sensitivity of the graded diamond: Nu x0.5 / x2 gives 988 / 612 K, no property factor 608 K,
+Bartz x0.8 / x1.2 659 / 847 K, friction x0.7 / x1.4 9.6 / 20.2 bar.
+
 **With the interim closure milled channels are better than these hand-made lattices** in every column. R7/R8 decide after optimization.
 **Verification**: hand calculation at the throat; channels written as a homogenized core agree with the independent R3 solver within 4.2 K, 0.2 % in Δp and
 heat load; energy balance < 1e-5; 81 → 641 stations change the peak temperature by < 0.01 K.
@@ -2414,7 +2418,7 @@ Everything heavy runs on GitHub Actions; the laptop only edits and reads.
   the job wrote in `results/` and `models/`. STL files stay in the artifact `stl-<name>` of the run.
 - NASA's `cea` (Apache 2.0) replaced RocketCEA (GPLv3): same values within 0.1 % at chamber and throat; only the frozen exit transport of RocketCEA differs (viscosity 22 %, not used). The frozen-flow Isp curve of R0 was dropped.
 
-## Task R4 (part 2) — periodic-cell CFD  (running)
+## Task R4 (part 2) — periodic-cell CFD  ✅
 
 **Built**
 - `voxlat.rocket.periodic_mesh.build_mesh`: hexahedral mesh of a cell or strip, periodic faces identical by construction, complete wall layers,
@@ -2445,7 +2449,7 @@ last 2,000 averaged. `meanVelocityForce` was dropped (it corrects the gradient t
   No check against experiments on skeletal cells at these Reynolds numbers (none found); f is 0.6 to 5.4 times the interim closure (median 1.4).
 - Open item: property variation across the boundary layer still comes from the correlation of Task R3.
 
-## Task R5 — finite-gap study  (running)
+## Task R5 — finite-gap study  ✅
 
 Strips N = 0.75, 1, 1.5, 2, 3, 4 between a heated and an adiabatic wall; w = 0, 0.5, 1; ρ* 0.25, 0.40, 0.55; cut phases 0 and 0.125 (0.25 for some);
 Re 3×10³, 10⁴, 3×10⁴; bulk cells on the same grid as reference. `gap_table` compares at equal superficial velocity with nominal porosity and d_h, which is
@@ -2454,16 +2458,22 @@ mixing constant, and compares no correction, 1 + b/N and b/N plus a Gaussian pro
 `GapCorrection.load()` (closures.py) feeds the jacket model. **Model change**: milled channels no longer carry the mixing resistance, because the
 Gnielinski coefficient already holds the whole wall-to-bulk resistance; the interim C1 results below still had it.
 
-## Tasks R7 and R8 — baselines and optimization  (interim: literature closures, one NSGA-II seed, 2,000 evaluations each)
+## Tasks R7 and R8 — baselines and optimization  ✅
 
 `voxlat.rocket.optimize`: families `graded` (20 variables), `c1_channels`, `c2_gyroid`, `c3_density`; objectives peak hot wall, Δp, mass; constraints of R6.
-| family | hypervolume | coolest design with Δp ≤ 10 bar |
-|---|---|---|
-| C1 milled channels | **0.206** | 602 K, 9.5 bar, 1.67 kg |
-| C3 density-graded | 0.087 | 608 K, 9.5 bar, 2.37 kg |
-| graded lattice | 0.067 | 618 K, 9.8 bar, 2.49 kg |
-| C2 uniform gyroid | 0.027 | 701 K, 9.9 bar, 2.75 kg |
-With these formulas optimized channels win, and the graded family (which contains C3) had not converged. Do not quote before the final runs.
+Closures of R4 and R5, five seeds, NSGA-II 200 x 100 (20,000 evaluations), qNEHVI and Sobol 200 evaluations each. `results/rocket_r7_r8_cfd.json`,
+`rocket_r7_table_cfd.csv` (nominal and ± 20 % coolant flow), designs `results/rocket_designs/cfd_*`, figures `rocket_r8_*_cfd.png`.
+| family | hypervolume, NSGA-II (std) | qNEHVI | Sobol | knee design | coolest design up to 10 bar |
+|---|---|---|---|---|---|
+| C1 milled channels | **0.293** (0.008) | 0.214 | 0.052 | 615 K, 2.6 bar, 1.7 kg | 562 K, 9.3 bar |
+| graded lattice | 0.052 (0.008) | 0.038 | 0.002 | 668 K, 14.4 bar, 2.0 kg | 666 K, 10.0 bar |
+| C3 density-graded | 0.044 (0.0001) | 0.040 | 0.012 | 674 K, 15.9 bar, 2.0 kg | 695 K, 10.0 bar |
+| C2 uniform gyroid | 0.009 (0.0000) | 0.009 | 0.004 | 719 K, 20.6 bar, 2.2 kg | none (lowest Δp 12.9 bar) |
+- **Milled channels win for this engine**, in every seed of NSGA-II and qNEHVI. The lattice has more surface but its friction factor is about 1 against about 0.02.
+- Grading helps among lattices: 51 K cooler than the best uniform gyroid at 30 % less Δp (knee designs); cell size and gap grading give 29 K over density grading at 10 bar.
+- The blend is hardly used: the graded knee is nearly pure diamond (w 0.91 to 1).
+- NSGA-II with 2,400 evaluations was not converged for the graded lattice (0.031); one of five seeds still ends lower (0.039) with 20,000.
+- The model is pessimistic for lattice wall temperature by 55 to 70 K in the first conjugate runs (Task R10); the difference in Δp is far larger than its error.
 
 ## Task R9 — printable geometry  (exporter done, interim design)
 

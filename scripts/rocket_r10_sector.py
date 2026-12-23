@@ -27,6 +27,7 @@ def main():
     ap.add_argument("--frozen", type=int, default=100, help="first iterations of the coupled run that change only the temperature")
     ap.add_argument("--start-relaxation", type=float, nargs=4, default=(1.0, 0.3, 0.6, 0.5), metavar=("RHO", "P", "U", "H"))
     ap.add_argument("--unheated", action="store_true", help="test of the flow alone")
+    ap.add_argument("--heat", type=float, default=1.0, help="factor on the gas-side coefficient; a small one leaves nearly constant properties")
     a = ap.parse_args()
     if a.command == "read":
         out = read_sector(a.source)
@@ -38,6 +39,7 @@ def main():
                               correction=a.correction, frozen=a.frozen, start_relaxation=tuple(a.start_relaxation))
     if a.unheated:
         case = replace(case, gas_coefficient=1.0)
+    case = replace(case, gas_coefficient=case.gas_coefficient * a.heat)
     print(case)
     if a.command == "model":
         m = planar_model(case)

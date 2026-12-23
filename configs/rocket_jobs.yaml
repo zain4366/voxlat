@@ -1,12 +1,23 @@
 # Heavy jobs of the rocket extension other than OpenFOAM: a push that changes this file starts the GitHub Actions workflow
 # rocket-jobs, one runner per entry (format: scripts/rocket_jobs.py). New or changed files in results/ and models/ and the log of
 # every job (results/rocket_jobs/<name>.log) are committed to the branch; STL files stay in the artifact stl-<name> of the run.
-revision: 15       # raise to repeat the list
+revision: 16       # raise to repeat the list
 jobs:
-  - name: rocket_tests
-    run: python -m pytest -q tests/test_rocket_*.py
-  # NSGA-II with 80 x 30 had not converged for the graded lattice (below qNEHVI with 200 evaluations): larger budget for all families
-  - name: "r8_{family}_nsga2_s{seed}"
-    run: "python scripts/rocket_r7_r8_optimize.py run --families {family} --methods nsga2 --seeds {seed} --pop 200 --gen 100 --jobs 4 --overwrite"
-    over: {family: [graded, c1_channels, c2_gyroid, c3_density], seed: [0, 1, 2, 3, 4]}
-after: ["python scripts/rocket_r7_r8_optimize.py report"]
+  # Task R9 for the knee design
+  - {name: r9_checks_final, run: "python scripts/rocket_r9_export.py checks results/rocket_designs/cfd_graded_knee.json --jobs 4"}
+  - {name: r9_figure_final, run: "python scripts/rocket_r9_export.py figure results/rocket_designs/cfd_graded_knee.json"}
+  - {name: r9_render_final, run: "python scripts/rocket_r9_export.py render results/rocket_designs/cfd_graded_knee.json"}
+  - name: r9_picogk_final
+    os: windows-latest
+    run: python scripts/rocket_r9_export.py build results/rocket_designs/cfd_graded_knee.json --voxel 0.1 --sector 30
+  # Task R10: throat of the knee design, four cut positions, finer mesh, and nearly constant properties (tests the property factor)
+  - name: "r10_final_p{phase}"
+    run: "bash cfd/run_sector.sh results/rocket_designs/cfd_graded_knee.json r10_final_p{phase} --cells 6 --base 32 --iterations 3000 --average 1000 --phase 0.{phase}"
+    over: {phase: ["00", "15", "30", "45"]}
+  - name: "r10_fine_p{phase}"
+    run: "bash cfd/run_sector.sh results/rocket_designs/cfd_graded_knee.json r10_fine_p{phase} --cells 2 --base 44 --iterations 3000 --average 1000 --phase 0.{phase}"
+    over: {phase: ["00", "30"]}
+  - name: "r10_{heat}_p{phase}"
+    run: "bash cfd/run_sector.sh results/rocket_designs/cfd_graded_knee.json r10_{heat}_p{phase} --cells 2 --base 32 --iterations 3000 --average 1000 --phase 0.{phase} --heat {heat}"
+    over: {heat: ["1.0", "0.1"], phase: ["00", "30"]}
+after: []

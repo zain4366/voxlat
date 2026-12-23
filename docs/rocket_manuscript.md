@@ -9,9 +9,9 @@ Triply periodic minimal surface (TPMS) lattices are candidates for printed regen
 lattice as a homogeneous medium with friction and heat-transfer laws of an infinite lattice. In a thrust chamber the coolant gap
 is only one to three cells high, so the premise is doubtful. We compute turbulent flow and heat transfer in periodic gyroid, diamond
 and blended network cells (Reynolds numbers 10^3 to 3x10^5, solid fraction 0.25 to 0.55) and in gaps of 0.75 to 4 cells, and
-quantify the error of the bulk laws. `[R5: size and sign of the error, form of the correction]`. The corrected laws enter a jacket model with
+quantify the error of the bulk laws. Heat transfer in the gap follows the bulk law within 6.5 % (rms), friction rises by up to 150 % in the thinnest dense strips. The corrected laws enter a jacket model with
 supercritical methane, liner fatigue and printing limits. Optimized graded lattices are compared with optimized milled
-channels, a uniform gyroid and a density-graded lattice for a 5 kN LOX/methane chamber. `[R8: outcome]`. A conjugate simulation at
+channels, a uniform gyroid and a density-graded lattice for a 5 kN LOX/methane chamber. For this engine optimized milled channels beat every lattice: 615 K at 2.6 bar against 668 K at 14.4 bar for the graded lattice (knee designs). Among lattices grading helps. A conjugate simulation at
 the throat differs from the model by `[R10]`. All code, data and geometry are open.
 
 ## 1. Introduction
@@ -44,18 +44,18 @@ Definitions: d_h = 4 phi / a_sf, pore velocity, Darcy friction factor.
 - Balance of wall force and driving pressure gradient within 3 %.
 - Steady, SIMPLEC and time-resolved solutions at Re 10^4 agree within 7 % (friction) and 5 % (heat transfer). The flow keeps oscillating
   by about 10 % in the pressure gradient, so all values are averages.
-- Mesh study with 28, 40 and 56 cells per lattice period: `[R4]`.
+- Mesh study: 40 against 56 cells per lattice period changes f by up to 6 % and Nu by up to 7.4 %.
 
 ### 3.3 Fitted laws
-ln y = c0 + c1 w + c2 (rho - 0.4) + c3 w (rho - 0.4) + (n0 + n1 w) ln(Re / 10^4) (+ m ln Pr for the Nusselt number). Coefficients and errors: `[R4]`.
-Comparison with sheet-cell data (Prusack et al. 2024, Brambati et al. 2024, Reynolds et al. 2023): `[R4]`.
+ln y = c0 + c1 w + c2 (rho - 0.4) + c3 ln(D / 0.69) + (n0 + n1 w) ln(Re / 10^4) (+ m ln Pr for the Nusselt number). D is the diffusive conductance of the pores. Friction: c = 0.604, -0.236, -4.816, -5.778, n = -0.096, -0.078; rms error 17 %, 22 % with one geometry left out. Nusselt number: c = 4.932, 0.073, -1.186, -1.069, n = 0.760, -0.052, m = 0.417; 6 % and 7 %.
+Comparison with sheet-cell data (Prusack et al. 2024, Brambati et al. 2024, Reynolds et al. 2023): figure `rocket_r4_closure`; the skeletal cells lie between the two sheet-cell correlations in Nu. No test data for skeletal cells at these Reynolds numbers were found.
 
 ## 4. Thin gaps (RQ-R1)
 
 Strips of N = 0.75, 1, 1.5, 2, 3 and 4 cells between a heated and an adiabatic wall, two to three positions of the wall in the cell, nine
 cell geometries, Re 3x10^3, 10^4 and 3x10^4. Every strip is compared with the bulk cell on the same grid at the same superficial velocity,
 which is the comparison a homogenized model makes. From the heated-wall case we also obtain the ratio of bare-wall to lattice heat transfer
-and the constant of transverse mixing, both assumed so far in such models. Results: `[R5]`, figures `rocket_r5_error_vs_n`, `rocket_r5_slices`.
+and the constant of transverse mixing, both assumed so far in such models. Results: no correction of Nu beats none on geometries left out; friction factor 1 + w (0.143 + 1.365 r) + (0.148 + 0.033 r) / N with r = rho - 0.4 (rms 20 % of the bulk value left out, 28 % without); bare wall 0.83 times the lattice coefficient; mixing constant 0.025. Figures `rocket_r5_error_vs_n`, `rocket_r5_slices`.
 
 ## 5. Jacket model
 
@@ -67,7 +67,7 @@ homogenized stiffness. Printing limits: wall 0.35 mm, pore 0.5 mm, density chang
 ## 6. Optimization (RQ-R2, RQ-R3)
 
 Objectives: peak hot-wall temperature, pressure drop, mass. Families: graded lattice (density, blend, cell size, gap), milled channels
-(rib, height, number), uniform gyroid, density-graded lattice. NSGA-II (2,000 evaluations), qNEHVI (200) and Sobol, five seeds each. Results: `[R8]`.
+(rib, height, number), uniform gyroid, density-graded lattice. NSGA-II (20,000 evaluations), qNEHVI (200) and Sobol, five seeds each. Hypervolume (NSGA-II, mean of five seeds): channels 0.293, graded lattice 0.052, density-graded 0.044, uniform gyroid 0.009. Table `rocket_r7_table_cfd.csv`, figures `rocket_r8_fronts_cfd`, `rocket_r8_designs_cfd`.
 
 *Interim result with literature closures, one seed: optimized milled channels gave the largest hypervolume (0.21 against 0.09 for the
 density-graded and 0.07 for the graded lattice). If this holds, the paper says so.*
