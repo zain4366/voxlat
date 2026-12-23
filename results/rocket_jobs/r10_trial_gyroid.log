@@ -1,0 +1,72 @@
+USER_HOME_DIR=/home/runner
+SectorCase(w=0.0, rho=0.398717749, cell_size=0.00150096030621, gap=0.0028072810250000003, liner_thickness=0.0008, conductivity=320.0, pressure=7758057.24193221, temperature=211.83784148993743, mass_flux=2009.8640262005554, gas_coefficient=12053.209168023597, gas_temperature=3000.8595411097726, cells=2, base=24, phase=0.0, iterations=300, average=100, fluid='Methane')
+repair 1 bad cells 516 vertices 926
+repair 2 bad cells 192 vertices 290
+repair 3 bad cells 182 vertices 958
+repair 4 bad cells 178 vertices 900
+repair 5 bad cells 172 vertices 826
+repair 6 bad cells 177 vertices 640
+repair 7 bad cells 166 vertices 524
+repair 8 bad cells 151 vertices 486
+repair 9 bad cells 135 vertices 421
+repair 10 bad cells 129 vertices 438
+repair 11 bad cells 112 vertices 352
+repair 12 bad cells 111 vertices 366
+repair 13 bad cells 106 vertices 342
+repair 14 bad cells 88 vertices 326
+repair 15 bad cells 88 vertices 313
+repair 16 bad cells 86 vertices 304
+repair 17 bad cells 75 vertices 258
+repair 18 bad cells 57 vertices 190
+repair 19 bad cells 75 vertices 240
+repair 20 bad cells 69 vertices 228
+repair 21 bad cells 57 vertices 157
+repair 22 bad cells 63 vertices 167
+repair 23 bad cells 68 vertices 199
+repair 24 bad cells 71 vertices 222
+repair 25 bad cells 64 vertices 191
+repair 26 bad cells 53 vertices 167
+repair 27 bad cells 64 vertices 212
+repair 28 bad cells 71 vertices 225
+repair 29 bad cells 59 vertices 148
+repair 30 bad cells 55 vertices 162
+repair 31 bad cells 69 vertices 219
+repair 32 bad cells 65 vertices 225
+repair 33 bad cells 63 vertices 152
+repair 34 bad cells 54 vertices 148
+repair 35 bad cells 62 vertices 219
+repair 36 bad cells 58 vertices 202
+repair 37 bad cells 52 vertices 135
+repair 38 bad cells 52 vertices 145
+repair 39 bad cells 45 vertices 142
+repair 40 bad cells 53 vertices 168
+repair 41 bad cells 56 vertices 125
+repair 42 bad cells 51 vertices 105
+repair 43 bad cells 52 vertices 128
+repair 44 bad cells 54 vertices 165
+repair 45 bad cells 50 vertices 148
+repair 46 bad cells 49 vertices 146
+repair 47 bad cells 56 vertices 184
+repair 48 bad cells 65 vertices 209
+repair 49 bad cells 50 vertices 119
+repair 50 bad cells 49 vertices 127
+repair 51 bad cells 49 vertices 143
+repair 52 bad cells 63 vertices 192
+repair 53 bad cells 54 vertices 155
+repair 54 bad cells 47 vertices 137
+repair 55 bad cells 56 vertices 165
+repair 56 bad cells 61 vertices 195
+repair 57 bad cells 50 vertices 119
+repair 58 bad cells 52 vertices 154
+repair 59 bad cells 53 vertices 173
+repair 60 bad cells 52 vertices 165
+cells below target before and after the repair: 516 53 invalid: 35
+Traceback (most recent call last):
+  File "/home/runner/work/voxlat/voxlat/scripts/rocket_r10_sector.py", line 44, in <module>
+    main()
+  File "/home/runner/work/voxlat/voxlat/scripts/rocket_r10_sector.py", line 39, in main
+    info = write_sector(case, a.target)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/voxlat/voxlat/src/voxlat/rocket/conjugate.py", line 166, in write_sector
+    raise RuntimeError(f"invalid cells: {quality}")
+RuntimeError: invalid cells: {'cells': 281112, 'volume': 4.80663080839035, 'min_volume': -1.1558894113196862e-06, 'bad_pyramids': 388, 'max_non_orthogonality': 178.11493176379065, 'mean_non_orthogonality': 12.161289036918735, 'share_above_70': 0.009025912442623997, 'max_skewness': 205.1562511981268, 'skew_faces': 696, 'wall_area': {'cold': 1.2405974660128711, 'gas_side': 1.9999999999999996, 'lattice_end': 0.75962783886161}}
