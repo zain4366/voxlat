@@ -52,12 +52,17 @@ class EngineConfig:
 class ChamberConfig:
     characteristic_length: float  # m, L*
     contraction_ratio: float  # A_c / A_t
+    convergence_half_angle: float  # deg
+    shoulder_radius_ratio: float  # fillet radius / chamber radius
 
 
 @dataclass(frozen=True)
 class NozzleConfig:
     contour: str  # only "rao_parabolic" is defined
     exit_pressure: float  # Pa
+    length_fraction: float  # of the 15 deg cone; only 0.8 has wall-angle data
+    throat_radius_upstream: float  # / throat radius
+    throat_radius_downstream: float  # / throat radius
 
 
 @dataclass(frozen=True)
@@ -165,7 +170,10 @@ def _validate(cfg: RocketConfig) -> None:
         "engine.mixture_ratio": e.mixture_ratio,
         "engine.ambient_pressure": e.ambient_pressure,
         "chamber.characteristic_length": ch.characteristic_length,
+        "chamber.shoulder_radius_ratio": ch.shoulder_radius_ratio,
         "nozzle.exit_pressure": nz.exit_pressure,
+        "nozzle.throat_radius_upstream": nz.throat_radius_upstream,
+        "nozzle.throat_radius_downstream": nz.throat_radius_downstream,
         "coolant.inlet_temperature": c.inlet_temperature,
         "liner.thickness": li.thickness,
         "liner.conductivity": li.conductivity,
@@ -189,6 +197,10 @@ def _validate(cfg: RocketConfig) -> None:
             raise ConfigError(f"{name} must be in (0, 1]")
     if ch.contraction_ratio <= 1.0:
         raise ConfigError("chamber.contraction_ratio must be > 1")
+    if not 10.0 <= ch.convergence_half_angle <= 60.0:
+        raise ConfigError("chamber.convergence_half_angle must be in [10, 60] deg")
+    if nz.length_fraction != 0.8:
+        raise ConfigError("nozzle.length_fraction: wall-angle data exist only for 0.8")
     if nz.contour != "rao_parabolic":
         raise ConfigError(f"nozzle.contour {nz.contour!r} is not defined")
     if nz.exit_pressure >= e.chamber_pressure:

@@ -1,0 +1,104 @@
+{
+ "performance": {
+  "cstar": 1848.2070079309008,
+  "chamber_temperature": 3352.356111530038,
+  "expansion_ratio": 4.593946352472678,
+  "isp_vacuum": 311.22520745617146,
+  "isp_sea_level": 276.1344198897517,
+  "cf_vacuum": 1.6513716632407511,
+  "cf_sea_level": 1.4651787365763933,
+  "isp_sea_level_frozen": 268.9141382095422,
+  "isp_sea_level_delivered": 257.0811449173588,
+  "cstar_delivered": 1755.7966575343557
+ },
+ "size": {
+  "mass_flow": 1.983257491142973,
+  "fuel_flow": 0.49581437278574325,
+  "oxidizer_flow": 1.4874431183572296,
+  "throat_radius": 0.021056283533669895,
+  "chamber_radius": 0.059556163492978494,
+  "exit_radius": 0.04513097121430617,
+  "chamber_volume": 0.0013928787495915216
+ },
+ "contour": {
+  "x_breaks": [
+   -0.1663285762779539,
+   -0.08312578238361644,
+   -0.06823674151037182,
+   -0.015792212650252418,
+   0.0,
+   0.0030691168530769812,
+   0.07272552360450034
+  ],
+  "length": 0.23905409988245424,
+  "theta_n_deg": 22.43064575152867,
+  "theta_e_deg": 13.379569498980887
+ },
+ "chamber_mach": 0.07480340049758169,
+ "exit_check": {
+  "mach": [
+   2.610593315533973,
+   2.6103756515414824
+  ],
+  "temperature": [
+   2359.2131981162793,
+   2359.399961865216
+  ],
+  "pressure": [
+   99981.50270873633,
+   99995.46134887022
+  ],
+  "cf_vacuum": [
+   1.6513290968491583,
+   1.6513716632407511
+  ],
+  "order": "[1D flow, CEA]"
+ },
+ "heat_flux_700K": {
+  "max": 27678949.859663382,
+  "x_max": -0.000770351836597679,
+  "injector": 4371212.683024825,
+  "exit": 5947343.137207082
+ },
+ "h_g_max_700K": 12022.499891394233,
+ "heat_load": {
+  "500": 614376.5743977582,
+  "700": 542370.48098194,
+  "750": 525330.7846408109,
+  "900": 476294.8918588347
+ },
+ "equilibrium_properties_max_flux": 92027095.19906837,
+ "radiation": {
+  "0.05": {
+   "share_of_flux_in_cylinder": 0.05134752156372528,
+   "heat_load_increase": 0.026337125034225917
+  },
+  "0.1": {
+   "share_of_flux_in_cylinder": 0.09767944568386555,
+   "heat_load_increase": 0.05267425006845161
+  },
+  "0.15": {
+   "share_of_flux_in_cylinder": 0.13969643343483448,
+   "heat_load_increase": 0.0790113751026773
+  },
+  "0.2": {
+   "share_of_flux_in_cylinder": 0.1779744461244061,
+   "heat_load_increase": 0.10534850013690344
+  }
+ },
+ "run_record": {
+  "params": {
+   "config": "configs/rocket_reference.yaml"
+  },
+  "params_json": "{\"config\": \"configs/rocket_reference.yaml\"}",
+  "voxlat_version": "0.1.0",
+  "git_hash": "fba459ae36bb+dirty",
+  "resolution": null,
+  "wall_time_s": null,
+  "timestamp_utc": "2026-12-23T07:13:40+00:00",
+  "python": "3.13.7",
+  "numpy": "2.5.4",
+  "platform": "Windows-11",
+  "extra": {}
+ }
+}

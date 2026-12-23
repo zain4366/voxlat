@@ -27,8 +27,9 @@ Plan: project doc `claude/voxlat_task_plan.md`. Reference numbers: `configs/refe
 | # | Task | State |
 |---|---|---|
 | R0 | Literature sweep, reference engine, validation data | **done** (2026-12-23); novelty wording provisional until two paywalled papers are read |
-| R1 | Combustion and nozzle module | not started (next) |
-| R2–R11 | see plan | not started |
+| R1 | Combustion and nozzle module | **done** (2026-12-23) |
+| R2 | Gas-side heat transfer | **done** (2026-12-23) |
+| R3–R11 | see plan | not started |
 
 ---
 
@@ -2260,3 +2261,39 @@ segment, four channel shapes, nine load points, 62 wall/structure temperatures. 
 4. ASSUMED in the config: c* and nozzle efficiencies, minimum outlet pressure, density, Poisson ratio, outer wall.
 
 **Tests**: `tests/test_rocket_config.py`, `tests/test_rocket_validation_data.py` 27 passed (8 s). Full suite `-m "not slow"`: **559 passed, 2 skipped** in 7.6 min (three parallel parts, `results/rocket_r0_pytest_log.txt`).
+
+## Task R1 — Combustion and nozzle  ✅
+
+**Built**: `voxlat.rocket.combustion` (CEA wrapper, SI, equilibrium and frozen transport), `voxlat.rocket.nozzle` (sizing, C1 contour with
+parabolic bell, quasi-1D flow with variable gamma). New config fields: convergence half angle 30° and shoulder radius 0.5 R_c (both
+ASSUMED), bell length fraction 0.8, throat curvature 1.5 / 0.382 R_t (NASA SP-125).
+```python
+comb, size, contour, flow = design_engine(cfg)      # voxlat.rocket.nozzle
+comb.performance / comb.state("chamber"|"throat"|"exit")(.equilibrium|.frozen: cp, viscosity, conductivity, prandtl)
+contour.radius(x) / slope(x) / area_ratio(x) / grid(n) / volume(x0, x1); contour.breaks    # x = 0 at the throat
+flow.along(contour, x) -> dict(mach, pressure, temperature, density, velocity, gamma, ...); flow.thrust_coefficient(eps, pc, pa)
+```
+**Verification**: exact area–Mach relation to 0.1 % (gamma 1.13 and 1.4); against CEA at the exit: Mach 2.6106 vs 2.6104, T 2359.2 vs 2359.4 K,
+vacuum C_f 1.6513 vs 1.6514; bell and chamber layout of the A-1 example in NASA SP-125 (sample calculation 4-2).
+**Reference engine**: length 239 mm (cylinder 83, convergence 83, nozzle 73), theta_n 22.4°, theta_e 13.4°, chamber Mach 0.075.
+**Limitations**: the wall-angle table is a digitization of Rao's chart in common use without a stated source; it agrees with the SP-125
+reading at area ratio 14 within 0.3°. Quasi-1D flow puts Mach 1 exactly at the throat.
+
+## Task R2 — Gas-side heat transfer  ✅
+
+**Built**: `voxlat.rocket.hotgas`: Bartz with the sigma correction, frozen CEA transport at the stagnation state, recovery factor Pr^(1/3),
+T_0 = T_c c*-efficiency²; switches `calibration`, `film_effectiveness`/`film_temperature`, `gas_emissivity`.
+```python
+gas = HotGas.from_config(cfg)          # stations gas.x; gas.h(T_w), gas.heat_flux(T_w), gas.heat_load(T_w); T_w scalar or profile
+```
+**Verification**: Bartz example of NASA SP-125 (sample calculation 4-3, A-1 stage): 0.0027 and 0.00185 Btu/(in² s °F) reproduced; h_g ~ p_c^0.8.
+**Results** at a 700 K wall: peak 27.7 MW/m² (h_g 12.0 kW/m²K) 0.8 mm upstream of the throat, 4.4 MW/m² in the cylinder, 5.9 at the exit,
+heat load 542 kW (614 kW at 500 K, 476 kW at 900 K). Replaces the R0 estimates (27 MW/m², 530 kW).
+**Radiation**: a grey-gas estimate with emissivity 0.15 gives 14 % of the cylinder flux and +8 % heat load. Leccese et al. 2018
+(J. Propuls. Power, doi:10.2514/1.B36589, listing) report up to 15 % for oxygen/methane, so 0.15 is a reasonable upper setting. Default is off.
+**Limitations**: Bartz is commonly quoted as over-predicting near the throat, while Waugh et al. measured about 20 % **more** than an empirical
+equation in a printed chamber, and frozen chemistry may under-predict oxygen/methane wall flux by about 12 % (listing). Later tasks should
+therefore carry `calibration` 0.8–1.2. No injector-near flux build-up is modelled.
+
+**R1/R2 script**: `scripts/rocket_r1_r2_engine.py` → `results/rocket_r1_contour.csv`, `rocket_r1_r2_summary.json`, `figures/rocket_r1_contour.png`,
+`figures/rocket_r2_heat_flux.png`. **Tests**: `tests/test_rocket_nozzle.py`, `tests/test_rocket_hotgas.py`.
