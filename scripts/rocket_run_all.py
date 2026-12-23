@@ -1,6 +1,6 @@
 """Task R11: every figure and table of the rocket extension from the stored CFD results and designs.
 
-  python scripts/rocket_run_all.py              # all steps, about 5 minutes
+  python scripts/rocket_run_all.py              # all steps, about 15 minutes
   python scripts/rocket_run_all.py --quick      # without the slow validation refit and the geometry sections, about 2 minutes
   python scripts/rocket_run_all.py --gallery    # only the list of figures
 
@@ -29,6 +29,7 @@ STEPS = [
     ("rocket_r6_jacket.py", [], False, {"rocket_r6_profiles": "Profiles of three lattice jackets along the wall.", "rocket_r6_sensitivity": "Sensitivity of the peak wall temperature."}),
     ("rocket_r7_r8_optimize.py", ["report"], False, {"rocket_r8_fronts_cfd": "Non-dominated designs of the four families.", "rocket_r8_designs_cfd": "Knee designs along the wall."}),
     ("rocket_r9_export.py", ["figure", "results/rocket_designs/cfd_graded_knee.json", "--name", "final"], True, {"rocket_r9_final": "Printable geometry of the chosen design."}),
+    ("rocket_r9_export.py", ["render", "results/rocket_designs/cfd_graded_knee.json", "--name", "final"], True, {"rocket_r9_final_render": "The chosen design with a quarter cut away."}),
 ]
 
 

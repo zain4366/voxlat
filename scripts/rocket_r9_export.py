@@ -3,6 +3,7 @@
   python scripts/rocket_r9_export.py checks results/rocket_designs/NAME.json     # numpy checks (parallel), about 3 minutes
   python scripts/rocket_r9_export.py build  results/rocket_designs/NAME.json --voxel 0.25 --sector 30     # PicoGK, STL
   python scripts/rocket_r9_export.py figure results/rocket_designs/NAME.json
+  python scripts/rocket_r9_export.py render results/rocket_designs/NAME.json     # picture with a quarter cut away, ~3 min
 
 Checks: thinnest wall and flow throat in windows at both ends, at the throat and at every section border (real space, fine
 voxels); connection between the rings, trapped powder and loose pieces for the whole gap. Results: results/rocket_export/NAME_*.
@@ -53,7 +54,69 @@ def build(a):
     f = RocketField.from_design(a.design)
     OUT.mkdir(parents=True, exist_ok=True)
     stem = OUT / f"{Path(a.design).stem}_{'full' if a.sector == 0 else f'sector{a.sector:g}'}"
-    print(json.dumps(build_picogk(f, stem, voxel=a.voxel, sector_deg=a.sector, picogk_dir=os.environ.get("PICOGK_BIN")), indent=1))
+    report = build_picogk(f, stem, voxel=a.voxel, sector_deg=a.sector, picogk_dir=os.environ.get("PICOGK_BIN"))
+    # the same volume from the numpy field, in slabs along the axis
+    h = 0.15
+    half = math.radians(a.sector) / 2 if a.sector else math.pi / 12
+    solid = sum(int(sector_mask(f, h, x_range=(x, min(x + 30 * h, f.x1)), half_angle=half).solid[: round((min(x + 30 * h, f.x1) - x) / h)].sum())
+                for x in np.arange(f.x_min, f.x1, 30 * h))
+    report["numpy_volume_mm3"] = solid * h**3 * (1 if a.sector else 12)  # full part: twelve times the sector (ports ignored)
+    report["volume_difference"] = report["volume_mm3"] / report["numpy_volume_mm3"] - 1
+    Path(f"{stem}_report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
+    print(json.dumps(report, indent=1))
+
+
+def render(a, size=(1500, 1000), extent=335.0, tilt=(-28.0, 24.0)):
+    """Sphere tracing of the field, a quarter (y > 0 and z > 0) cut away, orthographic view."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    f = RocketField.from_design(a.design)
+    az, el = (math.radians(v) for v in tilt)
+    view = np.array([math.sin(az) * math.cos(el), -math.sin(el), -math.cos(az) * math.cos(el)])  # into the picture
+    right = np.cross(view, [0.0, 1.0, 0.0])
+    right /= np.linalg.norm(right)
+    up = np.cross(right, view)
+    pixel = extent / size[0]
+    u, v = np.meshgrid((np.arange(size[0]) - size[0] / 2) * pixel, (size[1] / 2 - np.arange(size[1])) * pixel)
+    centre = np.array([0.5 * (f.x_min + f.x1), 0.0, 0.0])
+    p = (centre + u[..., None] * right + v[..., None] * up - 160.0 * view).reshape(-1, 3)
+
+    def solid(q):
+        return np.maximum(f.signed_distance(q[:, 0], q[:, 1], q[:, 2]), np.minimum(q[:, 1], q[:, 2]))
+
+    live, hit, depth = np.arange(len(p)), np.zeros(len(p), bool), np.zeros(len(p))
+    # empty space first: outside the enclosing cylinder nothing can be hit
+    for _ in range(420):
+        q = p[live] + depth[live, None] * view
+        r = np.hypot(q[:, 1], q[:, 2])
+        far = np.maximum(np.maximum(r - f.r_max - 1, f.x_min - 1 - q[:, 0]), q[:, 0] - f.x1 - 1)
+        d = np.where(far > 1, far, 0.0)
+        near = far <= 1
+        if near.any():
+            d[near] = np.clip(0.55 * solid(q[near]), None, 1.5)
+        done = near & (d < 0.02)
+        hit[live[done]] = True
+        depth[live] += np.where(done, 0.0, np.maximum(d, 0.02))
+        live = live[~done & (depth[live] < 330)]
+        if not len(live):
+            break
+    q = p[hit] + depth[hit, None] * view
+    cut = np.minimum(q[:, 1], q[:, 2]) > -0.06
+    n = np.stack([solid(q + e) - solid(q - e) for e in 0.05 * np.eye(3)], -1)
+    n /= np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]
+    light = 0.55 * right - 0.35 * view * 2 + 0.75 * up
+    light /= np.linalg.norm(light)
+    shade = 0.32 + 0.68 * np.clip(n @ light, 0, 1)
+    colour = np.where(cut[:, None], [0.97, 0.80, 0.66], [0.82, 0.50, 0.33]) * shade[:, None]
+    image = np.ones((len(p), 3))
+    image[hit] = np.clip(colour, 0, 1)
+    OUT.mkdir(parents=True, exist_ok=True)
+    path = results_dir() / "figures" / f"rocket_r9_{a.name or Path(a.design).stem}_render.png"
+    plt.imsave(path, image.reshape(size[1], size[0], 3))
+    print(path.name, f"{hit.mean():.0%} of the picture is metal, {len(live)} rays unfinished")
 
 
 def figure(a):
@@ -86,7 +149,7 @@ def figure(a):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(required=True)
-    for fn in (checks, build, figure):
+    for fn in (checks, build, figure, render):
         q = sub.add_parser(fn.__name__)
         q.add_argument("design")
         q.set_defaults(fn=fn)

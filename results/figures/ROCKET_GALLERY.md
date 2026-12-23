@@ -61,3 +61,7 @@ Knee designs along the wall. Not made yet.
 ## rocket_r9_final
 
 Printable geometry of the chosen design. Not made yet.
+
+## rocket_r9_final_render
+
+The chosen design with a quarter cut away. Not made yet.

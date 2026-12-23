@@ -2450,6 +2450,8 @@ With these formulas optimized channels win, and the graded family (which contain
   from one design JSON. ShapeKernel is not used. `scripts/rocket_r9_export.py checks | build | figure`.
 - Interim knee design: 30 places checked at 0.07 mm; smallest wall 0.380 mm (limit 0.35), smallest throat 0.605 mm (limit 0.5); inlet and outlet connected;
   0 trapped pockets, 0 enclosed voids, 0 loose pieces; density error −0.05 % on average.
+- First PicoGK build (GitHub, Windows runner): 30° sector at 0.1 mm, 16.2 M triangles, 37,039 mm³, 164 s. `build` now also compares the volume with the numpy field;
+  that comparison has not been run on the full sector yet. `render` draws the part with a quarter cut away.
 - Found by looking at the section figure and closed: a sealed powder pocket between outlet ring and flange. `check_enclosed_voids` now tests for this.
 
 ## Task R10 — conjugate CFD at the throat  (trial)

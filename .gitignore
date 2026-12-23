@@ -47,3 +47,6 @@ obj/
 # Task 12: voxel masks and CI exports are regenerable (reports/configs *.json are kept)
 results/export/*.bin
 results/export_ci/
+
+# Task R9: tables for the PicoGK exporter, remade by every build
+results/rocket_export/*.bin

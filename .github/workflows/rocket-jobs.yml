@@ -79,6 +79,7 @@ jobs:
           git diff --cached --name-only --diff-filter=d -z | xargs -0 -r cp --parents -t out
           mkdir -p stl
           find out -type f -name "*.stl" -exec mv {} stl/ \;
+          find out -type f -name "*_sector*.bin" -delete -o -type f -name "*_full.bin" -delete  # tables for PicoGK, remade by the build
           find out -type f -size +20M -print -delete
       - uses: actions/upload-artifact@v4
         if: always()
