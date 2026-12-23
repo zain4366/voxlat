@@ -1,3 +1,7 @@
+import json
+import re
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -48,6 +52,19 @@ def test_walls_are_solid_and_ports_open(field):
 
 def test_ring_radius():
     assert ring_radius(0.5, 22.0, 5e4) == pytest.approx(1e3 * np.sqrt(0.125 / (22 * np.sqrt(1e5 / 22)) / np.pi))
+
+
+def test_csharp_reads_only_keys_that_python_writes(field, tmp_path):
+    import voxlat.export
+
+    doc = json.loads(field.write(tmp_path / "f").read_text(encoding="utf-8"))
+    src = (Path(voxlat.export.__file__).parent / "dotnet/VoxLat.Export.Core/RocketField.cs").read_text(encoding="utf-8")
+    ring = {k for g in doc["rings"] for k in g}
+    options = set(re.findall(r'\b[oO](?:\.GetProperty)?\("([^"]+)"\)', src))
+    ring_keys = set(re.findall(r'\bg\.GetProperty\("([^"]+)"\)', src))
+    top = set(re.findall(r'\bj\.GetProperty\("([^"]+)"\)', src)) | set(re.findall(r'\bD\("([^"]+)"\)', src))
+    assert options and ring_keys and top
+    assert options <= set(doc["options"]) and ring_keys <= ring and top <= set(doc)
 
 
 @pytest.mark.skipif(_probe_exe() is None, reason="VoxLat.Export.Probe is not built")

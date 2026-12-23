@@ -426,7 +426,8 @@ def test_csharp_reads_only_keys_that_python_writes():
     for path in (BEST, RINGS_KNEE):
         walk(build_export_config(load_design(path), ExportOptions(sector_center_deg=0.0)))
         walk(json.loads(path.read_text()))
-    src = "".join(p.read_text() for p in (DOTNET / "VoxLat.Export.Core").glob("*.cs"))
+    # RocketField.cs reads the rocket file format: same check in test_rocket_export.py
+    src = "".join(p.read_text() for p in (DOTNET / "VoxLat.Export.Core").glob("*.cs") if p.name != "RocketField.cs")
     used = set(re.findall(r'GetProperty\("([^"]+)"\)', src)) | set(re.findall(r'TryGetProperty\("([^"]+)"', src))
     missing = sorted(u for u in used if u not in keys)
     assert not missing, f"C# reads keys Python does not write: {missing}"
