@@ -19,7 +19,7 @@ from typing import Any
 import numpy as np
 
 from voxlat.geometry.tpms import level_set, threshold_from_table
-from voxlat.rocket.cfd import MESH_VARIANTS, CellCase, _foam, wall_layers
+from voxlat.rocket.cfd import _SCHEMES, _SOLUTION, MESH_VARIANTS, CellCase, _foam, wall_layers
 from voxlat.rocket.periodic_mesh import HexMesh, build_mesh, split_regions
 
 __all__ = ["SectorCase", "planar_model", "read_sector", "sector_from_design", "sector_mesh", "write_sector"]
@@ -150,14 +150,36 @@ set -e
 cd "$(dirname "$0")"
 NP=${1:-4}
 for r in fluid solid; do checkMesh -region $r > log.checkMesh_$r 2>&1 || true; done
+# flow with constant properties on the fluid mesh first: the enthalpy contains p / rho, so the pressure peaks of a uniform start
+# would spoil the temperature
+mkdir -p precursor/constant; cp -r constant/fluid/polyMesh precursor/constant/; sed -i 's/mappedWall/wall/' precursor/constant/polyMesh/boundary
+decomposePar -force -case precursor > log.precursor_decompose 2>&1
+mpirun --oversubscribe -np $NP simpleFoam -parallel -case precursor < /dev/null > log.precursor 2>&1
+reconstructPar -latestTime -case precursor > log.precursor_reconstruct 2>&1
+last=$(foamListTimes -case precursor -latestTime | tail -n 1)
+bash take_field.sh precursor/$last/p 0/fluid/p_rgh $(cat precursor/density) PREF
+for f in U k omega nut; do bash take_field.sh precursor/$last/$f 0/fluid/$f; done
 decomposePar -allRegions -force > log.decompose 2>&1
-# start from a uniform flow with first-order schemes and strong damping, then the real settings
+# first-order schemes and strong damping, then the real settings
 swap() { for f in controlDict fluid/fvSchemes fluid/fvSolution; do cp "$1/$f" "system/$f"; done; }
 mkdir -p final/fluid; for f in controlDict fluid/fvSchemes fluid/fvSolution; do cp "system/$f" "final/$f"; done
 swap start
 mpirun --oversubscribe -np $NP chtMultiRegionSimpleFoam -parallel < /dev/null > log.start 2>&1
 swap final
 mpirun --oversubscribe -np $NP chtMultiRegionSimpleFoam -parallel < /dev/null > log.flow 2>&1
+""".replace("PREF", f"{P_REF:g}")
+_TAKE = r"""#!/bin/bash
+# usage: bash take_field.sh SOURCE TARGET [factor offset]: cell values of SOURCE (ascii) into TARGET, which keeps its header and boundary
+awk -v a="${3:-1}" -v b="${4:-0}" -v scale="$#" '
+  FNR == NR { if (/^internalField/) on = 1
+              if (on) { if (scale > 2 && inside && $1 != ")") $0 = sprintf("%.10g", $1 * a + b)
+                        if ($1 == "(") inside = 1
+                        if ($1 == ")") inside = 0
+                        text = text $0 "\n"; if (/;[ \t]*$/) on = 0 }
+              next }
+  /^internalField/ { printf "%s", text; next }
+  { print }' "$1" "$2" > "$2.new"
+mv "$2.new" "$2"
 """
 
 
@@ -307,17 +329,32 @@ relaxationFactors { equations { h 0.95; } }""")
           "wet.*": couple("solidThermo", th), "(lattice_end|solid_end)": "type zeroGradient;"})
     field("solid", "p", "[1 -1 -2 0 0 0 0]", f"{P_REF:g}", {"(gas_side|wet.*|lattice_end|solid_end)": f"type calculated; value uniform {P_REF:g};"})
     put("run.sh", _RUN)
+    put("take_field.sh", _TAKE)
+    # constant-property flow for the start
+    nu = float(fluid.wall(tb, case.pressure)["viscosity"]) / rho_in
+    put("precursor/density", f"{rho_in:.8g}\n")
+    dictionary("precursor/constant/transportProperties", f"transportModel Newtonian; nu {nu:.8g};")
+    dictionary("precursor/constant/turbulenceProperties", "simulationType RAS; RAS { RASModel kOmegaSST; turbulence on; printCoeffs off; }")
+    dictionary("precursor/system/decomposeParDict", "numberOfSubdomains 4; method scotch;")
+    extremes = "extremes {{ type fieldMinMax; libs (fieldFunctionObjects); {} mode magnitude; fields ({}); log true; executeControl timeStep; writeControl timeStep; }}"
+    dictionary("precursor/system/controlDict", f"""
+application simpleFoam; startFrom startTime; startTime 0; stopAt endTime; endTime 300; deltaT 1; writeControl timeStep; writeInterval 300; purgeWrite 1;
+writeFormat ascii; writePrecision 10; timeFormat general; runTimeModifiable false; functions {{ {extremes.format("", "U p")} }}""")
+    first_order = lambda v: v.replace("linearUpwind grad(U)", "upwind").replace("linearUpwind grad(h)", "upwind").replace("limitedLinear 1", "upwind")  # noqa: E731
+    dictionary("precursor/system/fvSchemes", first_order(_SCHEMES.replace("DDT", "steadyState").replace("BOUNDED", "bounded")))
+    dictionary("precursor/system/fvSolution", _SOLUTION.replace("CONSISTENT", "no").replace("RELAX", 'relaxationFactors { fields { p 0.2; } equations { U 0.5; "(k|omega)" 0.5; } }'))
+    for name in ("U", "k", "omega", "nut"):
+        put(f"precursor/0/{name}", (root / "0/fluid" / name).read_text(encoding="utf-8"))
+    put("precursor/0/p", _foam("volScalarField", "p", "dimensions [0 2 -2 0 0 0 0];\ninternalField uniform 0;\nboundaryField\n{\n"
+        f'    "per_.*" {{ type cyclic; }}\n    outlet {{ type fixedValue; value uniform 0; }}\n    "(inlet|{wall[1:-1]})" {{ type zeroGradient; }}\n}}'))
     # start phase
     begin = min(300, case.iterations // 3)
     (root / "start" / "fluid").mkdir(parents=True, exist_ok=True)
     dictionary("start/controlDict", f"""
 application chtMultiRegionSimpleFoam; startFrom latestTime; startTime 0; stopAt endTime; endTime {begin}; deltaT 1;
-writeControl timeStep; writeInterval {begin}; purgeWrite 1; writeFormat binary; writePrecision 10; timeFormat general; runTimeModifiable false;""")
-    text = (root / "system/fluid/fvSchemes").read_text(encoding="utf-8")
-    for old, new in (("bounded Gauss linearUpwind grad(U)", "bounded Gauss upwind"), ("bounded Gauss linearUpwind grad(h)", "bounded Gauss upwind"),
-                     ("bounded Gauss limitedLinear 1", "bounded Gauss upwind")):
-        text = text.replace(old, new)
-    put("start/fluid/fvSchemes", text)
+writeControl timeStep; writeInterval {begin}; purgeWrite 1; writeFormat binary; writePrecision 10; timeFormat general; runTimeModifiable false;
+functions {{ {extremes.format("region fluid;", "U p_rgh T")} }}""")
+    put("start/fluid/fvSchemes", first_order((root / "system/fluid/fvSchemes").read_text(encoding="utf-8")))
     text = (root / "system/fluid/fvSolution").read_text(encoding="utf-8")
     i = text.index("relaxationFactors")
     put("start/fluid/fvSolution", text[:i] + 'relaxationFactors { fields { rho 0.05; p_rgh 0.1; } equations { U 0.3; h 0.2; "(k|omega)" 0.3; } }\n')
