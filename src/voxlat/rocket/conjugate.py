@@ -1,0 +1,344 @@
+"""Conjugate CFD of the jacket at the throat against the homogenized model (Task R10).
+
+A flat sector of the jacket with the local design values: ``cells`` lattice cells along the flow, one across, the gap height
+N L, the liner plate below, heated by the hot gas (coefficient and driving temperature of the 1D model at the throat). The coolant
+enters with the local bulk state; its properties come from the CoolProp table at the local pressure. Solver:
+chtMultiRegionSimpleFoam, k-omega SST with resolved walls. The mesh is that of ``periodic_mesh`` with ``liner``, cut open along z.
+
+``planar_model`` marches the closures of the jacket model through the same flat sector, so both see the same conditions.
+Left out in both: wall curvature, grading along the flow, the change of the gas-side coefficient along the sector.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from voxlat.geometry.tpms import level_set, threshold_from_table
+from voxlat.rocket.cfd import CellCase, _foam, wall_layers
+from voxlat.rocket.periodic_mesh import HexMesh, build_mesh, split_regions
+
+__all__ = ["SectorCase", "planar_model", "read_sector", "sector_from_design", "sector_mesh", "write_sector"]
+
+P_REF = 1e5  # Pa, outlet pressure in the solver; density depends on temperature only
+
+
+@dataclass(frozen=True)
+class SectorCase:
+    """SI units. ``mass_flux`` is the pore mass flux of the 1D model (superficial value over 1 - rho)."""
+
+    w: float
+    rho: float
+    cell_size: float
+    gap: float
+    liner_thickness: float
+    conductivity: float
+    pressure: float
+    temperature: float  # coolant inlet, bulk
+    mass_flux: float
+    gas_coefficient: float
+    gas_temperature: float
+    cells: int = 6
+    base: int = 32
+    phase: float = 0.0
+    iterations: int = 3000
+    average: int = 1000
+    fluid: str = "Methane"
+
+    @property
+    def n_across(self) -> float:
+        return self.gap / self.cell_size
+
+    @property
+    def hydraulic_diameter(self) -> float:
+        from voxlat.rocket.closures import surface_area
+
+        return 4 * (1 - self.rho) / float(surface_area(self.rho, self.w)) * self.cell_size
+
+
+def sector_from_design(path: str | Path, x: float = 0.0, **options: Any) -> SectorCase:
+    """Local state of a stored lattice design at the axial position ``x`` (m, throat = 0), from the 1D jacket model."""
+    from voxlat.rocket.lattice_jacket import LatticeJacket
+    from voxlat.rocket.optimize import FAMILIES
+
+    d = json.loads(Path(path).read_text(encoding="utf-8"))
+    model = LatticeJacket()
+    r = model.evaluate(FAMILIES[d["family"]].design(np.array(d["x_unit"])))
+    i = int(np.abs(r.x - x).argmin())
+    li = model.cfg.liner
+    t_gas = float(model.gas.driving_temperature[i])
+    q_hot = float(r.heat_flux[i])
+    return SectorCase(
+        w=float(r.fields["w"][i]), rho=float(r.fields["rho"][i]), cell_size=float(r.fields["cell_size"][i]), gap=float(r.fields["gap"][i]),
+        liner_thickness=li.thickness, conductivity=li.conductivity, pressure=float(r.coolant_pressure[i]), temperature=float(r.coolant_temperature[i]),
+        mass_flux=float(r.pore_mass_flux[i]), gas_coefficient=q_hot / (t_gas - float(r.hot_wall_temperature[i])), gas_temperature=t_gas,
+        fluid=model.cfg.coolant.fluid, **options)
+
+
+def planar_model(case: SectorCase, *, closure: Any = None, gap: Any = None, steps_per_cell: int = 8) -> dict[str, np.ndarray]:
+    """Homogenized flat sector: same relations as ``LatticeJacket``, marched along the flow."""
+    from scipy.optimize import brentq
+
+    from voxlat.rocket.closures import GapCorrection, TurbulentClosure
+    from voxlat.rocket.fluid import coolant
+    from voxlat.rocket.lattice_jacket import JacketOptions, lattice_properties
+    from voxlat.rocket.regen1d import property_factor
+
+    closure, gap, ex = closure or TurbulentClosure.load(), gap or GapCorrection.load(), JacketOptions().exponents
+    fluid, dh, phi, n = coolant(case.fluid), case.hydraulic_diameter, 1 - case.rho, case.n_across
+    a_sf, k_solid = 4 * phi / dh, float(lattice_properties(case.rho, case.w)["k"]) * case.conductivity
+    G, resist = case.mass_flux, case.liner_thickness / case.conductivity
+    dz = case.cell_size / steps_per_cell
+    h, p = float(fluid.enthalpy(case.temperature, case.pressure)), case.pressure
+    rows = []
+    for i in range(case.cells * steps_per_cell + 1):
+        b = fluid.bulk(h, p)
+        re = G * dh / b["viscosity"]
+        f = float(closure.friction(re, case.rho, case.w) * gap.factor("friction", n, re, case.rho, case.w))
+        nu = closure.nusselt(re, b["prandtl"], case.rho, case.w) * gap.factor("nusselt", n, re, case.rho, case.w)
+        h0, tb = float(nu * b["conductivity"] / dh), float(b["temperature"])
+        r_disp = case.gap / (3 * (gap.dispersion * G * b["cp"] * dh + b["conductivity"]))
+
+        def flux(tw: float) -> float:
+            h_w = gap.wall_ratio * h0 * property_factor(b, fluid.wall(tw, p), ex)  # noqa: B023
+            mean = tb + 0.6 * (tw - tb)  # noqa: B023
+            for _ in range(4):
+                h_s = h0 * property_factor(b, fluid.wall(mean, p), ex)  # noqa: B023
+                mh = np.sqrt(h_s * a_sf / k_solid) * case.gap
+                eta = np.tanh(mh) / mh
+                mean = tb + eta * (tw - tb)  # noqa: B023
+            return float((tw - tb) / (1 / (phi * h_w + h_s * a_sf * case.gap * eta) + r_disp))  # noqa: B023
+
+        tw = brentq(lambda v: flux(v) - case.gas_coefficient * (case.gas_temperature - v - flux(v) * resist), tb + 0.01, 1190.0)
+        q = flux(tw)
+        rows.append([i * dz, tw + q * resist, tw, q, tb, p, float(re), f])
+        v_old = G / float(b["density"])
+        h += q * dz / (G * phi * case.gap)
+        dp = f * G**2 / (2 * float(b["density"]) * dh) * dz
+        p -= dp + G * (G / float(fluid.bulk(h, p - dp)["density"]) - v_old)
+    return dict(zip(("z", "hot_wall", "cold_wall", "heat_flux", "bulk", "pressure", "reynolds", "friction"), np.array(rows).T, strict=True))
+
+
+def sector_mesh(case: SectorCase, *, verbose: bool = False) -> HexMesh:
+    """Fluid, lattice and plate in units of the cell size."""
+    from voxlat.rocket.fluid import coolant
+
+    b = coolant(case.fluid).bulk(coolant(case.fluid).enthalpy(case.temperature, case.pressure), case.pressure)
+    re = case.mass_flux * case.hydraulic_diameter / float(b["viscosity"])
+    layers = wall_layers(CellCase("sector", w=case.w, rho=case.rho, reynolds=(re,), base=case.base, n_across=case.n_across), case.hydraulic_diameter / case.cell_size)
+    c = float(threshold_from_table(case.w, case.rho))
+    plate = np.linspace(0, case.liner_thickness / case.cell_size, max(4, round(0.5 * case.base * case.liner_thickness / case.cell_size)))
+    return build_mesh(lambda p: level_set(p[:, 0] + case.phase, p[:, 1], p[:, 2], case.w) - c, n=case.base, layers=layers, height=case.n_across,
+                      length=case.cells, liner=plate, verbose=verbose)
+
+
+_RUN = r"""#!/bin/bash
+# usage: bash run.sh [processes]
+set -e
+cd "$(dirname "$0")"
+NP=${1:-4}
+for r in fluid solid; do checkMesh -region $r > log.checkMesh_$r 2>&1 || true; done
+decomposePar -allRegions -force > log.decompose 2>&1
+mpirun --oversubscribe -np $NP chtMultiRegionSimpleFoam -parallel < /dev/null > log.flow 2>&1
+"""
+
+
+def write_sector(case: SectorCase, folder: str | Path) -> dict[str, Any]:
+    """Complete case; run it with ``bash run.sh``."""
+    from voxlat.rocket.fluid import coolant
+
+    root = Path(folder)
+
+    def put(path: str, text: str) -> None:
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        (root / path).write_text(text, encoding="utf-8", newline="\n")
+
+    def dictionary(path: str, body: str) -> None:
+        put(path, _foam("dictionary", path.rsplit("/", 1)[-1], body))
+
+    mesh = sector_mesh(case, verbose=True)
+    quality = mesh.quality()
+    if quality["bad_pyramids"]:
+        raise RuntimeError(f"invalid cells: {quality}")
+    parts = split_regions(mesh, case.cell_size)
+    for name, m in parts.items():
+        m.write(root, name)
+    fluid = coolant(case.fluid)
+    dh, phi = case.hydraulic_diameter, 1 - case.rho
+    g = parts["fluid"].geometry()
+    inlet = next(p for p in parts["fluid"].patches if p["name"] == "inlet")
+    open_area = -float(g["area"][inlet["start"]:inlet["start"] + inlet["n"], 2].sum())
+    flow = case.mass_flux * phi * case.gap * case.cell_size  # kg/s through the sector
+    rho_in = float(fluid.wall(case.temperature, case.pressure)["density"])
+    u_in = flow / (rho_in * open_area)
+    model = planar_model(case)
+    info = {"case": asdict(case), "dh": dh, "open_area": open_area, "mass_flow": flow, "inlet_velocity": u_in, "mesh": {**mesh.info, **quality},
+            "cells": {n: m.n_cells for n, m in parts.items()}, "model": {k: v.tolist() for k, v in model.items()}}
+    put("case.json", json.dumps(info, indent=1, default=float))
+
+    # properties at the local pressure
+    t = np.unique(np.concatenate([np.linspace(101, 180, 30), np.linspace(180, 300, 80), np.linspace(300, 1199, 60)]))
+    q = fluid.wall(t, np.full_like(t, case.pressure))
+    table = lambda key: "( " + " ".join(f"({a:.6g} {b:.8g})" for a, b in zip(t, q[key], strict=True)) + " )"  # noqa: E731
+    dictionary("constant/fluid/thermophysicalProperties", f"""
+thermoType {{ type heRhoThermo; mixture pureMixture; transport tabulated; thermo hTabulated; equationOfState icoTabulated; specie specie; energy sensibleEnthalpy; }}
+mixture
+{{
+    specie {{ nMoles 1; molWeight 16.04; }}
+    equationOfState {{ rho {table('density')}; }}
+    thermodynamics {{ Hf 0; Sf 0; Cp {table('cp')}; }}
+    transport {{ mu {table('viscosity')}; kappa {table('conductivity')}; }}
+}}""")
+    dictionary("constant/solid/thermophysicalProperties", f"""
+thermoType {{ type heSolidThermo; mixture pureMixture; transport constIso; thermo hConst; equationOfState rhoConst; specie specie; energy sensibleEnthalpy; }}
+mixture {{ specie {{ nMoles 1; molWeight 63.5; }} equationOfState {{ rho 8900; }} thermodynamics {{ Hf 0; Cp 390; }} transport {{ kappa {case.conductivity:.6g}; }} }}""")
+    dictionary("constant/fluid/turbulenceProperties", "simulationType RAS; RAS { RASModel kOmegaSST; turbulence on; printCoeffs off; }")
+    for r in ("fluid", "solid"):
+        dictionary(f"constant/{r}/radiationProperties", "radiation off; radiationModel none;")
+    put("constant/regionProperties", _foam("dictionary", "regionProperties", "regions ( fluid (fluid) solid (solid) );"))
+    put("constant/g", _foam("uniformDimensionedVectorField", "g", "dimensions [0 1 -2 0 0 0 0]; value (0 0 0);"))
+    put("constant/fluid/g", _foam("uniformDimensionedVectorField", "g", "dimensions [0 1 -2 0 0 0 0]; value (0 0 0);"))
+
+    planes = {"p_first": 1.0, "p_last": case.cells - 1.0}
+    dictionary("system/controlDict", f"""
+application chtMultiRegionSimpleFoam; startFrom latestTime; startTime 0; stopAt endTime; endTime {case.iterations}; deltaT 1;
+writeControl timeStep; writeInterval {case.iterations}; purgeWrite 1; writeFormat binary; writePrecision 10; timeFormat general; runTimeModifiable false;
+functions
+{{
+    mean_solid {{ type fieldAverage; libs (fieldFunctionObjects); region solid; writeControl writeTime; timeStart {case.iterations - case.average};
+        fields ( T {{ mean on; prime2Mean off; base time; }} ); }}
+    mean_fluid {{ type fieldAverage; libs (fieldFunctionObjects); region fluid; writeControl writeTime; timeStart {case.iterations - case.average};
+        fields ( T {{ mean on; prime2Mean off; base time; }} U {{ mean on; prime2Mean off; base time; }} ); }}
+    hot_side {{ type surfaces; libs (sampling); region solid; writeControl onEnd; surfaceFormat raw; fields (T TMean);
+        surfaces {{ gas_side {{ type patch; patches (gas_side); interpolate false; }} lattice_end {{ type patch; patches (lattice_end); interpolate false; }} }} }}
+    slice_fluid {{ type surfaces; libs (sampling); region fluid; writeControl onEnd; surfaceFormat raw; fields (TMean UMean);
+        surfaces {{ mid {{ type cuttingPlane; planeType pointAndNormal; pointAndNormalDict {{ point (0 {0.25 * case.cell_size:.8g} 0); normal (0 1 0); }} interpolate false; }} }} }}
+    slice_solid {{ type surfaces; libs (sampling); region solid; writeControl onEnd; surfaceFormat raw; fields (TMean);
+        surfaces {{ mid {{ type cuttingPlane; planeType pointAndNormal; pointAndNormalDict {{ point (0 {0.25 * case.cell_size:.8g} 0); normal (0 1 0); }} interpolate false; }} }} }}
+    {' '.join(f'''{name} {{ type surfaceFieldValue; libs (fieldFunctionObjects); region fluid; regionType sampledSurface; name {name}; writeFields false; log false;
+        sampledSurfaceDict {{ type cuttingPlane; planeType pointAndNormal; pointAndNormalDict {{ point (0 0 {z * case.cell_size:.8g}); normal (0 0 1); }} interpolate false; }}
+        operation areaAverage; fields (p_rgh); executeControl timeStep; executeInterval 10; writeControl timeStep; writeInterval 10; }}''' for name, z in planes.items())}
+    out_flow {{ type surfaceFieldValue; libs (fieldFunctionObjects); region fluid; regionType patch; name outlet; writeFields false; log false; operation sum; fields (phi);
+        executeControl timeStep; executeInterval 10; writeControl timeStep; writeInterval 10; }}
+    out_temperature {{ type surfaceFieldValue; libs (fieldFunctionObjects); region fluid; regionType patch; name outlet; writeFields false; log false; operation weightedAverage;
+        weightField phi; fields (T h); executeControl timeStep; executeInterval 10; writeControl timeStep; writeInterval 10; }}
+    hot_mean {{ type surfaceFieldValue; libs (fieldFunctionObjects); region solid; regionType patch; name gas_side; writeFields false; log false; operation areaAverage; fields (T);
+        executeControl timeStep; executeInterval 10; writeControl timeStep; writeInterval 10; }}
+}}""")
+    for r in ("", "fluid/", "solid/"):
+        dictionary(f"system/{r}decomposeParDict", "numberOfSubdomains 4; method scotch;")
+    dictionary("system/fvSchemes", "ddtSchemes {} gradSchemes {} divSchemes {} laplacianSchemes {} interpolationSchemes {} snGradSchemes {}")
+    dictionary("system/fvSolution", "")
+    dictionary("system/fluid/fvSchemes", """
+ddtSchemes { default steadyState; }
+gradSchemes { default cellLimited Gauss linear 1; grad(p_rgh) Gauss linear; }
+divSchemes
+{
+    default none;
+    div(phi,U) bounded Gauss linearUpwind grad(U);
+    div(phi,K) bounded Gauss linear;
+    div(phi,h) bounded Gauss linearUpwind grad(h);
+    div(phi,k) bounded Gauss limitedLinear 1;
+    div(phi,omega) bounded Gauss limitedLinear 1;
+    div(((rho*nuEff)*dev2(T(grad(U))))) Gauss linear;
+}
+laplacianSchemes { default Gauss linear limited corrected 0.5; }
+interpolationSchemes { default linear; }
+snGradSchemes { default limited corrected 0.5; }
+wallDist { method meshWave; }""")
+    rho = q["density"]
+    dictionary("system/fluid/fvSolution", f"""
+solvers
+{{
+    "rho.*" {{ solver PCG; preconditioner DIC; tolerance 1e-9; relTol 0; }}
+    p_rgh {{ solver GAMG; smoother GaussSeidel; tolerance 1e-9; relTol 0.02; }}
+    "(U|h|k|omega)" {{ solver PBiCGStab; preconditioner DILU; tolerance 1e-10; relTol 0.02; }}
+}}
+SIMPLE {{ momentumPredictor yes; nNonOrthogonalCorrectors 1; pRefCell 0; pRefValue {P_REF:g}; rhoMin {0.5 * rho.min():.5g}; rhoMax {1.2 * rho.max():.5g}; }}
+relaxationFactors {{ fields {{ rho 0.5; p_rgh 0.3; }} equations {{ U 0.6; h 0.6; "(k|omega)" 0.5; }} }}""")
+    dictionary("system/solid/fvSchemes", """
+ddtSchemes { default steadyState; } gradSchemes { default Gauss linear; } divSchemes { default none; }
+laplacianSchemes { default Gauss linear limited corrected 0.5; } interpolationSchemes { default linear; } snGradSchemes { default limited corrected 0.5; }""")
+    dictionary("system/solid/fvSolution", """
+solvers { h { solver PCG; preconditioner DIC; tolerance 1e-10; relTol 0.01; } }
+SIMPLE { nNonOrthogonalCorrectors 1; }
+relaxationFactors { equations { h 0.95; } }""")
+    dictionary("system/fluid/fvOptions", f"limit {{ type limitTemperature; active yes; selectionMode all; min {t[0] + 1:g}; max {t[-1] - 1:g}; }}")
+
+    def field(region: str, name: str, dims: str, value: str, patches: dict[str, str], kind: str = "volScalarField") -> None:
+        body = "\n".join(f'    "{p}" {{ {e} }}' for p, e in patches.items())
+        put(f"0/{region}/{name}", _foam(kind, name, f"dimensions {dims};\ninternalField uniform {value};\nboundaryField\n{{\n    \"per_.*\" {{ type cyclic; }}\n{body}\n}}"))
+
+    k0 = 0.02 * u_in**2
+    om0 = np.sqrt(k0) / (0.09**0.25 * 0.07 * dh)
+    tb, th = case.temperature, float(model["cold_wall"].mean())
+    couple = lambda method, v: f"type compressible::turbulentTemperatureRadCoupledMixed; Tnbr T; kappaMethod {method}; value uniform {v:.6g};"  # noqa: E731
+    wall = "(wet.*|cut|cold)"
+    field("fluid", "U", "[0 1 -1 0 0 0 0]", f"(0 0 {u_in:.6g})", {"inlet": f"type fixedValue; value uniform (0 0 {u_in:.8g});",
+          "outlet": "type pressureInletOutletVelocity; value uniform (0 0 0);", wall: "type noSlip;"}, "volVectorField")
+    field("fluid", "p_rgh", "[1 -1 -2 0 0 0 0]", f"{P_REF:g}", {"outlet": f"type fixedValue; value uniform {P_REF:g};", f"(inlet|{wall[1:-1]})": f"type fixedFluxPressure; value uniform {P_REF:g};"})
+    field("fluid", "p", "[1 -1 -2 0 0 0 0]", f"{P_REF:g}", {f"(inlet|outlet|{wall[1:-1]})": f"type calculated; value uniform {P_REF:g};"})
+    field("fluid", "T", "[0 0 0 1 0 0 0]", f"{tb:.6g}", {"inlet": f"type fixedValue; value uniform {tb:.6g};", "outlet": f"type inletOutlet; inletValue uniform {tb:.6g}; value uniform {tb:.6g};",
+          "wet.*": couple("fluidThermo", tb), "(cut|cold)": "type zeroGradient;"})
+    field("fluid", "k", "[0 2 -2 0 0 0 0]", f"{k0:.6g}", {"inlet": f"type fixedValue; value uniform {k0:.6g};", "outlet": f"type inletOutlet; inletValue uniform {k0:.6g}; value uniform {k0:.6g};",
+          wall: f"type kqRWallFunction; value uniform {k0:.6g};"})
+    field("fluid", "omega", "[0 0 -1 0 0 0 0]", f"{om0:.6g}", {"inlet": f"type fixedValue; value uniform {om0:.6g};", "outlet": f"type inletOutlet; inletValue uniform {om0:.6g}; value uniform {om0:.6g};",
+          wall: f"type omegaWallFunction; blending tanh; value uniform {om0:.6g};"})
+    field("fluid", "nut", "[0 2 -1 0 0 0 0]", "0", {"(inlet|outlet)": "type calculated; value uniform 0;", wall: "type nutUSpaldingWallFunction; value uniform 0;"})
+    field("fluid", "alphat", "[1 -1 -1 0 0 0 0]", "0", {"(inlet|outlet)": "type calculated; value uniform 0;", wall: "type compressible::alphatJayatillekeWallFunction; Prt 0.85; value uniform 0;"})
+    field("solid", "T", "[0 0 0 1 0 0 0]", f"{th:.6g}", {
+          "gas_side": f"type externalWallHeatFluxTemperature; mode coefficient; h uniform {case.gas_coefficient:.8g}; Ta constant {case.gas_temperature:.8g}; kappaMethod solidThermo; value uniform {th:.6g};",
+          "wet.*": couple("solidThermo", th), "(lattice_end|solid_end)": "type zeroGradient;"})
+    field("solid", "p", "[1 -1 -2 0 0 0 0]", f"{P_REF:g}", {".*": f"type calculated; value uniform {P_REF:g};"})
+    put("run.sh", _RUN)
+    return info
+
+
+def _raw(root: Path, name: str, contains: str) -> np.ndarray | None:
+    files = sorted(p for p in (root / "postProcessing" / name).rglob("*.raw") if contains in p.name)
+    return np.loadtxt(files[-1], ndmin=2) if files else None
+
+
+def read_sector(folder: str | Path) -> dict[str, Any]:
+    """Hot-wall temperature, heat flux and pressure loss per lattice cell along the flow, next to the planar model."""
+    root = Path(folder)
+    info = json.loads((root / "case.json").read_text(encoding="utf-8"))
+    c, model = info["case"], {k: np.array(v) for k, v in info["model"].items()}
+    L, n = c["cell_size"], c["cells"]
+    out: dict[str, Any] = {k: info[k] for k in ("case", "cells", "mesh", "mass_flow", "inlet_velocity", "dh")}
+
+    def series(name: str) -> np.ndarray | None:
+        files = sorted((root / "postProcessing" / name).rglob("*.dat"))
+        if not files:
+            return None
+        rows = [q.replace("(", " ").replace(")", " ").split() for q in files[-1].read_text(errors="replace").splitlines() if q.strip() and not q.startswith("#")]
+        return np.array([[float(v) for v in q] for q in rows]) if rows else None
+
+    s = _raw(root, "hot_side", "TMean_gas_side")
+    if s is None:
+        s = _raw(root, "hot_side", "gas_side")
+    if s is not None:
+        cell = np.clip((s[:, 2] / L).astype(int), 0, n - 1)
+        q = c["gas_coefficient"] * (c["gas_temperature"] - s[:, 3])
+        mid = (np.arange(n) + 0.5) * L
+        out["per_cell"] = [{"cell": i + 1, "hot_wall_mean": float(s[cell == i, 3].mean()), "hot_wall_max": float(s[cell == i, 3].max()), "heat_flux": float(q[cell == i].mean()),
+                            "model_hot_wall": float(np.interp(mid[i], model["z"], model["hot_wall"])), "model_heat_flux": float(np.interp(mid[i], model["z"], model["heat_flux"]))}
+                           for i in range(n)]
+    first, last = series("p_first"), series("p_last")
+    if first is not None and last is not None:
+        k = first[:, 0] > first[-1, 0] - c["average"]
+        dp = first[k, 1] - last[k, 1]
+        m = np.interp([L, (n - 1) * L], model["z"], model["pressure"])
+        out["pressure_loss"] = {"cfd": float(dp.mean()), "std": float(dp.std()), "model": float(m[0] - m[1])}
+    for name, key in (("hot_mean", "hot_wall_history"), ("out_temperature", "outlet_history"), ("out_flow", "outflow_history")):
+        v = series(name)
+        if v is not None:
+            out[key] = v[:: max(1, len(v) // 60)].round(4).tolist()
+    for r in ("fluid", "solid"):
+        log = root / f"log.checkMesh_{r}"
+        out[f"mesh_ok_{r}"] = log.exists() and "Mesh OK" in log.read_text(errors="replace")
+    return out
