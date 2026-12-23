@@ -1,0 +1,284 @@
+[[0.841 0.805 0.772 0.738 0.706 0.675 0.645 0.615 0.586]
+ [0.841 0.805 0.771 0.738 0.706 0.675 0.644 0.615 0.586]
+ [0.84  0.805 0.771 0.738 0.706 0.674 0.644 0.614 0.584]
+ [0.841 0.805 0.771 0.738 0.705 0.673 0.643 0.613 0.583]
+ [0.843 0.806 0.771 0.737 0.704 0.673 0.641 0.611 0.581]
+ [0.844 0.806 0.771 0.737 0.703 0.671 0.639 0.607 0.576]
+ [0.852 0.809 0.772 0.736 0.702 0.668 0.635 0.602 0.568]
+ [0.855 0.82  0.773 0.735 0.7   0.664 0.629 0.595 0.557]
+ [0.857 0.824 0.789 0.734 0.696 0.659 0.622 0.583 0.54 ]
+ [0.858 0.826 0.793 0.757 0.694 0.65  0.61  0.566 0.503]
+ [0.859 0.827 0.796 0.762 0.712 0.662 0.588 0.523 0.45 ]
+ [0.86  0.828 0.797 0.759 0.716 0.664 0.606 0.537 0.437]
+ [0.86  0.828 0.796 0.753 0.708 0.662 0.616 0.564 0.499]
+ [0.859 0.827 0.787 0.744 0.704 0.664 0.624 0.579 0.53 ]
+ [0.858 0.821 0.779 0.74  0.703 0.666 0.629 0.59  0.548]
+ [0.856 0.814 0.775 0.738 0.703 0.668 0.632 0.596 0.559]
+ [0.849 0.81  0.773 0.738 0.702 0.668 0.635 0.602 0.567]
+ [0.846 0.808 0.772 0.736 0.703 0.669 0.637 0.604 0.571]
+ [0.845 0.807 0.771 0.736 0.703 0.669 0.638 0.606 0.573]
+ [0.844 0.807 0.771 0.737 0.703 0.67  0.638 0.607 0.575]
+ [0.842 0.804 0.772 0.737 0.704 0.671 0.638 0.606 0.575]] {'other_direction': 0.0, 'grid': 0.04662816633435374}
+{
+ "f": {
+  "c": [
+   0.604013357738924,
+   -0.23568245775370023,
+   -4.81574504810954,
+   -5.7783304252001395
+  ],
+  "n": [
+   -0.0963561808381804,
+   -0.07810924729991932
+  ]
+ },
+ "Nu": {
+  "c": [
+   4.932010267235264,
+   0.07288136980455406,
+   -1.1858999417149225,
+   -1.0692337182480944
+  ],
+  "n": [
+   0.7601242894413139,
+   -0.051682570012673304
+  ],
+  "m": 0.41679858143895526
+ },
+ "error": {
+  "f": {
+   "fit": {
+    "rms": 0.1741374837916124,
+    "max": 0.4492334035789609
+   },
+   "left_out": {
+    "rms": 0.21674825865254563,
+    "max": 0.5625174634945598
+   }
+  },
+  "Nu": {
+   "fit": {
+    "rms": 0.059119037757188145,
+    "max": 0.1993693154741235
+   },
+   "left_out": {
+    "rms": 0.06682768737778542,
+    "max": 0.21177648131816107
+   }
+  }
+ },
+ "against_interim": {
+  "f": [
+   0.5724283710186803,
+   1.423307019569474,
+   5.381376736994684
+  ],
+  "Nu": [
+   0.5026325854436305,
+   1.0842395311556365,
+   1.4499519008670696
+  ]
+ }
+}
+permeability
+  w 0.0 rho 0.25: 0.00804 (lit 0.00701)
+  w 0.0 rho 0.4: 0.00382 (lit 0.00377)
+  w 0.0 rho 0.55: 0.00168 (lit 0.00169)
+  w 0.5 rho 0.25: 0.00776 (lit 0.00569)
+  w 0.5 rho 0.4: 0.00297 (lit 0.00302)
+  w 0.5 rho 0.55: 0.00098 (lit 0.00134)
+  w 1.0 rho 0.25: 0.00519 (lit 0.00462)
+  w 1.0 rho 0.4: 0.00242 (lit 0.00242)
+  w 1.0 rho 0.55: 0.00104 (lit 0.00105)
+mesh {'base': 28, 're': 30000.0, 'pr': 0.7, 'cells': 94952, 'f': 1.467, 'Nu': 236.2565, 'f_vs_fine': np.float64(-0.0274), 'Nu_vs_fine': np.float64(-0.0287)}
+mesh {'base': 28, 're': 30000.0, 'pr': 1.5, 'cells': 94952, 'f': 1.467, 'Nu': 336.4877, 'f_vs_fine': np.float64(-0.0274), 'Nu_vs_fine': np.float64(-0.0287)}
+mesh {'base': 28, 're': 30000.0, 'pr': 3.0, 'cells': 94952, 'f': 1.467, 'Nu': 444.8303, 'f_vs_fine': np.float64(-0.0274), 'Nu_vs_fine': np.float64(-0.0288)}
+mesh {'base': 28, 're': 100000.0, 'pr': 0.7, 'cells': 94952, 'f': 1.4424, 'Nu': 591.3663, 'f_vs_fine': np.float64(0.0462), 'Nu_vs_fine': np.float64(-0.042)}
+mesh {'base': 28, 're': 100000.0, 'pr': 1.5, 'cells': 94952, 'f': 1.4424, 'Nu': 844.7151, 'f_vs_fine': np.float64(0.0462), 'Nu_vs_fine': np.float64(-0.042)}
+mesh {'base': 28, 're': 100000.0, 'pr': 3.0, 'cells': 94952, 'f': 1.4424, 'Nu': 1120.9704, 'f_vs_fine': np.float64(0.0462), 'Nu_vs_fine': np.float64(-0.041)}
+mesh {'base': 28, 're': 300000.0, 'pr': 0.7, 'cells': 94952, 'f': 1.1407, 'Nu': 1396.4695, 'f_vs_fine': np.float64(-0.0652), 'Nu_vs_fine': np.float64(-0.0416)}
+mesh {'base': 28, 're': 300000.0, 'pr': 1.5, 'cells': 94952, 'f': 1.1407, 'Nu': 2019.4528, 'f_vs_fine': np.float64(-0.0652), 'Nu_vs_fine': np.float64(-0.0335)}
+mesh {'base': 28, 're': 300000.0, 'pr': 3.0, 'cells': 94952, 'f': 1.1407, 'Nu': 2710.3432, 'f_vs_fine': np.float64(-0.0652), 'Nu_vs_fine': np.float64(-0.0266)}
+mesh {'base': 28, 're': 1.0, 'pr': 0.7, 'cells': 50600, 'f': 196.0626, 'Nu': 6.9836, 'f_vs_fine': np.float64(0.0064), 'Nu_vs_fine': np.float64(-0.0033)}
+mesh {'base': 28, 're': 1.0, 'pr': 1.5, 'cells': 50600, 'f': 196.0626, 'Nu': 6.9867, 'f_vs_fine': np.float64(0.0064), 'Nu_vs_fine': np.float64(-0.0031)}
+mesh {'base': 28, 're': 1.0, 'pr': 3.0, 'cells': 50600, 'f': 196.0626, 'Nu': 6.9955, 'f_vs_fine': np.float64(0.0064), 'Nu_vs_fine': np.float64(-0.0029)}
+mesh {'base': 28, 're': 100.0, 'pr': 0.7, 'cells': 50600, 'f': 3.8929, 'Nu': 7.2901, 'f_vs_fine': np.float64(0.0035), 'Nu_vs_fine': np.float64(-0.0205)}
+mesh {'base': 28, 're': 100.0, 'pr': 1.5, 'cells': 50600, 'f': 3.8929, 'Nu': 8.2162, 'f_vs_fine': np.float64(0.0035), 'Nu_vs_fine': np.float64(-0.0265)}
+mesh {'base': 28, 're': 100.0, 'pr': 3.0, 'cells': 50600, 'f': 3.8929, 'Nu': 9.5856, 'f_vs_fine': np.float64(0.0035), 'Nu_vs_fine': np.float64(-0.0322)}
+mesh {'base': 28, 're': 1000.0, 'pr': 0.7, 'cells': 50600, 'f': 2.4143, 'Nu': 24.2935, 'f_vs_fine': np.float64(-0.0541), 'Nu_vs_fine': np.float64(0.0205)}
+mesh {'base': 28, 're': 1000.0, 'pr': 1.5, 'cells': 50600, 'f': 2.4143, 'Nu': 33.7096, 'f_vs_fine': np.float64(-0.0541), 'Nu_vs_fine': np.float64(0.0175)}
+mesh {'base': 28, 're': 1000.0, 'pr': 3.0, 'cells': 50600, 'f': 2.4143, 'Nu': 45.027, 'f_vs_fine': np.float64(-0.0541), 'Nu_vs_fine': np.float64(0.0095)}
+mesh {'base': 28, 're': 3000.0, 'pr': 0.7, 'cells': 50600, 'f': 2.2137, 'Nu': 38.38, 'f_vs_fine': np.float64(0.0009), 'Nu_vs_fine': np.float64(-0.0244)}
+mesh {'base': 28, 're': 3000.0, 'pr': 1.5, 'cells': 50600, 'f': 2.2137, 'Nu': 55.15, 'f_vs_fine': np.float64(0.0009), 'Nu_vs_fine': np.float64(-0.0233)}
+mesh {'base': 28, 're': 3000.0, 'pr': 3.0, 'cells': 50600, 'f': 2.2137, 'Nu': 74.7029, 'f_vs_fine': np.float64(0.0009), 'Nu_vs_fine': np.float64(-0.0183)}
+mesh {'base': 28, 're': 10000.0, 'pr': 0.7, 'cells': 50600, 'f': 1.9119, 'Nu': 90.5864, 'f_vs_fine': np.float64(-0.04), 'Nu_vs_fine': np.float64(-0.0248)}
+mesh {'base': 28, 're': 10000.0, 'pr': 1.5, 'cells': 50600, 'f': 1.9119, 'Nu': 129.1408, 'f_vs_fine': np.float64(-0.04), 'Nu_vs_fine': np.float64(-0.0194)}
+mesh {'base': 28, 're': 10000.0, 'pr': 3.0, 'cells': 50600, 'f': 1.9119, 'Nu': 171.9231, 'f_vs_fine': np.float64(-0.04), 'Nu_vs_fine': np.float64(-0.0154)}
+mesh {'base': 32, 're': 30000.0, 'pr': 0.7, 'cells': 85492, 'f': 1.7491, 'Nu': 218.3371, 'f_vs_fine': np.float64(0.1597), 'Nu_vs_fine': np.float64(-0.1023)}
+mesh {'base': 32, 're': 30000.0, 'pr': 1.5, 'cells': 85492, 'f': 1.7491, 'Nu': 305.7321, 'f_vs_fine': np.float64(0.1597), 'Nu_vs_fine': np.float64(-0.1175)}
+mesh {'base': 32, 're': 30000.0, 'pr': 3.0, 'cells': 85492, 'f': 1.7491, 'Nu': 399.7738, 'f_vs_fine': np.float64(0.1597), 'Nu_vs_fine': np.float64(-0.1272)}
+mesh {'base': 40, 're': 30000.0, 'pr': 0.7, 'cells': 203120, 'f': 1.5023, 'Nu': 243.9024, 'f_vs_fine': np.float64(-0.0039), 'Nu_vs_fine': np.float64(0.0028)}
+mesh {'base': 40, 're': 30000.0, 'pr': 1.5, 'cells': 203120, 'f': 1.5023, 'Nu': 346.1174, 'f_vs_fine': np.float64(-0.0039), 'Nu_vs_fine': np.float64(-0.0009)}
+mesh {'base': 40, 're': 30000.0, 'pr': 3.0, 'cells': 203120, 'f': 1.5023, 'Nu': 456.2593, 'f_vs_fine': np.float64(-0.0039), 'Nu_vs_fine': np.float64(-0.0038)}
+mesh {'base': 40, 're': 100000.0, 'pr': 0.7, 'cells': 203120, 'f': 1.3368, 'Nu': 619.311, 'f_vs_fine': np.float64(-0.0305), 'Nu_vs_fine': np.float64(0.0033)}
+mesh {'base': 40, 're': 100000.0, 'pr': 1.5, 'cells': 203120, 'f': 1.3368, 'Nu': 881.7418, 'f_vs_fine': np.float64(-0.0305), 'Nu_vs_fine': np.float64(0.0)}
+mesh {'base': 40, 're': 100000.0, 'pr': 3.0, 'cells': 203120, 'f': 1.3368, 'Nu': 1166.7465, 'f_vs_fine': np.float64(-0.0305), 'Nu_vs_fine': np.float64(-0.0019)}
+mesh {'base': 40, 're': 300000.0, 'pr': 0.7, 'cells': 203120, 'f': 1.2227, 'Nu': 1433.7984, 'f_vs_fine': np.float64(0.0021), 'Nu_vs_fine': np.float64(-0.016)}
+mesh {'base': 40, 're': 300000.0, 'pr': 1.5, 'cells': 203120, 'f': 1.2227, 'Nu': 2068.2169, 'f_vs_fine': np.float64(0.0021), 'Nu_vs_fine': np.float64(-0.0102)}
+mesh {'base': 40, 're': 300000.0, 'pr': 3.0, 'cells': 203120, 'f': 1.2227, 'Nu': 2768.9921, 'f_vs_fine': np.float64(0.0021), 'Nu_vs_fine': np.float64(-0.0056)}
+mesh {'base': 40, 're': 1.0, 'pr': 0.7, 'cells': 102032, 'f': 194.9888, 'Nu': 7.0027, 'f_vs_fine': np.float64(0.0009), 'Nu_vs_fine': np.float64(-0.0006)}
+mesh {'base': 40, 're': 1.0, 'pr': 1.5, 'cells': 102032, 'f': 194.9888, 'Nu': 7.005, 'f_vs_fine': np.float64(0.0009), 'Nu_vs_fine': np.float64(-0.0005)}
+mesh {'base': 40, 're': 1.0, 'pr': 3.0, 'cells': 102032, 'f': 194.9888, 'Nu': 7.0125, 'f_vs_fine': np.float64(0.0009), 'Nu_vs_fine': np.float64(-0.0005)}
+mesh {'base': 40, 're': 100.0, 'pr': 0.7, 'cells': 102032, 'f': 3.8655, 'Nu': 7.3968, 'f_vs_fine': np.float64(-0.0035), 'Nu_vs_fine': np.float64(-0.0062)}
+mesh {'base': 40, 're': 100.0, 'pr': 1.5, 'cells': 102032, 'f': 3.8655, 'Nu': 8.3638, 'f_vs_fine': np.float64(-0.0035), 'Nu_vs_fine': np.float64(-0.009)}
+mesh {'base': 40, 're': 100.0, 'pr': 3.0, 'cells': 102032, 'f': 3.8655, 'Nu': 9.7848, 'f_vs_fine': np.float64(-0.0035), 'Nu_vs_fine': np.float64(-0.0121)}
+mesh {'base': 40, 're': 1000.0, 'pr': 0.7, 'cells': 102032, 'f': 2.4072, 'Nu': 23.7227, 'f_vs_fine': np.float64(-0.0569), 'Nu_vs_fine': np.float64(-0.0035)}
+mesh {'base': 40, 're': 1000.0, 'pr': 1.5, 'cells': 102032, 'f': 2.4072, 'Nu': 33.3335, 'f_vs_fine': np.float64(-0.0569), 'Nu_vs_fine': np.float64(0.0061)}
+mesh {'base': 40, 're': 1000.0, 'pr': 3.0, 'cells': 102032, 'f': 2.4072, 'Nu': 45.0759, 'f_vs_fine': np.float64(-0.0569), 'Nu_vs_fine': np.float64(0.0106)}
+mesh {'base': 40, 're': 3000.0, 'pr': 0.7, 'cells': 102032, 'f': 2.2904, 'Nu': 42.2391, 'f_vs_fine': np.float64(0.0355), 'Nu_vs_fine': np.float64(0.0737)}
+mesh {'base': 40, 're': 3000.0, 'pr': 1.5, 'cells': 102032, 'f': 2.2904, 'Nu': 59.6776, 'f_vs_fine': np.float64(0.0355), 'Nu_vs_fine': np.float64(0.0569)}
+mesh {'base': 40, 're': 3000.0, 'pr': 3.0, 'cells': 102032, 'f': 2.2904, 'Nu': 79.7795, 'f_vs_fine': np.float64(0.0355), 'Nu_vs_fine': np.float64(0.0485)}
+mesh {'base': 40, 're': 10000.0, 'pr': 0.7, 'cells': 102032, 'f': 1.9254, 'Nu': 92.8584, 'f_vs_fine': np.float64(-0.0332), 'Nu_vs_fine': np.float64(-0.0004)}
+mesh {'base': 40, 're': 10000.0, 'pr': 1.5, 'cells': 102032, 'f': 1.9254, 'Nu': 131.8136, 'f_vs_fine': np.float64(-0.0332), 'Nu_vs_fine': np.float64(0.0009)}
+mesh {'base': 40, 're': 10000.0, 'pr': 3.0, 'cells': 102032, 'f': 1.9254, 'Nu': 175.0226, 'f_vs_fine': np.float64(-0.0332), 'Nu_vs_fine': np.float64(0.0023)}
+mesh {'base': 56, 're': 30000.0, 'pr': 0.7, 'cells': 411472, 'f': 1.5083, 'Nu': 243.2304, 'f_vs_fine': np.float64(0.0), 'Nu_vs_fine': np.float64(0.0)}
+mesh {'base': 56, 're': 30000.0, 'pr': 1.5, 'cells': 411472, 'f': 1.5083, 'Nu': 346.4417, 'f_vs_fine': np.float64(0.0), 'Nu_vs_fine': np.float64(0.0)}
+mesh {'base': 56, 're': 30000.0, 'pr': 3.0, 'cells': 411472, 'f': 1.5083, 'Nu': 458.0137, 'f_vs_fine': np.float64(0.0), 'Nu_vs_fine': np.float64(0.0)}
+mesh {'base': 56, 're': 100000.0, 'pr': 0.7, 'cells': 411472, 'f': 1.3788, 'Nu': 617.2873, 'f_vs_fine': np.float64(0.0), 'Nu_vs_fine': np.float64(0.0)}
+mesh {'base': 56, 're': 100000.0, 'pr': 1.5, 'cells': 411472, 'f': 1.3788, 'Nu': 881.7074, 'f_vs_fine': np.float64(0.0), 'Nu_vs_fine': np.float64(0.0)}
+mesh {'base': 56, 're': 100000.0, 'pr': 3.0, 'cells': 411472, 'f': 1.3788, 'Nu': 1168.9215, 'f_vs_fine': np.float64(0.0), 'Nu_vs_fine': np.float64(0.0)}
+mesh {'base': 56, 're': 300000.0, 'pr': 0.7, 'cells': 411472, 'f': 1.2202, 'Nu': 1457.1093, 'f_vs_fine': np.float64(0.0), 'Nu_vs_fine': np.float64(0.0)}
+mesh {'base': 56, 're': 300000.0, 'pr': 1.5, 'cells': 411472, 'f': 1.2202, 'Nu': 2089.455, 'f_vs_fine': np.float64(0.0), 'Nu_vs_fine': np.float64(0.0)}
+mesh {'base': 56, 're': 300000.0, 'pr': 3.0, 'cells': 411472, 'f': 1.2202, 'Nu': 2784.546, 'f_vs_fine': np.float64(0.0), 'Nu_vs_fine': np.float64(0.0)}
+mesh {'base': 56, 're': 1.0, 'pr': 0.7, 'cells': 214600, 'f': 194.8159, 'Nu': 7.0067, 'f_vs_fine': np.float64(0.0), 'Nu_vs_fine': np.float64(0.0)}
+mesh {'base': 56, 're': 1.0, 'pr': 1.5, 'cells': 214600, 'f': 194.8159, 'Nu': 7.0087, 'f_vs_fine': np.float64(0.0), 'Nu_vs_fine': np.float64(0.0)}
+mesh {'base': 56, 're': 1.0, 'pr': 3.0, 'cells': 214600, 'f': 194.8159, 'Nu': 7.0157, 'f_vs_fine': np.float64(0.0), 'Nu_vs_fine': np.float64(0.0)}
+mesh {'base': 56, 're': 100.0, 'pr': 0.7, 'cells': 214600, 'f': 3.8792, 'Nu': 7.4428, 'f_vs_fine': np.float64(0.0), 'Nu_vs_fine': np.float64(0.0)}
+mesh {'base': 56, 're': 100.0, 'pr': 1.5, 'cells': 214600, 'f': 3.8792, 'Nu': 8.4395, 'f_vs_fine': np.float64(0.0), 'Nu_vs_fine': np.float64(0.0)}
+mesh {'base': 56, 're': 100.0, 'pr': 3.0, 'cells': 214600, 'f': 3.8792, 'Nu': 9.9046, 'f_vs_fine': np.float64(0.0), 'Nu_vs_fine': np.float64(0.0)}
+mesh {'base': 56, 're': 1000.0, 'pr': 0.7, 'cells': 214600, 'f': 2.5523, 'Nu': 23.8051, 'f_vs_fine': np.float64(0.0), 'Nu_vs_fine': np.float64(0.0)}
+mesh {'base': 56, 're': 1000.0, 'pr': 1.5, 'cells': 214600, 'f': 2.5523, 'Nu': 33.1303, 'f_vs_fine': np.float64(0.0), 'Nu_vs_fine': np.float64(0.0)}
+mesh {'base': 56, 're': 1000.0, 'pr': 3.0, 'cells': 214600, 'f': 2.5523, 'Nu': 44.6032, 'f_vs_fine': np.float64(0.0), 'Nu_vs_fine': np.float64(0.0)}
+mesh {'base': 56, 're': 3000.0, 'pr': 0.7, 'cells': 214600, 'f': 2.2118, 'Nu': 39.3397, 'f_vs_fine': np.float64(0.0), 'Nu_vs_fine': np.float64(0.0)}
+mesh {'base': 56, 're': 3000.0, 'pr': 1.5, 'cells': 214600, 'f': 2.2118, 'Nu': 56.4632, 'f_vs_fine': np.float64(0.0), 'Nu_vs_fine': np.float64(0.0)}
+mesh {'base': 56, 're': 3000.0, 'pr': 3.0, 'cells': 214600, 'f': 2.2118, 'Nu': 76.0918, 'f_vs_fine': np.float64(0.0), 'Nu_vs_fine': np.float64(0.0)}
+mesh {'base': 56, 're': 10000.0, 'pr': 0.7, 'cells': 214600, 'f': 1.9916, 'Nu': 92.8918, 'f_vs_fine': np.float64(0.0), 'Nu_vs_fine': np.float64(0.0)}
+mesh {'base': 56, 're': 10000.0, 'pr': 1.5, 'cells': 214600, 'f': 1.9916, 'Nu': 131.6896, 'f_vs_fine': np.float64(0.0), 'Nu_vs_fine': np.float64(0.0)}
+mesh {'base': 56, 're': 10000.0, 'pr': 3.0, 'cells': 214600, 'f': 1.9916, 'Nu': 174.6205, 'f_vs_fine': np.float64(0.0), 'Nu_vs_fine': np.float64(0.0)}
+not settled:
+  r4_w000_r25_hi Re 30000 std 3.3% drift 1.8%
+  r4_w000_r25_hi Re 100000 std 5.4% drift -8.2%
+  r4_w000_r25_hi Re 300000 std 8.1% drift 14.5%
+  r4_w000_r25_lo Re 1000 std 2.2% drift 0.5%
+  r4_w000_r25_lo Re 3000 std 3.0% drift -1.3%
+  r4_w000_r25_lo Re 10000 std 7.0% drift 1.6%
+  r4_w000_r32_hi Re 30000 std 15.4% drift 14.9%
+  r4_w000_r32_hi Re 100000 std 18.3% drift -16.0%
+  r4_w000_r32_hi Re 300000 std 12.5% drift -7.8%
+  r4_w000_r40_hi Re 30000 std 12.7% drift 9.2%
+  r4_w000_r40_hi Re 100000 std 17.8% drift 6.5%
+  r4_w000_r40_hi Re 300000 std 24.0% drift -18.1%
+  r4_w000_r40_lo Re 3000 std 11.2% drift -2.5%
+  r4_w000_r40_lo Re 10000 std 9.7% drift 2.7%
+  r4_w000_r48_hi Re 30000 std 15.5% drift -5.8%
+  r4_w000_r48_hi Re 100000 std 13.3% drift -4.2%
+  r4_w000_r48_hi Re 300000 std 11.5% drift -7.0%
+  r4_w000_r55_hi Re 30000 std 11.9% drift -8.0%
+  r4_w000_r55_hi Re 100000 std 9.7% drift 8.2%
+  r4_w000_r55_hi Re 300000 std 15.9% drift 5.8%
+  r4_w000_r55_lo Re 3000 std 7.4% drift -4.0%
+  r4_w000_r55_lo Re 10000 std 12.3% drift 6.0%
+  r4_w025_r25_hi Re 30000 std 5.9% drift 3.6%
+  r4_w025_r25_hi Re 100000 std 9.8% drift -0.4%
+  r4_w025_r25_hi Re 300000 std 8.6% drift -0.3%
+  r4_w025_r32_hi Re 30000 std 7.9% drift -5.2%
+  r4_w025_r32_hi Re 100000 std 7.6% drift 1.7%
+  r4_w025_r32_hi Re 300000 std 10.1% drift -2.7%
+  r4_w025_r40_hi Re 30000 std 12.3% drift -5.4%
+  r4_w025_r40_hi Re 100000 std 11.4% drift -10.6%
+  r4_w025_r40_hi Re 300000 std 9.3% drift -6.4%
+  r4_w025_r48_hi Re 30000 std 14.3% drift 6.4%
+  r4_w025_r48_hi Re 100000 std 11.8% drift 0.5%
+  r4_w025_r48_hi Re 300000 std 10.3% drift -4.6%
+  r4_w025_r55_hi Re 30000 std 12.2% drift 10.0%
+  r4_w025_r55_hi Re 100000 std 14.6% drift -7.0%
+  r4_w025_r55_hi Re 300000 std 11.6% drift -5.6%
+  r4_w050_r25_hi Re 30000 std 8.0% drift 1.9%
+  r4_w050_r25_hi Re 100000 std 6.3% drift -2.0%
+  r4_w050_r25_hi Re 300000 std 5.6% drift -5.9%
+  r4_w050_r25_lo Re 1000 std 4.6% drift 0.4%
+  r4_w050_r25_lo Re 3000 std 6.6% drift 2.6%
+  r4_w050_r25_lo Re 10000 std 8.1% drift -5.9%
+  r4_w050_r32_hi Re 30000 std 8.3% drift -1.0%
+  r4_w050_r32_hi Re 100000 std 6.3% drift -0.3%
+  r4_w050_r32_hi Re 300000 std 8.8% drift 7.4%
+  r4_w050_r40_hi Re 30000 std 13.7% drift 1.9%
+  r4_w050_r40_hi Re 100000 std 10.8% drift 3.1%
+  r4_w050_r40_hi Re 300000 std 17.8% drift -4.5%
+  r4_w050_r40_lo Re 3000 std 11.9% drift -4.2%
+  r4_w050_r40_lo Re 10000 std 11.4% drift -5.3%
+  r4_w050_r48_hi Re 30000 std 8.2% drift 4.1%
+  r4_w050_r48_hi Re 100000 std 5.4% drift -4.1%
+  r4_w050_r48_hi Re 300000 std 6.7% drift 5.6%
+  r4_w050_r55_hi Re 30000 std 12.0% drift -3.6%
+  r4_w050_r55_hi Re 100000 std 9.1% drift -6.3%
+  r4_w050_r55_hi Re 300000 std 5.0% drift -0.8%
+  r4_w050_r55_lo Re 3000 std 7.2% drift -1.8%
+  r4_w050_r55_lo Re 10000 std 9.7% drift 4.9%
+  r4_w075_r25_hi Re 30000 std 2.7% drift -0.5%
+  r4_w075_r25_hi Re 100000 std 6.3% drift 7.9%
+  r4_w075_r25_hi Re 300000 std 2.6% drift -0.5%
+  r4_w075_r32_hi Re 30000 std 5.6% drift -6.5%
+  r4_w075_r32_hi Re 100000 std 7.0% drift 5.8%
+  r4_w075_r32_hi Re 300000 std 5.5% drift 7.1%
+  r4_w075_r40_hi Re 30000 std 8.4% drift -1.0%
+  r4_w075_r40_hi Re 100000 std 5.9% drift 2.0%
+  r4_w075_r40_hi Re 300000 std 4.0% drift 1.0%
+  r4_w075_r48_hi Re 30000 std 7.7% drift -2.4%
+  r4_w075_r48_hi Re 100000 std 7.9% drift 0.2%
+  r4_w075_r48_hi Re 300000 std 6.1% drift 1.0%
+  r4_w075_r55_hi Re 30000 std 9.3% drift -4.9%
+  r4_w075_r55_hi Re 100000 std 4.3% drift 0.8%
+  r4_w075_r55_hi Re 300000 std 4.5% drift -0.5%
+  r4_w100_r25_hi Re 30000 std 3.7% drift -2.1%
+  r4_w100_r25_hi Re 100000 std 1.5% drift -1.1%
+  r4_w100_r25_lo Re 1000 std 1.8% drift -1.4%
+  r4_w100_r25_lo Re 3000 std 3.4% drift 1.2%
+  r4_w100_r25_lo Re 10000 std 3.1% drift -2.6%
+  r4_w100_r40_lo Re 1000 std 13.8% drift -3.8%
+  r4_w100_r40_lo Re 3000 std 2.5% drift 0.5%
+  r4_w100_r40_lo Re 10000 std 3.2% drift -1.3%
+  r4_w100_r48_hi Re 30000 std 13.4% drift 15.1%
+  r4_w100_r48_hi Re 300000 std 1.9% drift 1.2%
+  r4_w100_r55_hi Re 30000 std 5.7% drift -2.5%
+  r4_w100_r55_hi Re 100000 std 11.6% drift 6.3%
+  r4_w100_r55_hi Re 300000 std 1.6% drift 2.6%
+  r4_w100_r55_lo Re 1000 std 6.9% drift -0.0%
+  r4_w100_r55_lo Re 3000 std 11.9% drift 0.7%
+  r4_w100_r55_lo Re 10000 std 40.2% drift -1.2%
+...............................................s........................ [ 72%]
+............................                                             [100%]
+=============================== warnings summary ===============================
+tests/test_rocket_cfd.py: 48 warnings
+  /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/skimage/measure/_marching_cubes_lewiner.py:237: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+  As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+    ar.shape = shape
+
+tests/test_rocket_cfd.py: 23 warnings
+tests/test_rocket_closures.py: 2 warnings
+  /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/skimage/measure/_marching_cubes_lewiner.py:213: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+  As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+    faces.shape = -1, 3
+
+tests/test_rocket_cfd.py: 12 warnings
+  /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/gaussian_process/kernels.py:441: ConvergenceWarning: The optimal value found for dimension 0 of parameter k1__k1__constant_value is close to the specified lower bound 1e-05. Decreasing the bound and calling fit again may find a better value.
+    warnings.warn(
+
+tests/test_rocket_cfd.py: 12 warnings
+  /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sklearn/gaussian_process/kernels.py:441: ConvergenceWarning: The optimal value found for dimension 0 of parameter k2__noise_level is close to the specified lower bound 1e-05. Decreasing the bound and calling fit again may find a better value.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_rocket_export.py:83: VoxLat.Export.Probe is not built
+99 passed, 1 skipped, 97 warnings in 46.90s
