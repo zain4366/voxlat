@@ -1,7 +1,7 @@
 # OpenFOAM runs of Tasks R4 and R5. A push that changes this file starts the GitHub Actions workflow rocket-cfd,
 # one job per case of the selected stage. Results: results/rocket_cfd/<case>.json.
-stage: smoke
-revision: 5       # raise to repeat a stage
+stage: r4
+revision: 6       # raise to repeat a stage
 
 stages:
   smoke:      # workflow and solver check: creeping flow against published permeability, steady against transient solution
@@ -16,11 +16,16 @@ stages:
       - {name: smoke_blend, reynolds: [10000], w: 0.5}
 
   r4:         # Task R4: bulk cells, 3 types x 3 densities, two meshes per cell (y+ about 1), plus a coarser and a finer mesh
-    defaults: {base: 40}
+    # trial 5: steady and time-resolved solutions agree within 7 % (f) and 5 % (Nu) at Re 1e4; the flow keeps oscillating, so
+    # the averages need many iterations
+    defaults: {base: 40, iterations: 4000, average: 2000}
     ranges: {lo: [1, 100, 1000, 3000, 10000], hi: [30000, 100000, 300000]}
     grids:
       - {name: "r4_w{w:03d}_r{rho}_{range}", w: [0.0, 0.5, 1.0], rho: [0.25, 0.40, 0.55], range: [lo, hi]}
       - {name: "r4_w{w:03d}_r{rho}_b{base}_{range}", w: [0.0], rho: [0.40], base: [28, 56], range: [lo, hi]}
+
+    cases:    # time-resolved check at a higher Reynolds number
+      - {name: r4_check_pimple_3e4, w: 0.0, rho: 0.40, reynolds: [30000], base: 32, solver: pimple, iterations: 24, average: 12}
 
   r5:         # Task R5: strips between a heated and an adiabatic wall; phase = position of the hot wall in the cell
     defaults: {base: 36, reynolds: [3000, 10000, 30000]}

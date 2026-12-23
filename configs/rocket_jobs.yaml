@@ -1,0 +1,7 @@
+# Heavy jobs of the rocket extension other than OpenFOAM: a push that changes this file starts the GitHub Actions workflow
+# rocket-jobs, one runner per entry. New or changed files in results/ and models/ and the log of every job
+# (results/rocket_jobs/<name>.log) are committed to the branch. Later: optimizations (Tasks R7, R8), figures (R11).
+revision: 1       # raise to repeat the list
+jobs:
+  - {name: r9_checks_interim, run: "python scripts/rocket_r9_export.py checks results/rocket_designs/interim_graded_knee.json --jobs 4"}
+  - {name: slow_tests, run: "python -m pytest -m slow -q --durations=20"}

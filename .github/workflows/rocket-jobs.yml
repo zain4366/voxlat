@@ -1,0 +1,84 @@
+# Heavy Python jobs of the rocket extension, one runner per entry of configs/rocket_jobs.yaml.
+# The last job commits the logs and the new result files to the branch that started the run.
+name: rocket-jobs
+
+on:
+  push:
+    branches: ["claude/project-thread-qhvslx"]
+    paths:
+      - "configs/rocket_jobs.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.m.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q pyyaml
+      - id: m
+        run: echo "jobs=$(python -c 'import json, yaml; print(json.dumps(yaml.safe_load(open("configs/rocket_jobs.yaml"))["jobs"]))')" >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: plan
+    name: ${{ matrix.job.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.jobs) }}
+    env:
+      PYTHONUNBUFFERED: "1"
+      NAME: ${{ matrix.job.name }}
+      CMD: ${{ matrix.job.run }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - name: Install
+        run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q pytest -e ".[opt,rocket]"
+      - name: Run
+        run: |
+          mkdir -p results/rocket_jobs
+          set -o pipefail
+          timeout 330m bash -eo pipefail -c "$CMD" 2>&1 | tee "results/rocket_jobs/$NAME.log"
+      - name: Collect
+        if: always()
+        run: |
+          mkdir -p out results/rocket_jobs
+          git add -A -f results models
+          git diff --cached --name-only --diff-filter=d -z | xargs -0 -r cp --parents -t out
+          find out -type f -size +20M -print -delete
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: job-${{ matrix.job.name }}
+          path: out
+
+  commit:
+    needs: run
+    if: always() && needs.run.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: "job-*", path: ., merge-multiple: true}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -f results
+          if [ -d models ]; then git add -A -f models; fi
+          git commit -m "Rocket job results" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0; sleep 5; done
+          exit 1
