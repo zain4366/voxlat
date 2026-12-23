@@ -26,7 +26,7 @@ from scipy.optimize import brentq
 from voxlat.geometry.tpms import level_set, threshold_from_table
 from voxlat.rocket.periodic_mesh import HexMesh, build_mesh, layer_heights
 
-__all__ = ["CellCase", "build_case_mesh", "fit_closure", "read_results", "read_slices", "result_table", "wall_layers", "write_case"]
+__all__ = ["CellCase", "build_case_mesh", "fit_closure", "fit_gap", "gap_table", "read_results", "read_slices", "result_table", "wall_layers", "write_case"]
 
 
 @dataclass(frozen=True)
@@ -345,4 +345,93 @@ def fit_closure(table: Any, re_min: float = 900.0) -> dict[str, Any]:
         out[key] = {"c": c[:4].tolist(), "n": c[4:6].tolist(), **({"m": float(c[6])} if heat else {})}
         out["error"][key] = {n: {"rms": float(np.sqrt(np.mean((np.exp(p - y) - 1) ** 2))), "max": float(np.max(np.abs(np.exp(p - y) - 1)))}
                              for n, p in (("fit", A @ c), ("left_out", left))}
+    return out
+
+
+def gap_table(folder: str | Path, pattern: str = "r5_*.json") -> Any:
+    """Strips of Task R5 against the bulk cell on the same grid, one row per case, Reynolds and Prandtl number.
+
+    ``f_ratio``, ``Nu_ratio``: what a homogenized model with the nominal porosity and d_h sees, at the same superficial velocity:
+    pressure gradient, and lattice conductance per volume, over the bulk values. ``R_hot``: superheat of the bare wall for unit
+    kinematic heat flux on it, times U; ``cross``: superheat of the bare wall over that of the lattice when only the lattice is heated."""
+    import pandas as pd
+
+    rows = []
+    for path in sorted(Path(folder).glob(pattern)):
+        d = json.loads(path.read_text(encoding="utf-8"))
+        c, dh, phi = d["case"], d["dh"], 1 - d["case"]["rho"]
+        box = c["n_across"] or 1.0
+        for r in d["results"]:
+            nu, u = dh / r["re_nominal"], r["velocity"] * r["porosity"] / phi  # nominal pore velocity
+            drive = r["f"] * r["velocity"] ** 2 / (2 * r["dh"])
+            base = {"case": c["name"], "w": c["w"], "rho": c["rho"], "n": c["n_across"], "phase": c["phase"], "re_nominal": r["re_nominal"], "re": u * dh / nu,
+                    "f": 2 * dh * drive / u**2, "f_drift": r["f_drift"], "force_balance": r["force_balance"], "cells": r["cells"], "porosity": r["porosity"],
+                    "u": u, "dh": dh, "nu": nu, "open_wall": r["area"].get("hot", np.nan)}
+            hot = {q["pr"]: q for q in r["nu"].get("hot", [])}
+            for q in r["nu"]["lattice"]:
+                h = hot.get(q["pr"], {})
+                rows.append({**base, "pr": q["pr"], "Nu": q["Nu"] * (dh / r["dh"]) * r["area"]["lattice"] / box / d["a_sf"], "nu_change": q.get("change", np.nan),
+                             "R_hot": h.get("dT_hot", np.nan) * u, "cross": q.get("dT_hot", np.nan) / q["dT_lattice"]})
+    t = pd.DataFrame(rows)
+    bulk, out = t[t.n == 0], []
+    for (w, rho, pr), g in t[t.n > 0].groupby(["w", "rho", "pr"]):
+        b = bulk[(bulk.w == w) & (bulk.rho == rho) & (bulk.pr == pr)].sort_values("re")
+        if len(b) < 2:
+            continue
+        x, xb = np.log(g.re.to_numpy()), np.log(b.re.to_numpy())
+
+        def reference(col: str) -> np.ndarray:  # power law between and beyond the bulk points
+            y, i = np.log(b[col].to_numpy()), np.clip(np.searchsorted(xb, x) - 1, 0, len(xb) - 2)  # noqa: B023
+            return np.exp(y[i] + (y[i + 1] - y[i]) / (xb[i + 1] - xb[i]) * (x - xb[i]))  # noqa: B023
+
+        out.append(g.assign(f_ratio=g.f / reference("f"), Nu_ratio=g.Nu / reference("Nu"), Nu_bulk=reference("Nu")))
+    return pd.concat(out, ignore_index=True) if out else t.iloc[:0]
+
+
+def fit_gap(table: Any) -> dict[str, Any]:
+    """Coefficients of ``GapCorrection`` with errors of: no correction, the b / N form, and a Gaussian process on its residuals.
+
+    Fits use means over the cut phases, ``left_out`` leaves one geometry (w, rho) out."""
+    from scipy.optimize import least_squares
+    from sklearn.gaussian_process import GaussianProcessRegressor
+    from sklearn.gaussian_process.kernels import RBF, ConstantKernel, WhiteKernel
+
+    from voxlat.rocket.closures import GapCorrection
+
+    keys = ["w", "rho", "n", "re_nominal", "pr"]
+    cols = ["re", "f_ratio", "Nu_ratio", "R_hot", "Nu_bulk", "dh", "nu", "u", "open_wall"]
+    mean = table.groupby(keys)[cols].mean().reset_index()
+    spread = table.groupby(keys)[["f_ratio", "Nu_ratio"]].std().mean()
+    out: dict[str, Any] = {"n_range": [float(mean.n.min()), float(mean.n.max())], "re_range": [float(mean.re.min()), float(mean.re.max())],
+                           "phase_std": {k: float(v) for k, v in spread.items()}, "error": {}}
+    rms = lambda e: float(np.sqrt(np.mean(np.asarray(e) ** 2)))  # noqa: E731
+    for key, col in (("friction", "f_ratio"), ("nusselt", "Nu_ratio")):
+        q = mean if key == "nusselt" else mean.drop_duplicates(keys[:-1])
+        X = GapCorrection.features(q.re, q.rho, q.w)
+        A, y = X / q.n.to_numpy()[:, None], q[col].to_numpy() - 1
+        b = np.linalg.lstsq(A, y, rcond=None)[0]
+        geometry = np.array([f"{a}_{c}" for a, c in zip(q.w, q.rho, strict=True)])
+        Z = np.column_stack([q.w, q.rho / 0.3, 1 / q.n, np.log(q.re) / 2.3])
+        left, gp = np.empty(len(q)), np.empty(len(q))
+        for g in np.unique(geometry):
+            m = geometry == g
+            c = np.linalg.lstsq(A[~m], y[~m], rcond=None)[0]
+            left[m] = A[m] @ c
+            res = y[~m] - A[~m] @ c
+            model = GaussianProcessRegressor(ConstantKernel(res.var() + 1e-8) * RBF(np.ones(Z.shape[1])) + WhiteKernel(1e-4), normalize_y=False, random_state=0)
+            gp[m] = left[m] + model.fit(Z[~m], res).predict(Z[m])
+        out[key] = b.tolist()
+        out["error"][key] = {"none": rms(y), "fit": rms(A @ b - y), "left_out": rms(left - y), "left_out_gp": rms(gp - y), "largest": float(np.abs(A @ b - y).max())}
+
+    # bare wall: superheat = 1 / (ratio h_bulk) + open share * gap / (3 (C U d_h + alpha)), all times U
+    q = mean.dropna(subset=["R_hot"])
+    if len(q):
+        alpha = q.nu / q.pr
+
+        def superheat(p: np.ndarray) -> np.ndarray:
+            return (q.u * (q.dh / (np.exp(p[0]) * q.Nu_bulk * alpha) + q.open_wall * q.n / (3 * (np.exp(p[1]) * q.u * q.dh + alpha)))).to_numpy()
+
+        s = least_squares(lambda p: np.log(superheat(p) / q.R_hot.to_numpy()), [0.0, np.log(0.1)])
+        out.update(wall_ratio=float(np.exp(s.x[0])), dispersion=float(np.exp(s.x[1])))
+        out["error"]["wall"] = {"fit": rms(np.exp(s.fun) - 1), "assumed": rms(superheat(np.array([0.0, np.log(0.1)])) / q.R_hot.to_numpy() - 1)}
     return out

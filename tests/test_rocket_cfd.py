@@ -146,6 +146,37 @@ def test_job_list_of_the_other_runs():
         mod.jobs({"jobs": [{"name": "a", "run": "x", "over": {"s": [1, 2]}}]})
 
 
+def test_gap_table_and_fit(tmp_path):
+    """Synthetic strips with known b / N, wall ratio and dispersion constant are recovered."""
+    from voxlat.rocket.cfd import fit_gap, gap_table
+    from voxlat.rocket.closures import GapCorrection
+
+    truth = GapCorrection(friction=(-0.2, 0.05, 0.3, 0.02), nusselt=(0.1, 0.0, -0.2, 0.0), wall_ratio=0.8, dispersion=0.06)
+    for w in (0.0, 1.0):
+        for rho in (0.25, 0.4, 0.55):
+            for n in (0.0, 0.75, 1.0, 2.0, 4.0):
+                phi, dh, a_sf, box, results = 1 - rho, 0.7, 4 * (1 - rho) / 0.7, n or 1.0, []
+                for re in (3e3, 1e4, 3e4):
+                    nu, u = dh / re, 1.0
+                    f, Nu = 1.5 * (re / 1e4) ** -0.1, 100 * (re / 1e4) ** 0.7
+                    alpha = nu / 1.5
+                    heat = {"lattice": [{"pr": 1.5, "Nu": Nu * (truth.factor("nusselt", n, re, rho, w) if n else 1.0), "dT_lattice": 2.0, "dT_hot": 0.5}]}
+                    if n:
+                        q = dh / (truth.wall_ratio * Nu * alpha) + phi * n / (3 * (truth.dispersion * u * dh + alpha))
+                        heat["hot"] = [{"pr": 1.5, "dT_hot": q}]
+                    results.append({"re_nominal": re, "velocity": u, "porosity": phi, "dh": dh, "f": f * (truth.factor("friction", n, re, rho, w) if n else 1.0),
+                                    "f_drift": 0.0, "force_balance": 1.0, "cells": 1, "area": {"lattice": a_sf * box, "hot": phi}, "nu": heat})
+                case = {"name": f"r5_{w}_{rho}_{n}", "w": w, "rho": rho, "n_across": n, "phase": 0.0}
+                (tmp_path / f"r5_{w}_{rho}_{n}.json").write_text(json.dumps({"case": case, "dh": dh, "a_sf": a_sf, "results": results}, default=float))
+    t = gap_table(tmp_path)
+    assert len(t) == 2 * 3 * 4 * 3 and t.cross.eq(0.25).all()
+    fit = fit_gap(t)
+    assert fit["friction"] == pytest.approx(truth.friction, abs=1e-6) and fit["nusselt"] == pytest.approx(truth.nusselt, abs=1e-6)
+    assert fit["wall_ratio"] == pytest.approx(0.8, rel=1e-3) and fit["dispersion"] == pytest.approx(0.06, rel=1e-3)
+    (tmp_path / "gap.json").write_text(json.dumps(fit))
+    assert GapCorrection.load(tmp_path / "gap.json").factor("friction", 2.0, 1e4, 0.4, 0.0) == pytest.approx(0.9)
+
+
 def test_fit_recovers_the_closure_form():
     import pandas as pd
 

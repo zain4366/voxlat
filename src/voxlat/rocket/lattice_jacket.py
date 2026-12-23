@@ -26,7 +26,7 @@ from typing import Any
 import numpy as np
 
 from voxlat.optimize.parameterization import DEFAULT_CONSTRAINTS, FastMinCellSize, clamped_bspline_basis
-from voxlat.rocket.closures import TurbulentClosure, bilinear, surface_area
+from voxlat.rocket.closures import GapCorrection, TurbulentClosure, bilinear, surface_area
 from voxlat.rocket.config import RocketConfig, load_rocket_config
 from voxlat.rocket.fluid import coolant
 from voxlat.rocket.hotgas import HotGas
@@ -118,17 +118,17 @@ class Core:
     size_ratio: np.ndarray  # smallest printable size / size, <= 1 is printable
     min_cell_size: np.ndarray
     grading: float
+    wall_ratio: float = 1.0  # h at the bare liner surface over that of the fins
+    dispersion: float = np.inf  # transverse mixing constant; inf: the wall coefficient already holds the whole resistance
 
 
 @dataclass(frozen=True)
 class JacketOptions:
     stations: int = 161
     control_weight: float = 0.5  # spline coordinate: share of the heat-load coordinate, rest is wall length
-    wall_ratio: float = 1.0  # h_wall / h_sf at the bare liner surface (ASSUMED; Task R5 measures it)
-    dispersion: float = 0.10  # transverse dispersion constant C_disp (ASSUMED; checked by CFD in Task R10)
+    wall_ratio: float | None = None  # h_wall / h_sf at the bare liner surface, None: from Task R5 (1.0 without its fit)
+    dispersion: float | None = None  # transverse dispersion constant C_disp, None: from Task R5 (0.10 without its fit)
     entrance_loss: float = 0.5  # of the inlet velocity head, sharp-edged entrance
-    gap_friction: float = 0.0  # b_f of Task R5
-    gap_nusselt: float = 0.0  # b_Nu of Task R5
     exponents: tuple[float, float] = CALIBRATED_EXPONENTS
     max_wall_temperature: float = 1190.0
     tol: float = 1e-5
@@ -195,11 +195,12 @@ def _secant(f: Any, x: np.ndarray, lo: np.ndarray, hi: float, steps: int = 3) ->
 class LatticeJacket:
     """Jacket of the reference engine. Build once, then call :meth:`evaluate` for many designs."""
 
-    def __init__(self, cfg: RocketConfig | None = None, *, closure: TurbulentClosure | None = None,
+    def __init__(self, cfg: RocketConfig | None = None, *, closure: TurbulentClosure | None = None, gap: GapCorrection | None = None,
                  options: JacketOptions | None = None, engine: Any = None, **hot_gas_options: float) -> None:
         self.cfg = cfg or load_rocket_config()
         self.options = options or JacketOptions()
         self.closure = closure or TurbulentClosure.load()
+        self.gap = gap or GapCorrection.load()
         comb, size, contour, flow = engine or design_engine(self.cfg)
         x = contour.grid(self.options.stations)[::-1]  # nozzle exit first
         self.x, self.radius = x, contour.radius(x)
@@ -225,7 +226,7 @@ class LatticeJacket:
         rho, w, L, h = (F[k] for k in FIELDS)
         if np.any(L <= 0) or np.any((rho <= 0) | (rho >= 1)):
             raise ValueError("cell size must be positive and rho inside (0, 1)")
-        eff, n, closure = lattice_properties(rho, w), h / L, self.closure
+        eff, n, closure, gap = lattice_properties(rho, w), h / L, self.closure, self.gap
         a_sf = surface_area(rho, w) / L
         # Task 11 rules: 1 % margin on the table and no cells next to a pinch-neck valley of the blends
         l_min = self.minimum_cell(w, rho)
@@ -235,10 +236,11 @@ class LatticeJacket:
         return Core(
             rho=rho, a_sf=a_sf, dh=dh, conductivity=eff["k"] * self.cfg.liner.conductivity, modulus_inplane=eff["E"],
             modulus_radial=eff["Cnn"], concentration=eff["conc"], span=dh,
-            friction=lambda re: closure.friction(re, rho, w) * (1 + o.gap_friction / n),
-            nusselt=lambda re, pr: closure.nusselt(re, pr, rho, w) * (1 + o.gap_nusselt / n),
+            friction=lambda re: closure.friction(re, rho, w) * gap.factor("friction", n, re, rho, w),
+            nusselt=lambda re, pr: closure.nusselt(re, pr, rho, w) * gap.factor("nusselt", n, re, rho, w),
             cells_across=n, size_ratio=l_min / L, min_cell_size=l_min,
-            grading=float(np.max(np.abs(np.gradient(rho, self.path)) * L)))
+            grading=float(np.max(np.abs(np.gradient(rho, self.path)) * L)),
+            wall_ratio=gap.wall_ratio if o.wall_ratio is None else o.wall_ratio, dispersion=gap.dispersion if o.dispersion is None else o.dispersion)
 
     def evaluate(self, design: Any, *, mass_flow: float | None = None) -> JacketResult:
         return self._evaluate(design, self.core, mass_flow=mass_flow)
@@ -282,11 +284,11 @@ class LatticeJacket:
             # properties stop at the table edge; the true (possibly negative) pressure goes into the constraint
             p_true, p_new = p_in - dp, np.clip(p_in - dp, 1.001 * fluid.pressure_range[0], 0.999 * fluid.pressure_range[1])
             h0 = core.nusselt(re, b["prandtl"]) * b["conductivity"] / dh
-            r_disp = h / (3 * (o.dispersion * G * b["cp"] * dh + b["conductivity"]))
+            r_disp = h / (3 * (core.dispersion * G * b["cp"] * dh + b["conductivity"]))
             tb = b["temperature"]
 
             def coolant_side(tw: np.ndarray) -> tuple[np.ndarray, ...]:
-                h_w = o.wall_ratio * h0 * property_factor(b, fluid.wall(tw, p), o.exponents)  # noqa: B023
+                h_w = core.wall_ratio * h0 * property_factor(b, fluid.wall(tw, p), o.exponents)  # noqa: B023
                 mean = tb + 0.6 * (tw - tb)  # noqa: B023
                 for _ in range(3):
                     h_s = h0 * property_factor(b, fluid.wall(mean, p), o.exponents)  # noqa: B023

@@ -26,11 +26,12 @@ from voxlat.closures import empirical as emp
 from voxlat.closures.empirical import CorrelationInfo, ValidityBox
 
 __all__ = [
-    "CFD_MODEL_FILE", "LITERATURE_TURBULENT", "TurbulentClosure", "brambati2024_nusselt", "literature_table",
+    "CFD_MODEL_FILE", "GAP_MODEL_FILE", "LITERATURE_TURBULENT", "GapCorrection", "TurbulentClosure", "brambati2024_nusselt", "literature_table",
     "bilinear", "prusack2024_friction", "prusack2024_nusselt", "surface_area",
 ]
 
 CFD_MODEL_FILE = "rocket_turbulent_closure.json"
+GAP_MODEL_FILE = "rocket_gap_correction.json"
 RE_TRANSITION, FRICTION_DECAY = 1.0e3, 0.2
 
 # Prusack et al. 2024, Tables 4 and 5 (read from the page images). The table's porosities and D_h do not agree with
@@ -185,3 +186,40 @@ class TurbulentClosure:
         r = rho - 0.4
         y = c["c"][0] + c["c"][1] * w + c["c"][2] * r + c["c"][3] * w * r + (c["n"][0] + c["n"][1] * w) * np.log(re / 1e4)
         return np.exp(y if pr is None else y + c["m"] * np.log(pr))
+
+
+@dataclass(frozen=True)
+class GapCorrection:
+    """Effect of a gap that is only N cells high (Task R5), relative to the bulk closures:
+
+    friction and Nusselt number of the lattice times 1 + b(Re, rho, w) / N, b = b0 + b1 w + b2 (rho - 0.4) + b3 ln(Re / 1e4);
+    heat transfer at the bare wall ``wall_ratio`` times the lattice value; transverse dispersion constant ``dispersion``.
+    The defaults (no correction, wall like lattice, dispersion constant of packed beds) are assumptions."""
+
+    friction: tuple[float, ...] = (0.0, 0.0, 0.0, 0.0)
+    nusselt: tuple[float, ...] = (0.0, 0.0, 0.0, 0.0)
+    wall_ratio: float = 1.0
+    dispersion: float = 0.10
+    n_min: float = 0.75  # smallest N of the data, held below
+
+    @classmethod
+    def load(cls, path: str | Path | None = None) -> GapCorrection:
+        """The fit of Task R5 if its file exists, otherwise the assumptions."""
+        from voxlat.utils.paths import models_dir
+
+        path = Path(path) if path else models_dir() / GAP_MODEL_FILE
+        if not path.exists():
+            return cls()
+        d = json.loads(path.read_text(encoding="utf-8"))
+        return cls(friction=tuple(d["friction"]), nusselt=tuple(d["nusselt"]), wall_ratio=d["wall_ratio"], dispersion=d["dispersion"])
+
+    @staticmethod
+    def features(re: Any, rho: Any, w: Any) -> np.ndarray:
+        """Columns 1, w, rho - 0.4, ln(Re / 1e4)."""
+        re, rho, w = np.broadcast_arrays(*(np.asarray(v, dtype=float) for v in (re, rho, w)))
+        return np.stack([np.ones_like(re), w, rho - 0.4, np.log(re / 1e4)], axis=-1)
+
+    def factor(self, key: str, n: Any, re: Any, rho: Any, w: Any) -> np.ndarray:
+        """Multiplier of the bulk ``friction`` or ``nusselt``."""
+        b = self.features(re, rho, w) @ np.asarray(getattr(self, key), dtype=float)
+        return np.maximum(1 + b / np.maximum(np.asarray(n, dtype=float), self.n_min), 0.2)
