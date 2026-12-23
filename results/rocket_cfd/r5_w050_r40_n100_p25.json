@@ -23,6 +23,7 @@
   "solver": "simple",
   "iterations": 4000,
   "average": 2000,
+  "cautious": true,
   "slices": false
  },
  "a_sf": 3.454498714870877,
@@ -30,37 +31,42 @@
  "pore": {
   "volume": 0.599996,
   "trapped": 0.0,
-  "lost_by_mesh": 0.001254944776544309
+  "lost_by_mesh": 0.000890652991880736
  },
  "mesh": {
   "n": 36,
-  "layers": 14,
-  "layer_thickness": 0.036111111111111115,
-  "first_layer": 0.00030877610753571403,
-  "core_cells": 20251,
-  "surface_quads": 7502,
-  "thin_layer_share": 0.22764878569522284,
-  "min_layer_scale": 0.10072111127749667,
-  "repaired_cells": 84,
-  "repair_sweeps": 60,
-  "cells_below_target": 4,
-  "cells": 125279,
-  "volume": 0.5992430381538525,
-  "min_volume": 6.316623044486391e-09,
+  "length": 1,
+  "layers": 13,
+  "layer_thickness": 0.027083333333333334,
+  "first_layer": 0.0003087761075362092,
+  "core_cells": 22289,
+  "surface_quads": 7696,
+  "thin_layer_share": 0.1707856399583767,
+  "min_layer_scale": 0.13428240024818036,
+  "repaired_cells": 53,
+  "repair_sweeps": 19,
+  "cells_below_target": 0,
+  "variant": [
+   0,
+   0.75
+  ],
+  "cells": 122337,
+  "volume": 0.5994616117674835,
+  "min_volume": 6.828974478534762e-09,
   "bad_pyramids": 0,
-  "max_non_orthogonality": 83.76259063103637,
-  "mean_non_orthogonality": 8.788817004402521,
-  "share_above_70": 0.0007338058060679466,
-  "max_skewness": 8.2357282842936,
-  "skew_faces": 390,
+  "max_non_orthogonality": 86.6180766838828,
+  "mean_non_orthogonality": 7.382257836432005,
+  "share_above_70": 0.0009734701413210102,
+  "max_skewness": 9.858624193244848,
+  "skew_faces": 341,
   "wall_area": {
-   "lattice": 3.463444276889248,
-   "hot": 0.5877270337679825,
-   "cold": 0.5874400458689683
+   "lattice": 3.4634958544713497,
+   "hot": 0.5873664841272395,
+   "cold": 0.5875366313545978
   }
  },
  "mesh_ok": false,
- "max_non_orthogonality": 83.76258581,
- "max_skewness": 8.235728285,
+ "max_non_orthogonality": 86.6180767,
+ "max_skewness": 9.858624193,
  "results": []
 }

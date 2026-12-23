@@ -23,17 +23,19 @@
   "solver": "simple",
   "iterations": 4000,
   "average": 2000,
+  "cautious": true,
   "slices": false
  },
  "a_sf": 3.5552118089463978,
  "dh": 0.5062989483412629,
  "pore": {
   "volume": 1.79996,
-  "trapped": 0.007066268139292009,
-  "lost_by_mesh": -0.0051128987079509525
+  "trapped": 0.0,
+  "lost_by_mesh": 0.0019894985445805258
  },
  "mesh": {
   "n": 36,
+  "length": 1,
   "layers": 15,
   "layer_thickness": 0.036111111111111115,
   "first_layer": 0.00022502175481834137,
@@ -44,14 +46,18 @@
   "repaired_cells": 32,
   "repair_sweeps": 12,
   "cells_below_target": 0,
+  "variant": [
+   0,
+   1.0
+  ],
   "cells": 444365,
   "volume": 1.796378982199697,
   "min_volume": 1.3320465228356286e-08,
   "bad_pyramids": 0,
   "max_non_orthogonality": 87.22300549450243,
-  "mean_non_orthogonality": 8.222889374701678,
+  "mean_non_orthogonality": 8.222889374701676,
   "share_above_70": 0.0002165852040048294,
-  "max_skewness": 10.440330118541194,
+  "max_skewness": 10.440330118541175,
   "skew_faces": 196,
   "wall_area": {
    "lattice": 14.198354520992808,

@@ -40,36 +40,36 @@ Failed 3 mesh checks.
 End
 
 === run/case/log.decompose
-    Number of faces shared with processor 3 = 1701
-    Number of processor patches = 5
-    Number of processor faces = 4051
-    Number of boundary faces = 6067
+    Number of processor faces = 4377
+    Number of boundary faces = 3635
 
 Processor 2
-    Number of cells = 40296
-    Number of points = 45897
-    Number of faces shared with processor 1 = 544
-    Number of faces shared with processor 1 = 33
-    Number of faces shared with processor 3 = 2345
-    Number of faces shared with processor 3 = 99
-    Number of processor patches = 4
-    Number of processor faces = 3021
-    Number of boundary faces = 7707
+    Number of cells = 40832
+    Number of points = 45286
+    Number of faces shared with processor 3 = 1668
+    Number of faces shared with processor 3 = 60
+    Number of faces shared with processor 3 = 65
+    Number of processor patches = 3
+    Number of processor faces = 1793
+    Number of boundary faces = 6701
 
 Processor 3
-    Number of cells = 40371
-    Number of points = 43985
-    Number of faces shared with processor 1 = 1701
-    Number of faces shared with processor 2 = 2345
-    Number of faces shared with processor 2 = 99
-    Number of processor patches = 3
-    Number of processor faces = 4145
-    Number of boundary faces = 2917
+    Number of cells = 40076
+    Number of points = 44665
+    Number of faces shared with processor 0 = 452
+    Number of faces shared with processor 1 = 1192
+    Number of faces shared with processor 1 = 798
+    Number of faces shared with processor 2 = 1668
+    Number of faces shared with processor 2 = 60
+    Number of faces shared with processor 2 = 65
+    Number of processor patches = 6
+    Number of processor faces = 4235
+    Number of boundary faces = 4721
 
-Number of processor faces = 6495
-Max number of cells = 40705 (0.6353837025% above average 40448)
-Max number of processor patches = 5 (42.85714286% above average 3.5)
-Max number of faces between processors = 4145 (27.63664357% above average 3247.5)
+Number of processor faces = 6622
+Max number of cells = 40832 (0.9493670886% above average 40448)
+Max number of processor patches = 6 (20% above average 5)
+Max number of faces between processors = 4377 (32.19571127% above average 3311)
 
 Time = 0
 
@@ -81,43 +81,84 @@ Processor 3: field transfer
 End
 
 === run/case/log.flow_3000
-[464ff37a333e:00378] Signal: Floating point exception (8)
-[464ff37a333e:00378] Signal code:  (-6)
-[464ff37a333e:00378] Failing at address: 0x17a
-[464ff37a333e:00378] [ 0] /lib/x86_64-linux-gnu/libc.so.6(+0x45330)[0x7fe219d2b330]
-[464ff37a333e:00378] [ 1] /lib/x86_64-linux-gnu/libc.so.6(pthread_kill+0x11c)[0x7fe219d84b2c]
-[464ff37a333e:00378] [ 2] /lib/x86_64-linux-gnu/libc.so.6(gsignal+0x1e)[0x7fe219d2b27e]
-[464ff37a333e:00378] [ 3] /lib/x86_64-linux-gnu/libc.so.6(+0x45330)[0x7fe219d2b330]
-[464ff37a333e:00378] [ 4] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so(_ZN4Foam6divideERNS_5FieldIdEERKdRKNS_5UListIdEE+0x24)[0x7fe21a892404]
-[464ff37a333e:00378] [ 5] simpleFoam(+0x404bf)[0x55beb88d24bf]
-[464ff37a333e:00378] [ 6] simpleFoam(+0x2016c)[0x55beb88b216c]
-[464ff37a333e:00378] [ 7] simpleFoam(+0x1a805)[0x55beb88ac805]
-[464ff37a333e:00378] [ 8] /lib/x86_64-linux-gnu/libc.so.6(+0x2a1ca)[0x7fe219d101ca]
-[464ff37a333e:00378] [ 9] /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b)[0x7fe219d1028b]
-[464ff37a333e:00378] [10] simpleFoam(+0x1d025)[0x55beb88af025]
-[464ff37a333e:00378] *** End of error message ***
- in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/simpleFoam
-[0] =============
-[464ff37a333e:00377] *** Process received signal ***
-[464ff37a333e:00377] Signal: Floating point exception (8)
-[464ff37a333e:00377] Signal code:  (-6)
-[464ff37a333e:00377] Failing at address: 0x179
-[464ff37a333e:00377] [ 0] /lib/x86_64-linux-gnu/libc.so.6(+0x45330)[0x7f9afb2d0330]
-[464ff37a333e:00377] [ 1] /lib/x86_64-linux-gnu/libc.so.6(pthread_kill+0x11c)[0x7f9afb329b2c]
-[464ff37a333e:00377] [ 2] /lib/x86_64-linux-gnu/libc.so.6(gsignal+0x1e)[0x7f9afb2d027e]
-[464ff37a333e:00377] [ 3] /lib/x86_64-linux-gnu/libc.so.6(+0x45330)[0x7f9afb2d0330]
-[464ff37a333e:00377] [ 4] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so(_ZN4Foam6divideERNS_5FieldIdEERKdRKNS_5UListIdEE+0x24)[0x7f9afbe37404]
-[464ff37a333e:00377] [ 5] simpleFoam(+0x404bf)[0x558ffc0ce4bf]
-[464ff37a333e:00377] [ 6] simpleFoam(+0x2016c)[0x558ffc0ae16c]
-[464ff37a333e:00377] [ 7] simpleFoam(+0x1a805)[0x558ffc0a8805]
-[464ff37a333e:00377] [ 8] /lib/x86_64-linux-gnu/libc.so.6(+0x2a1ca)[0x7f9afb2b51ca]
-[464ff37a333e:00377] [ 9] /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b)[0x7f9afb2b528b]
-[464ff37a333e:00377] [10] simpleFoam(+0x1d025)[0x558ffc0ab025]
-[464ff37a333e:00377] *** End of error message ***
+Time = 15
+
+DILUPBiCGStab:  Solving for Ux, Initial residual = 0.7762232926, Final residual = 0.00369873453, No Iterations 15
+DILUPBiCGStab:  Solving for Uy, Initial residual = 0.778490554, Final residual = 0.01011110552, No Iterations 15
+DILUPBiCGStab:  Solving for Uz, Initial residual = 0.7292426518, Final residual = 0.0003190369366, No Iterations 20
+[2] [stack trace]
+[2] =============
+[2] #1  Foam::sigFpe::sigHandler(int) in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so
+[2] #2  ? in /lib/x86_64-linux-gnu/libc.so.6
+[2] #3  Foam::divide(Foam::Field<double>&, double const&, Foam::UList<double> const&) in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so
+[2] #4  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/simpleFoam
+[2] #5  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/simpleFoam
+[2] #6  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/simpleFoam
+[2] #7  ? in /lib/x86_64-linux-gnu/libc.so.6
+[2] #8  __libc_start_main in /lib/x86_64-linux-gnu/libc.so.6
+[2] #9  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/simpleFoam
+[2] =============
+[6e36805601eb:00413] *** Process received signal ***
+[6e36805601eb:00413] Signal: Floating point exception (8)
+[6e36805601eb:00413] Signal code:  (-6)
+[6e36805601eb:00413] Failing at address: 0x19d
+[6e36805601eb:00413] [ 0] /lib/x86_64-linux-gnu/libc.so.6(+0x45330)[0x7f6824f6e330]
+[6e36805601eb:00413] [ 1] /lib/x86_64-linux-gnu/libc.so.6(pthread_kill+0x11c)[0x7f6824fc7b2c]
+[6e36805601eb:00413] [ 2] /lib/x86_64-linux-gnu/libc.so.6(gsignal+0x1e)[0x7f6824f6e27e]
+[6e36805601eb:00413] [ 3] /lib/x86_64-linux-gnu/libc.so.6(+0x45330)[0x7f6824f6e330]
+[6e36805601eb:00413] [ 4] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so(_ZN4Foam6divideERNS_5FieldIdEERKdRKNS_5UListIdEE+0x24)[0x7f6825ad5404]
+[6e36805601eb:00413] [ 5] simpleFoam(+0x404bf)[0x555fc6eb44bf]
+[6e36805601eb:00413] [ 6] simpleFoam(+0x2016c)[0x555fc6e9416c]
+[6e36805601eb:00413] [ 7] simpleFoam(+0x1a805)[0x555fc6e8e805]
+[6e36805601eb:00413] [ 8] /lib/x86_64-linux-gnu/libc.so.6(+0x2a1ca)[0x7f6824f531ca]
+[6e36805601eb:00413] [ 9] /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b)[0x7f6824f5328b]
+[6e36805601eb:00413] [10] simpleFoam(+0x1d025)[0x555fc6e91025]
+[6e36805601eb:00413] *** End of error message ***
 --------------------------------------------------------------------------
 Primary job  terminated normally, but 1 process returned
 a non-zero exit code. Per user-direction, the job has been aborted.
 --------------------------------------------------------------------------
 --------------------------------------------------------------------------
-mpirun noticed that process rank 0 with PID 0 on node 464ff37a333e exited on signal 8 (Floating point exception).
+mpirun noticed that process rank 2 with PID 0 on node 6e36805601eb exited on signal 8 (Floating point exception).
 --------------------------------------------------------------------------
+=== run/case/log.start
+
+Time = 798
+
+DILUPBiCGStab:  Solving for Ux, Initial residual = 0.5215702568, Final residual = 0.0001504089252, No Iterations 1
+DILUPBiCGStab:  Solving for Uy, Initial residual = 0.3802884957, Final residual = 9.856473777e-05, No Iterations 1
+DILUPBiCGStab:  Solving for Uz, Initial residual = 0.2180361431, Final residual = 0.003846344971, No Iterations 1
+GAMG:  Solving for p, Initial residual = 0.7216491695, Final residual = 0.01441416248, No Iterations 110
+GAMG:  Solving for p, Initial residual = 0.01124720085, Final residual = 0.0002238344721, No Iterations 368
+time step continuity errors : sum local = 1.011715705e+23, global = -1.363721124e+13, cumulative = -2.650124975e+14
+DILUPBiCGStab:  Solving for omega, Initial residual = 0.102445202, Final residual = 0.0006232418966, No Iterations 1
+DILUPBiCGStab:  Solving for k, Initial residual = 0.1985594365, Final residual = 0.001653738736, No Iterations 1
+ExecutionTime = 2163.09 s  ClockTime = 2179 s
+
+Time = 799
+
+DILUPBiCGStab:  Solving for Ux, Initial residual = 0.1999919412, Final residual = 0.0001238831154, No Iterations 1
+DILUPBiCGStab:  Solving for Uy, Initial residual = 0.1900854978, Final residual = 9.42045882e-05, No Iterations 1
+DILUPBiCGStab:  Solving for Uz, Initial residual = 0.1018955398, Final residual = 4.367759092e-05, No Iterations 1
+GAMG:  Solving for p, Initial residual = 0.7709100762, Final residual = 0.01522946214, No Iterations 130
+GAMG:  Solving for p, Initial residual = 0.008094024912, Final residual = 0.0001605119874, No Iterations 300
+time step continuity errors : sum local = 1.334112254e+23, global = 2.614799818e+13, cumulative = -2.388644994e+14
+DILUPBiCGStab:  Solving for omega, Initial residual = 0.07065613189, Final residual = 0.0006357365215, No Iterations 1
+DILUPBiCGStab:  Solving for k, Initial residual = 0.1517513381, Final residual = 0.001539128433, No Iterations 1
+ExecutionTime = 2165.25 s  ClockTime = 2181 s
+
+Time = 800
+
+DILUPBiCGStab:  Solving for Ux, Initial residual = 0.1096937873, Final residual = 0.001691553637, No Iterations 1
+DILUPBiCGStab:  Solving for Uy, Initial residual = 0.1221464775, Final residual = 0.001602367308, No Iterations 1
+DILUPBiCGStab:  Solving for Uz, Initial residual = 0.08800460593, Final residual = 3.333131826e-05, No Iterations 1
+GAMG:  Solving for p, Initial residual = 0.8420242473, Final residual = 0.01677315428, No Iterations 210
+GAMG:  Solving for p, Initial residual = 0.005504617596, Final residual = 0.000110005585, No Iterations 520
+time step continuity errors : sum local = 1.427001899e+23, global = 4.970588969e+13, cumulative = -1.891586097e+14
+DILUPBiCGStab:  Solving for omega, Initial residual = 0.04952672627, Final residual = 0.0005021255051, No Iterations 1
+DILUPBiCGStab:  Solving for k, Initial residual = 0.1071968517, Final residual = 0.00110851305, No Iterations 1
+ExecutionTime = 2168.77 s  ClockTime = 2185 s
+
+End
+
+Finalising parallel run
