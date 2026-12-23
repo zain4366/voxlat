@@ -46,6 +46,7 @@ class CellCase:
     solver: str = "simple"
     iterations: float = 3000  # per Reynolds number; flow time in L / U for "pimple"
     average: float = 1000  # last part, used for the mean fields
+    cautious: bool = False  # for meshes with very oblique cells: damped first-order start, smaller non-orthogonal correction
     slices: bool = False  # keep velocity and temperature in the plane y = 0.25 (figures)
 
     def __post_init__(self) -> None:
@@ -172,6 +173,15 @@ MPI="mpirun --oversubscribe -np $NP"
 foamDictionary system/decomposeParDict -entry numberOfSubdomains -set $NP > /dev/null
 checkMesh > log.checkMesh 2>&1 || true
 decomposePar -force > log.decompose 2>&1
+if [ -d start ]; then  # the result becomes the initial field at time 0
+  mkdir -p final; cp system/{controlDict,fvSchemes,fvSolution} final/; cp start/* system/
+  read -r re nu model force rest < reynolds.txt
+  foamDictionary constant/transportProperties -entry nu -set $nu > /dev/null
+  sed -i "s/(0 0 [^)]*)/(0 0 $force)/g" system/fvOptions
+  $MPI SOLVER -parallel < /dev/null > log.start 2>&1
+  for d in processor*; do rm -r $d/[1-9]*/uniform; cp $d/[1-9]*/* $d/0/; rm -r $d/[1-9]*; done
+  rm -rf postProcessing; cp final/* system/
+fi
 while read -r re nu model force end mean; do
   foamDictionary constant/transportProperties -entry nu -set $nu > /dev/null
   foamDictionary constant/turbulenceProperties -entry simulationType -set $model > /dev/null
@@ -230,6 +240,18 @@ functions
     put("system/fvSchemes", _foam("dictionary", "fvSchemes", schemes))
     put("system/fvSolution", _foam("dictionary", "fvSolution", _SOLUTION.replace("CONSISTENT", "yes" if case.solver == "simplec" else "no")
                                    .replace("RELAX", _RELAX[case.solver])))
+    if case.cautious:
+        if case.transient:
+            raise ValueError("cautious is for the steady solver")
+        (root / "start").mkdir(exist_ok=True)
+        schemes = schemes.replace("corrected 0.5", "corrected 0.33")
+        put("system/fvSchemes", _foam("dictionary", "fvSchemes", schemes))
+        put("start/fvSchemes", _foam("dictionary", "fvSchemes", schemes.replace("linearUpwind grad(U)", "upwind").replace("limitedLinear 1", "upwind")
+                                     .replace("corrected 0.33", "corrected 0")))
+        put("start/fvSolution", _foam("dictionary", "fvSolution", _SOLUTION.replace("CONSISTENT", "no").replace(
+            "RELAX", 'relaxationFactors { fields { p 0.1; } equations { U 0.3; "(k|omega)" 0.3; } }')))
+        put("start/controlDict", _foam("dictionary", "controlDict", "application simpleFoam; startFrom startTime; startTime 0; stopAt endTime; endTime 800; deltaT 1; "
+            "writeControl timeStep; writeInterval 800; purgeWrite 1; writeFormat binary; writePrecision 10; timeFormat general; runTimeModifiable false;"))
     put("system/decomposeParDict", _foam("dictionary", "decomposeParDict", "numberOfSubdomains 4; method scotch;"))
     # both keywords: "sources" is the current name, "injectionRateSuSp" the older one
     put("system/fvOptions", _foam("dictionary", "fvOptions", "drive { type vectorSemiImplicitSource; active yes; selectionMode all; volumeMode specific; "

@@ -1,7 +1,8 @@
 # OpenFOAM runs of Tasks R4 and R5. A push that changes this file starts the GitHub Actions workflow rocket-cfd,
 # one job per case of the selected stage. Results: results/rocket_cfd/<case>.json.
-stage: r5fix
-revision: 10       # raise to repeat a stage
+stage: r5
+skip_done: true    # only cases without a complete result
+revision: 11       # raise to repeat a stage
 
 stages:
   smoke:      # short check of the workflow after a change of the solver or the case files
@@ -33,11 +34,12 @@ stages:
       - {name: "r5_w050_r40_n{n_across:03d}_p{phase:02d}", n_across: [0.75, 1.0, 1.5, 2.0, 3.0, 4.0], phase: [0.16]}
 
   r5:         # Task R5: strips between a heated and an adiabatic wall; phase = position of the hot wall in the cell
-    defaults: {base: 36, reynolds: [3000, 10000, 30000], iterations: 4000, average: 2000}
+    defaults: {base: 36, reynolds: [3000, 10000, 30000], iterations: 4000, average: 2000, cautious: true}  # cautious since revision 11: only for the cases that had crashed
     grids:
       - {name: "r5_w{w:03d}_r{rho}_n{n_across:03d}_p{phase:02d}", w: [0.0, 0.5, 1.0], rho: [0.25, 0.55], n_across: [0.75, 1.0, 1.5, 2.0, 3.0, 4.0], phase: [0.0, 0.125]}
-      - {name: "r5_w{w:03d}_r{rho}_n{n_across:03d}_p{phase:02d}", w: [0.0, 0.5, 1.0], rho: [0.40], n_across: [0.75, 1.0, 1.5, 2.0, 3.0, 4.0], phase: [0.125]}
-      - {name: "r5_w{w:03d}_r{rho}_n{n_across:03d}_p{phase:02d}", w: [0.0, 0.5, 1.0], rho: [0.40], n_across: [0.75, 1.0, 1.5, 2.0, 3.0, 4.0], phase: [0.0], slices: [true]}
+      - {name: "r5_w{w:03d}_r{rho}_n{n_across:03d}_p{phase:02d}", w: [0.0, 1.0], rho: [0.40], n_across: [0.75, 1.0, 1.5, 2.0, 3.0, 4.0], phase: [0.125]}  # w = 0.5: r5fix
+      - {name: "r5_w{w:03d}_r{rho}_n{n_across:03d}_p{phase:02d}", w: [0.0, 1.0], rho: [0.40], n_across: [0.75, 1.0, 1.5, 2.0, 3.0, 4.0], phase: [0.0], slices: [true]}
+      - {name: "r5_w{w:03d}_r{rho}_n{n_across:03d}_p{phase:02d}", w: [0.5], rho: [0.40], n_across: [0.75, 1.0, 2.0, 3.0, 4.0], phase: [0.0], slices: [true]}
       - {name: "r5_w{w:03d}_r{rho}_n{n_across:03d}_p{phase:02d}", w: [0.0, 0.5, 1.0], rho: [0.40], n_across: [1.0, 2.0], phase: [0.25]}
       # reference on the same grid: the bulk cell
       - {name: "r5_w{w:03d}_r{rho}_bulk", w: [0.0, 0.5, 1.0], rho: [0.25, 0.40, 0.55], n_across: [0.0]}
