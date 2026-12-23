@@ -49,6 +49,13 @@ def test_mesh_that_loses_a_pocket_is_refused(tmp_path):
         write_case(CellCase("t", w=1.0, rho=0.4, n_across=1.5, reynolds=(1e4,), base=20, growth=1.6), tmp_path)
 
 
+def test_pores_that_meet_across_the_periodic_sides_count_as_connected():
+    from voxlat.rocket.cfd import pore_volume
+
+    assert pore_volume(CellCase("t", w=0.5, rho=0.55, n_across=0.75), n=60)["trapped"] < 1e-3
+    assert pore_volume(CellCase("t", w=1.0, rho=0.4, n_across=1.5), n=60)["trapped"] < 1e-3
+
+
 def test_metal_and_coolant_share_their_faces():
     """Conjugate mesh (Task R10): lattice and plate next to the strip, two cells long."""
     from voxlat.geometry.tpms import level_set, threshold_from_table

@@ -607,6 +607,7 @@ def build_mesh(phi: Callable[[np.ndarray], np.ndarray], *, n: int, layers: np.nd
     direction /= np.linalg.norm(direction, axis=1)[:, None]
     sweeps = 0
     stuck = np.zeros(len(both), bool)  # tried without success since the cells around last changed
+    history: list[int] = []
     for sweeps in range(1, 61):
         todo = np.unique(hexes[score < 1])
         todo = todo[(todo < m) | (todo >= 2 * m) | (sweeps > 2)]  # wall points only if the inner points are not enough
@@ -614,8 +615,11 @@ def build_mesh(phi: Callable[[np.ndarray], np.ndarray], *, n: int, layers: np.nd
         size = np.array([(0.12, 0.3, 0.05, 0.015)[sweeps % 4]])
         if verbose:
             print("repair", sweeps, "bad cells", int((score < 1).sum()), "vertices", len(todo))
-        if not (score < 1).any() or (not len(todo) and sweeps > 4):
+        history.append(int((score < 1).sum()))
+        if not history[-1] or (not len(todo) and sweeps > 4):
             break
+        if sweeps > 16 and min(history[-12:]) > 0.9 * min(history[:-12]):
+            break  # goes back and forth: another grid is quicker
         for v in todo:
             inc = use.indices[use.indptr[v]:use.indptr[v + 1]]
             here = hexes[inc] == v

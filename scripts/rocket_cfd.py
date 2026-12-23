@@ -3,17 +3,19 @@
   python scripts/rocket_cfd.py matrix                 # job list of the stage selected in configs/rocket_cfd.yaml
   python scripts/rocket_cfd.py write NAME FOLDER      # case files
   python scripts/rocket_cfd.py read FOLDER OUT.json   # results of a finished (or partly finished) case
+  python scripts/rocket_cfd.py meshes STAGE PART PARTS  # only the meshes of every PARTS-th case, four at a time -> results/rocket_cfd/meshes_STAGE_PART.json
 """
 
 import itertools
 import json
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
 import yaml
 
-from voxlat.rocket.cfd import CellCase, read_results, read_slices, write_case
+from voxlat.rocket.cfd import CellCase, build_case_mesh, check_volume, read_results, read_slices, write_case
 
 CONFIG = Path(__file__).resolve().parents[1] / "configs" / "rocket_cfd.yaml"
 
@@ -43,10 +45,43 @@ def cases(stage: str = "") -> dict[str, CellCase]:
     return out
 
 
+def selected() -> list[str]:
+    """Cases of the selected stage; with ``skip_done: true`` only those without a complete result in results/rocket_cfd."""
+    out = cases()
+    if yaml.safe_load(CONFIG.read_text(encoding="utf-8")).get("skip_done"):
+        def complete(c: CellCase) -> bool:
+            p = CONFIG.parents[1] / "results" / "rocket_cfd" / f"{c.name}.json"
+            return p.exists() and len(json.loads(p.read_text(encoding="utf-8"))["results"]) == len(c.reynolds)
+
+        out = {k: c for k, c in out.items() if not complete(c)}
+    return list(out)
+
+
+def try_mesh(case: CellCase) -> dict:
+    t, out = time.time(), {"name": case.name}
+    try:
+        mesh = build_case_mesh(case)
+        q = mesh.quality()
+        out |= {"variant": mesh.info["variant"], "cells": mesh.n_cells, "max_non_orthogonality": q["max_non_orthogonality"], "sweeps": mesh.info["repair_sweeps"],
+                "layers": mesh.info["layers"]} | check_volume(case, mesh)
+    except RuntimeError as e:
+        out["error"] = str(e)
+    out["seconds"] = round(time.time() - t)
+    print(json.dumps(out), flush=True)
+    return out
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "matrix":
-        print(json.dumps(list(cases())))
+        print(json.dumps(selected()))
+    elif cmd == "meshes":
+        from concurrent.futures import ProcessPoolExecutor
+
+        stage, part, parts = sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
+        with ProcessPoolExecutor(4) as pool:
+            rows = list(pool.map(try_mesh, list(cases(stage).values())[part::parts]))
+        (CONFIG.parents[1] / "results" / "rocket_cfd" / f"meshes_{stage}_{part}.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
     elif cmd == "write":
         print(json.dumps(write_case(cases()[sys.argv[2]], sys.argv[3]), indent=1))
     elif cmd == "read":

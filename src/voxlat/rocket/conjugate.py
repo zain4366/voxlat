@@ -19,7 +19,7 @@ from typing import Any
 import numpy as np
 
 from voxlat.geometry.tpms import level_set, threshold_from_table
-from voxlat.rocket.cfd import CellCase, _foam, wall_layers
+from voxlat.rocket.cfd import MESH_VARIANTS, CellCase, _foam, wall_layers
 from voxlat.rocket.periodic_mesh import HexMesh, build_mesh, split_regions
 
 __all__ = ["SectorCase", "planar_model", "read_sector", "sector_from_design", "sector_mesh", "write_sector"]
@@ -124,16 +124,24 @@ def planar_model(case: SectorCase, *, closure: Any = None, gap: Any = None, step
 
 
 def sector_mesh(case: SectorCase, *, verbose: bool = False) -> HexMesh:
-    """Fluid, lattice and plate in units of the cell size."""
+    """Fluid, lattice and plate in units of the cell size; the first valid mesh among ``MESH_VARIANTS``."""
     from voxlat.rocket.fluid import coolant
 
     b = coolant(case.fluid).bulk(coolant(case.fluid).enthalpy(case.temperature, case.pressure), case.pressure)
     re = case.mass_flux * case.hydraulic_diameter / float(b["viscosity"])
-    layers = wall_layers(CellCase("sector", w=case.w, rho=case.rho, reynolds=(re,), base=case.base, n_across=case.n_across), case.hydraulic_diameter / case.cell_size)
     c = float(threshold_from_table(case.w, case.rho))
     plate = np.linspace(0, case.liner_thickness / case.cell_size, max(4, round(0.5 * case.base * case.liner_thickness / case.cell_size)))
-    return build_mesh(lambda p: level_set(p[:, 0] + case.phase, p[:, 1], p[:, 2], case.w) - c, n=case.base, layers=layers, height=case.n_across,
-                      length=case.cells, liner=plate, verbose=verbose)
+    failed = []
+    for more, share in MESH_VARIANTS:
+        strip = CellCase("sector", w=case.w, rho=case.rho, reynolds=(re,), base=case.base + more, n_across=case.n_across, layer_share=1.3 * share)
+        mesh = build_mesh(lambda p: level_set(p[:, 0] + case.phase, p[:, 1], p[:, 2], case.w) - c, n=strip.base,
+                          layers=wall_layers(strip, case.hydraulic_diameter / case.cell_size), height=case.n_across, length=case.cells, liner=plate, verbose=verbose)
+        bad = mesh.quality()["bad_pyramids"]
+        if not bad:
+            mesh.info["variant"] = [more, share]
+            return mesh
+        failed.append((strip.base, share, bad))
+    raise RuntimeError(f"invalid cells in the sector mesh, tried (base, layers, bad cells): {failed}")
 
 
 _RUN = r"""#!/bin/bash
@@ -162,8 +170,6 @@ def write_sector(case: SectorCase, folder: str | Path) -> dict[str, Any]:
 
     mesh = sector_mesh(case, verbose=True)
     quality = mesh.quality()
-    if quality["bad_pyramids"]:
-        raise RuntimeError(f"invalid cells: {quality}")
     parts = split_regions(mesh, case.cell_size)
     for name, m in parts.items():
         m.write(root, name)

@@ -1,12 +1,11 @@
 # Heavy jobs of the rocket extension other than OpenFOAM: a push that changes this file starts the GitHub Actions workflow
 # rocket-jobs, one runner per entry (format: scripts/rocket_jobs.py). New or changed files in results/ and models/ and the log of
 # every job (results/rocket_jobs/<name>.log) are committed to the branch; STL files stay in the artifact stl-<name> of the run.
-revision: 4       # raise to repeat the list
+revision: 5       # raise to repeat the list
 jobs:
-  - name: r10_trial_gyroid     # does the conjugate case run at all: short, simple cell, coarse grid
-    run: bash cfd/run_sector.sh results/rocket_designs/interim_c2_gyroid_knee.json r10_trial_gyroid --cells 2 --base 24 --iterations 300 --average 100
-  - name: r10_trial_graded     # mesh of the blended cell at the throat
-    run: bash cfd/run_sector.sh results/rocket_designs/interim_graded_knee.json r10_trial_graded --cells 2 --base 32 --iterations 600 --average 200
+  - name: "r5_meshes_{part}"   # all meshes of the thin-gap stage with the grid variants, four at a time
+    run: "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/rocket_cfd.py meshes r5 {part} 4"
+    over: {part: [0, 1, 2, 3]}
 after: []
 
 # Tasks R7 and R8, after the fits of R4 and R5:

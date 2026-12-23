@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -26,7 +26,7 @@ from scipy.optimize import brentq
 from voxlat.geometry.tpms import level_set, threshold_from_table
 from voxlat.rocket.periodic_mesh import HexMesh, build_mesh, layer_heights
 
-__all__ = ["CellCase", "build_case_mesh", "fit_closure", "fit_gap", "gap_table", "read_results", "read_slices", "result_table", "wall_layers", "write_case"]
+__all__ = ["CellCase", "build_case_mesh", "check_volume", "fit_closure", "fit_gap", "gap_table", "read_results", "read_slices", "result_table", "wall_layers", "write_case"]
 
 
 @dataclass(frozen=True)
@@ -71,24 +71,53 @@ def wall_layers(case: CellCase, dh: float) -> np.ndarray:
     return h * t / h[-1]
 
 
-def build_case_mesh(case: CellCase) -> HexMesh:
+# grid changes tried in this order when the repair leaves invalid cells: more cells per L, factor on the layer thickness
+MESH_VARIANTS = ((0, 1.0), (0, 0.75), (2, 1.0), (-2, 1.0), (2, 0.75), (4, 1.0), (4, 0.75), (6, 1.0))
+
+
+def build_case_mesh(case: CellCase, verbose: bool = False) -> HexMesh:
+    """First valid mesh among ``MESH_VARIANTS``; ``info["variant"]`` tells which."""
     from voxlat.rocket.closures import surface_area
 
     c = float(threshold_from_table(case.w, case.rho))
     dh = 4 * (1 - case.rho) / float(surface_area(case.rho, case.w))
-    return build_mesh(lambda p: level_set(p[:, 0] + case.phase, p[:, 1], p[:, 2], case.w) - c,
-                      n=case.base, layers=wall_layers(case, dh), height=case.n_across)
+    failed = []
+    for more, share in MESH_VARIANTS:
+        k = replace(case, base=case.base + more, layer_share=case.layer_share * share)
+        mesh = build_mesh(lambda p: level_set(p[:, 0] + case.phase, p[:, 1], p[:, 2], case.w) - c,
+                          n=k.base, layers=wall_layers(k, dh), height=case.n_across, verbose=verbose)
+        q = mesh.quality()
+        if not q["bad_pyramids"] and q["min_volume"] > 0:
+            mesh.info["variant"] = [more, share]
+            return mesh
+        failed.append((k.base, share, q["bad_pyramids"]))
+    raise RuntimeError(f"invalid cells in the mesh of {case.name}, tried (base, layers, bad cells): {failed}")
+
+
+def check_volume(case: CellCase, mesh: HexMesh) -> dict[str, float]:
+    """Pore space of the mesh against the level set; an error if the mesh misses a part that belongs to the flow region."""
+    pore = pore_volume(case)
+    lost = 1 - mesh.quality()["volume"] / (pore["volume"] * (1 - pore["trapped"]))
+    if abs(lost) > 0.02:
+        raise RuntimeError(f"the mesh of {case.name} misses {lost:.1%} of the pore volume; use a finer grid (base)")
+    return {**pore, "lost_by_mesh": lost}
 
 
 def pore_volume(case: CellCase, n: int = 100) -> dict[str, float]:
-    """Volume of the pore space in the box and the share of it that is cut off from the main flow region by the walls."""
+    """Volume of the pore space in the box and the share of it that is cut off from the main flow region (periodic sides joined)."""
     from scipy import ndimage
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
 
     ax = [(np.arange(int(round(n * s))) + 0.5) / n for s in case.size]
     x, y, z = np.meshgrid(*ax, indexing="ij")
     fluid = level_set(x + case.phase, y, z, case.w) > float(threshold_from_table(case.w, case.rho))
-    lab, _ = ndimage.label(np.tile(fluid, (1 if case.n_across else 2, 2, 2)))
-    size = np.bincount(lab.ravel())[1:]
+    lab, count = ndimage.label(fluid)
+    pairs = [np.stack([lab.take(0, axis=k).ravel(), lab.take(-1, axis=k).ravel()]) for k in ((1, 2) if case.n_across else (0, 1, 2))]
+    a, b = np.concatenate(pairs, axis=1)
+    m = (a > 0) & (b > 0)
+    part = connected_components(coo_matrix((np.ones(m.sum()), (a[m], b[m])), shape=(count + 1, count + 1)), directed=False)[1]
+    size = np.bincount(part[lab[fluid]])
     return {"volume": float(fluid.sum() / n**3), "trapped": float(1 - size.max() / size.sum())}
 
 
@@ -174,14 +203,7 @@ def write_case(case: CellCase, folder: str | Path) -> dict[str, Any]:
     dh = 4 * (1 - case.rho) / a_sf
     mesh = build_case_mesh(case)
     mesh.write(root)
-    quality = mesh.quality()
-    if quality["bad_pyramids"] or quality["min_volume"] <= 0:
-        raise RuntimeError(f"invalid cells in the mesh of {case.name}: {quality}")
-    pore = pore_volume(case)
-    lost = 1 - quality["volume"] / (pore["volume"] * (1 - pore["trapped"]))
-    if abs(lost) > 0.02:
-        raise RuntimeError(f"the mesh of {case.name} misses {lost:.1%} of the pore volume; use a finer grid (base)")
-    info = {"case": asdict(case), "a_sf": a_sf, "dh": dh, "pore": {**pore, "lost_by_mesh": lost}, "mesh": {**mesh.info, **quality}}
+    info = {"case": asdict(case), "a_sf": a_sf, "dh": dh, "pore": check_volume(case, mesh), "mesh": {**mesh.info, **mesh.quality()}}
     put("case.json", json.dumps(info, indent=1))
     walls = [q["name"] for q in mesh.patches if q["type"] == "wall"]
     every = 20 if case.transient else 10
