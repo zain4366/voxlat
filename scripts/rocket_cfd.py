@@ -5,6 +5,7 @@
   python scripts/rocket_cfd.py read FOLDER OUT.json   # results of a finished (or partly finished) case
 """
 
+import itertools
 import json
 import sys
 from pathlib import Path
@@ -16,15 +17,27 @@ from voxlat.rocket.cfd import CellCase, read_results, write_case
 CONFIG = Path(__file__).resolve().parents[1] / "configs" / "rocket_cfd.yaml"
 
 
-def cases() -> dict[str, CellCase]:
+def cases(stage: str = "") -> dict[str, CellCase]:
+    """Cases of a stage: a list ``cases`` and/or ``grids``, products of value lists with a name pattern."""
     c = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
-    stage = c["stages"][c["stage"]]
+    st = c["stages"][stage or c["stage"]]
+    items = list(st.get("cases", []))
+    for g in st.get("grids", []):
+        axes = {k: v for k, v in g.items() if k not in ("name", "fixed")}
+        for values in itertools.product(*axes.values()):
+            d = dict(zip(axes, values, strict=True))
+            items.append({"name": g["name"].format(**{k: round(100 * v) if isinstance(v, float) else v for k, v in d.items()}), **g.get("fixed", {}), **d})
     out = {}
-    for item in stage["cases"]:
-        d = {**c.get("defaults", {}), **stage.get("defaults", {}), **item}
+    for item in items:
+        d = {**st.get("defaults", {}), **item}
+        half = d.pop("range", None)  # "lo" and "hi": the Reynolds numbers of the two meshes
+        if half:
+            d["reynolds"] = st["ranges"][half]
         for k in ("reynolds", "prandtl"):
             if k in d:
                 d[k] = tuple(float(v) for v in d[k])
+        if d["name"] in out:
+            raise ValueError(f"two cases named {d['name']}")
         out[d["name"]] = CellCase(**d)
     return out
 

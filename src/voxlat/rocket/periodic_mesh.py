@@ -9,6 +9,9 @@ Opposite periodic faces are identical by construction, because all steps work on
    normal to the wall; at the corner between lattice and flat wall the column keeps the distance t to both;
 4. the other vertices follow from Laplace smoothing.
 
+With ``liner`` the lattice and a wall plate below the strip are meshed too, with the same faces at the wetted surface (conjugate heat
+transfer, Task R10): the grid cells that are not fluid, their surface vertices moved to the wall points, plus an extruded plate.
+
 Strip: the box is closed by flat walls "hot" (x = 0) and "cold" (x = height); y and z stay periodic. Periodic faces become
 ``cyclic`` patch pairs, one pair for every translation that occurs (also diagonal ones at the box edges).
 """
@@ -227,35 +230,42 @@ def _pyramids(q: np.ndarray) -> np.ndarray:
     return np.stack([np.einsum("ij,ij->i", a, c - centre) / 3 for a, c in zip(area, mid, strict=True)], axis=1)
 
 
-def _wall_samples(phi: Callable[[np.ndarray], np.ndarray], size: float, n: int = 112, margin: float = 0.2) -> np.ndarray:
-    """Points on phi = 0 in the box widened by ``margin``."""
+def _wall_samples(phi: Callable[[np.ndarray], np.ndarray], size: tuple[float, float, float], n: int = 112, margin: float = 0.2) -> np.ndarray:
+    """Points on phi = 0 in the box widened by ``margin``, along z in slabs."""
     from skimage.measure import marching_cubes
 
-    ax = [np.arange(-margin, e + margin, 1 / n) for e in (size, 1.0, 1.0)]
-    x = np.stack(np.meshgrid(*ax, indexing="ij"), -1)
-    v = marching_cubes(phi(x.reshape(-1, 3)).reshape(x.shape[:3]), 0.0, spacing=(1 / n,) * 3)[0] - margin
-    return v
+    out = []
+    for z0 in np.arange(-margin, size[2] + margin - 1e-9, 1.0):
+        ax = [np.arange(-margin, size[0] + margin, 1 / n), np.arange(-margin, size[1] + margin, 1 / n),
+              np.arange(z0, min(z0 + 1.0, size[2] + margin) + 1.5 / n, 1 / n)]
+        x = np.stack(np.meshgrid(*ax, indexing="ij"), -1)
+        v = marching_cubes(phi(x.reshape(-1, 3)).reshape(x.shape[:3]), 0.0, spacing=(1 / n,) * 3)[0]
+        out.append(v + [a[0] for a in ax])
+    return np.vstack(out)
 
 
-def _corner_samples(phi: Callable[[np.ndarray], np.ndarray], x: float, n: int = 400, margin: float = 0.2) -> np.ndarray:
+def _corner_samples(phi: Callable[[np.ndarray], np.ndarray], x: float, length: float = 1.0, n: int = 400, margin: float = 0.2) -> np.ndarray:
     """Points on phi = 0 in the plane of a flat wall."""
     from skimage.measure import find_contours
 
-    a = np.arange(-margin, 1 + margin, 1 / n)
-    g = np.stack(np.meshgrid([x], a, a, indexing="ij"), -1)
-    lines = find_contours(phi(g.reshape(-1, 3)).reshape(len(a), len(a)), 0.0)
+    a, b = np.arange(-margin, 1 + margin, 1 / n), np.arange(-margin, length + margin, 1 / n)
+    g = np.stack(np.meshgrid([x], a, b, indexing="ij"), -1)
+    lines = find_contours(phi(g.reshape(-1, 3)).reshape(len(a), len(b)), 0.0)
     q = np.vstack(lines) / n - margin
     return np.column_stack([np.full(len(q), x), q])
 
 
 def build_mesh(phi: Callable[[np.ndarray], np.ndarray], *, n: int, layers: np.ndarray, height: float = 0.0, smoothing: int = 60,
-               verbose: bool = False) -> HexMesh:
+               length: int = 1, liner: np.ndarray | None = None, verbose: bool = False) -> HexMesh:
     """Mesh of phi > 0 in the unit cell (``height`` = 0) or in the strip 0 < x < height. ``n``: grid cells per unit length,
-    ``layers``: wall distances of the layer points (``layer_heights``), ``phi``: level set of an (m, 3) array, period 1."""
+    ``layers``: wall distances of the layer points (``layer_heights``), ``phi``: level set of an (m, 3) array, period 1.
+    ``length``: cells along z. ``liner``: distances of the plate's points below x = 0 (first entry 0), strips only."""
     strip = height > 0
     t = float(layers[-1])
     periodic = (not strip, True, True)
-    count = np.array([max(3, round(n * (height - 2 * t))) if strip else n, n, n])
+    count = np.array([max(3, round(n * (height - 2 * t))) if strip else n, n, n * length])
+    if liner is not None and not strip:
+        raise ValueError("a liner needs a strip (height > 0)")
     nv = count + ~np.array(periodic)
     step = np.array([(height - 2 * t) / count[0] if strip else 1 / n, 1 / n, 1 / n])
     base = np.array([t if strip else 0.0, 0.0, 0.0])
@@ -266,7 +276,7 @@ def build_mesh(phi: Callable[[np.ndarray], np.ndarray], *, n: int, layers: np.nd
     idx = np.stack(np.meshgrid(*(np.arange(c) for c in count), indexing="ij"), -1).reshape(-1, 3)
     centre = base + (idx + 0.5) * step
     gn = np.linalg.norm(grad(centre), axis=1)
-    tree = cKDTree(_wall_samples(phi, height if strip else 1.0))
+    tree = cKDTree(_wall_samples(phi, (height if strip else 1.0, 1.0, float(length))))
     dist = (np.sign(phi(centre)) * tree.query(centre)[0]).reshape(count)
     fluid = _castellate(dist, t, periodic)
 
@@ -281,7 +291,7 @@ def build_mesh(phi: Callable[[np.ndarray], np.ndarray], *, n: int, layers: np.nd
     vid = vid.reshape(-1, 8)
     grid = base + np.stack(np.unravel_index(used, nv), -1) * step
     m = len(used)
-    period = np.array([1.0, 1.0, 1.0])
+    period = np.array([1.0, 1.0, float(length)])
 
     # surface quads: cell faces without a fluid neighbour
     quads, qshift, kind = [], [], []
@@ -334,7 +344,7 @@ def build_mesh(phi: Callable[[np.ndarray], np.ndarray], *, n: int, layers: np.nd
         has = np.bincount(e[keep][:, 0], minlength=m) > 1
 
     x_wall = np.where(on[2], height, 0.0)
-    corner_tree = [cKDTree(_corner_samples(phi, x)) if (corner & f).any() else None for x, f in ((0.0, on[1]), (height, on[2]))]
+    corner_tree = [cKDTree(_corner_samples(phi, x, float(length))) if (corner & f).any() else None for x, f in ((0.0, on[1]), (height, on[2]))]
 
     def project(p: np.ndarray, sel: np.ndarray, rounds: int) -> None:
         """Newton steps to phi = 0 (corner vertices: inside the plane of the flat wall). Where phi is nearly stationary the steps
@@ -451,35 +461,90 @@ def build_mesh(phi: Callable[[np.ndarray], np.ndarray], *, n: int, layers: np.nd
         return q
 
     both = np.vstack([pos, wall_point])
-    hexes = np.vstack([vid, np.concatenate([Q, Q + m], axis=1)])  # core cells, then whole layer columns
-    hex_shift = np.vstack([shift, np.concatenate([QS, QS], axis=1)]).astype(float)
+    hexes = np.vstack([vid, np.concatenate([Q, Q + m], axis=1)])  # core cells, then whole layer columns, then solid cells
+    hex_shift = np.vstack([shift, np.concatenate([QS, QS], axis=1)])
+    solid_v = solid_s = np.zeros((0, 8), int)
+    on_plane = np.zeros(0)  # x of the flat wall for solid vertices on it, else nan
+    if liner is not None:
+        # grid vertex number -> vertex number in ``both``: wall point where the fluid has one, else a new solid vertex
+        lookup = np.full(int(np.prod(nv)), -1)
+        lookup[used[surface]] = m + np.flatnonzero(surface)
+        sc_ = np.argwhere(~fluid)
+        raw = sc_[:, None, :] + _CORNER[None]
+        solid_s, vert = raw // wrap, raw % wrap
+        sv_ = np.ravel_multi_index(np.moveaxis(vert, -1, 0), nv)
+        new = np.unique(sv_[lookup[sv_] < 0])
+        lookup[new] = 2 * m + np.arange(len(new))
+        solid_v = lookup[sv_]
+        ijk = np.stack(np.unravel_index(new, nv), -1)
+        on_plane = np.where(ijk[:, 0] == 0, 0.0, np.where(ijk[:, 0] == nv[0] - 1, height, np.nan))
+        start_pos = base + ijk * step
+        start_pos[:, 0] = np.where(np.isnan(on_plane), start_pos[:, 0], on_plane)
+        both = np.vstack([both, start_pos])
+        # Laplace smoothing, vertices on a flat wall stay in its plane
+        e = np.vstack([solid_v[:, [a, b]] for a, b in cube])
+        d = np.vstack([(solid_s[:, b] - solid_s[:, a]) * period for a, b in cube]).astype(float)
+        _, q = np.unique(np.sort(e, axis=1) @ [len(both), 1], return_index=True)
+        e, d = e[q], d[q]
+        N_ = len(both)
+        G = sp.csr_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(N_, N_))
+        G = G + G.T
+        lap = sp.diags(np.asarray(G.sum(axis=1)).ravel()) - G
+        for k in range(3):
+            rhs = np.bincount(e[:, 0], d[:, k], N_) - np.bincount(e[:, 1], d[:, k], N_)
+            go = np.arange(2 * m, N_)
+            if k == 0:
+                go = go[np.isnan(on_plane)]
+            stay = np.ones(N_, bool)
+            stay[go] = False
+            both[go, k] = cg(lap[go][:, go], rhs[go] - lap[go][:, stay] @ both[stay, k], x0=both[go, k], rtol=1e-6, maxiter=3000)[0]
+        # quads of the plane x = 0, one below every grid cell: hot wall of the fluid and foot of the lattice
+        plane = np.full((count[1], count[2], 4), -1)
+        ps = np.zeros((count[1], count[2], 4, 3), int)
+        low = _FACE[0][[0, 3, 2, 1]]  # (0, 3, 7, 4): seen from the plate, normal towards +x
+        for c_, v_, s_ in ((cells, vid + m, shift), (sc_, solid_v, solid_s)):
+            at0 = c_[:, 0] == 0
+            plane[c_[at0, 1], c_[at0, 2]] = v_[at0][:, low]
+            ps[c_[at0, 1], c_[at0, 2]] = s_[at0][:, low]
+        plane, ps = plane.reshape(-1, 4), ps.reshape(-1, 4, 3)
+        # in the repair they count as the top of a cell of the plate
+        hexes = np.vstack([hexes, solid_v, np.concatenate([plane, plane], axis=1)])
+        hex_shift = np.vstack([hex_shift * period, solid_s * period, np.concatenate([ps * period - [step[1], 0, 0], ps * period], axis=1)])
+    else:
+        hex_shift = hex_shift * period
     unit = np.prod(step) / 6
     share = layers / t
 
-    def rate(q: np.ndarray, column: np.ndarray) -> np.ndarray:
-        """Quality of cells, 1 = good enough, <= 0 = invalid; for a layer column that of its worst layer cell."""
+    def rate(q: np.ndarray, column: np.ndarray, levels: Any = (0, -1)) -> np.ndarray:
+        """Quality of cells, 1 = good enough, <= 0 = invalid; for a layer column that of its worst layer cell among ``levels``."""
         out = np.empty(len(q))
         out[~column] = _pyramids(q[~column]).min(axis=1) / (0.02 * unit)
         c = q[column]
         worst = np.full(len(c), np.inf)
-        for j in range(len(share) - 1):
+        for j in np.unique(np.arange(len(share) - 1)[list(levels)]):
             near, far_ = c[:, 4:] + share[j] * (c[:, :4] - c[:, 4:]), c[:, 4:] + share[j + 1] * (c[:, :4] - c[:, 4:])
             pyr = _pyramids(np.concatenate([far_, near], axis=1))
             worst = np.minimum(worst, pyr.min(axis=1) / (0.1 * np.maximum(np.abs(pyr).mean(axis=1), 1e-30)))
         out[column] = worst
         return out
 
-    is_col = np.arange(len(hexes)) >= len(vid)
-    score = rate(both[hexes] + hex_shift, is_col)
+    is_col = (np.arange(len(hexes)) >= len(vid)) & (np.arange(len(hexes)) < len(vid) + len(Q))
+    every = range(len(share) - 1)
+    score = rate(both[hexes] + hex_shift, is_col, every)
     bad0 = int((score < 1).sum())
-    use = sp.csr_matrix((np.ones(hexes.size), (hexes.ravel(), np.repeat(np.arange(len(hexes)), 8))), shape=(2 * m, len(hexes)))
+    use = sp.csr_matrix((np.ones(hexes.size), (hexes.ravel(), np.repeat(np.arange(len(hexes)), 8))), shape=(len(both), len(hexes)))
     direction = np.array([d for d in itertools.product((-1, 0, 1), repeat=3) if any(d)], float)
     direction /= np.linalg.norm(direction, axis=1)[:, None]
     sweeps = 0
-    for sweeps in range(1, 21):
+    stuck = np.zeros(len(both), bool)  # tried without success since the cells around last changed
+    for sweeps in range(1, 61):
         todo = np.unique(hexes[score < 1])
-        todo = todo[(todo < m) | (sweeps > 2)]  # wall points only if the inner points are not enough
-        if not len(todo):
+        todo = todo[(todo < m) | (todo >= 2 * m) | (sweeps > 2)]  # wall points only if the inner points are not enough
+        todo = todo[~stuck[todo]]
+        size = np.array([(0.12, 0.3, 0.05, 0.015)[sweeps % 4]])
+        if verbose:
+            print("repair", sweeps, "bad cells", int((score < 1).sum()), "vertices", len(todo))
+        if not (score < 1).any() or (not len(todo) and sweeps > 4):
             break
         for v in todo:
             inc = use.indices[use.indptr[v]:use.indptr[v + 1]]
@@ -488,9 +553,11 @@ def build_mesh(phi: Callable[[np.ndarray], np.ndarray], *, n: int, layers: np.nd
             if now >= 1:
                 continue
             q0 = both[hexes[inc]] + hex_shift[inc]
-            move = (np.array([0.015, 0.05, 0.15, 0.35])[:, None, None] * step[1] * direction).reshape(-1, 3)
-            if v >= m:
+            move = (size[:, None, None] * step[1] * direction).reshape(-1, 3)
+            if m <= v < 2 * m:
                 move = on_wall(both[v] + move, v - m) - both[v]
+            elif v >= 2 * m and not np.isnan(on_plane[v - 2 * m]):
+                move = move * [0.0, 1.0, 1.0]
             q = q0[None] + here[None, :, :, None] * move[:, None, None, :]
             val = rate(q.reshape(-1, 8, 3), np.tile(is_col[inc], len(move))).reshape(len(move), -1).min(axis=1)
             val[np.isnan(val)] = -np.inf
@@ -498,8 +565,12 @@ def build_mesh(phi: Callable[[np.ndarray], np.ndarray], *, n: int, layers: np.nd
             if val[best] > now + 1e-6:
                 both[v] += move[best]
                 score[inc] = rate(q[best], is_col[inc])
+                stuck[hexes[inc]] = False
+            elif sweeps % 4 == 0:
+                stuck[v] = True
+    score = rate(both[hexes] + hex_shift, is_col, every)
     pos = both[:m]
-    inner, wall_point = pos, both[m:]
+    inner, wall_point, solid_pos = pos, both[m:2 * m], both[2 * m:]
     if verbose:
         print("cells below target before and after the repair:", bad0, int((score < 1).sum()), "invalid:", int((score <= 0).sum()))
 
@@ -521,13 +592,37 @@ def build_mesh(phi: Callable[[np.ndarray], np.ndarray], *, n: int, layers: np.nd
         # the quad is outward of the core cell: its reverse is the bottom of the layer cell seen from the core
         C.append(np.concatenate([level(Q, j), level(Q, j - 1)], axis=1))
         S.append(np.concatenate([QS, QS], axis=1))
+    n_core = len(vid)
+    n_fluid = n_core + nl * len(Q)
+    n_lattice = 0
+    if liner is not None:
+        # solid numbering: wall points are level 0 of the surface vertices, solid vertices follow all fluid points
+        off_s = len(pts)
+        pts = np.vstack([pts, solid_pos])
+        to_pts = np.concatenate([np.full(m, -1), np.where(sid >= 0, m + sid, -1), off_s + np.arange(len(solid_pos))])
+        C.append(to_pts[solid_v])
+        S.append(solid_s)
+        n_lattice = len(solid_v)
+        plane = to_pts[plane]
+        ground, inv_g = np.unique(plane, return_inverse=True)
+        inv_g = inv_g.reshape(-1, 4)
+        prev = plane
+        for d_ in liner[1:]:
+            low_ids = len(pts) + inv_g
+            q_ = pts[ground].copy()
+            q_[:, 0] = -d_
+            pts = np.vstack([pts, q_])
+            C.append(np.concatenate([low_ids, prev], axis=1))
+            S.append(np.concatenate([ps, ps], axis=1))
+            prev = low_ids
     C_all, S_all = np.vstack(C), np.vstack(S)
     nc = len(C_all)
-    n_core = len(vid)
     # faces: core cells use _FACE; layer cells (bottom 0-3 = core side with outward normal towards the wall, top 4-7 wall side)
     layer_face = np.array([(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
     fv, fs, fc = [], [], []
-    for block, table, start in ((slice(0, n_core), _FACE, 0), (slice(n_core, nc), layer_face, n_core)):
+    plate_face = np.array([(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+    for block, table, start in ((slice(0, n_core), _FACE, 0), (slice(n_core, n_fluid), layer_face, n_core),
+                                (slice(n_fluid, n_fluid + n_lattice), _FACE, n_fluid), (slice(n_fluid + n_lattice, nc), plate_face, n_fluid + n_lattice)):
         for tri in table:
             fv.append(C_all[block][:, tri])
             fs.append(S_all[block][:, tri])
@@ -575,8 +670,9 @@ def build_mesh(phi: Callable[[np.ndarray], np.ndarray], *, n: int, layers: np.nd
 
     # walls: single faces are the outer quads of the last layer
     q = order[single]
-    qk = kind_q[(FC[q] - n_core) % len(Q)]
-    for i, name in enumerate(("lattice", "hot", "cold")):
+    layer = FC[q] < n_fluid
+    qk = np.where(layer, kind_q[(FC[q] - n_core) % len(Q)], np.where(FC[q] < n_fluid + n_lattice, 4, 3))
+    for i, name in enumerate(("lattice", "hot", "cold", "gas_side", "lattice_end")):
         s = q[qk == i]
         if len(s):
             s = s[np.argsort(FC[s])]
@@ -608,4 +704,6 @@ def build_mesh(phi: Callable[[np.ndarray], np.ndarray], *, n: int, layers: np.nd
     xyz = pts[uniq % npt] + np.stack([img & 1, img >> 1 & 1, img >> 2 & 1], -1) * period
     info = {"n": n, "layers": nl, "layer_thickness": t, "first_layer": float(layers[1]), "core_cells": n_core, "surface_quads": len(Q), "thin_layer_share": float((scale[surface] < 0.99).mean()), "min_layer_scale": float(scale.min()),
             "repaired_cells": bad0, "repair_sweeps": sweeps, "cells_below_target": int((score < 1).sum())}
+    if liner is not None:
+        info["zones"] = {"fluid": n_fluid, "solid": nc - n_fluid}
     return HexMesh(xyz, inv.reshape(-1, 4), np.concatenate(owner), np.concatenate(neigh), patches, nc, info)

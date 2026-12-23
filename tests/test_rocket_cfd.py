@@ -49,6 +49,30 @@ def test_mesh_that_loses_a_pocket_is_refused(tmp_path):
         write_case(CellCase("t", w=1.0, rho=0.4, n_across=1.5, reynolds=(1e4,), base=20, growth=1.6), tmp_path)
 
 
+def test_metal_and_coolant_share_their_faces():
+    """Conjugate mesh (Task R10): lattice and plate next to the strip, two cells long."""
+    from voxlat.geometry.tpms import level_set, threshold_from_table
+    from voxlat.rocket.periodic_mesh import build_mesh, layer_heights
+
+    c = float(threshold_from_table(0.0, 0.4))
+    h = layer_heights(0.004, 1.6, 4)
+    m = build_mesh(lambda p: level_set(p[:, 0], p[:, 1], p[:, 2], 0.0) - c, n=16, layers=h * 0.05 / h[-1], height=1.0, length=2, liner=np.linspace(0, 0.3, 4))
+    q, g, n, nf = m.quality(), m.geometry(), len(m.neighbour), m.info["zones"]["fluid"]
+    assert q["bad_pyramids"] == 0
+    assert g["volume"][:nf].sum() == pytest.approx(1.2, rel=0.02) and g["volume"][nf:].sum() == pytest.approx(0.8 + 0.6, rel=0.02)
+    total = np.zeros((m.n_cells, 3))
+    np.add.at(total, m.owner, g["area"])
+    np.add.at(total, m.neighbour, -g["area"][:n])
+    assert np.abs(total).max() < 1e-12
+    wet = (m.owner[:n] < nf) & (m.neighbour >= nf)
+    from voxlat.rocket.closures import surface_area
+
+    # wetted surface: lattice plus open part of the plate
+    lattice = 2 * float(surface_area(0.4, 0.0))
+    area = np.linalg.norm(g["area"][:n][wet], axis=1).sum()
+    assert lattice < area < lattice + 2.0
+
+
 def test_wall_layers():
     case = CellCase("t", w=0.0, rho=0.4, reynolds=(1e3, 1e5))
     h = wall_layers(case, 0.8)
@@ -89,6 +113,20 @@ def test_solver_settings_are_complete(tmp_path, solver):
     for f in tmp_path.glob("system/*"):
         body = f.read_text()
         assert body.count("{") == body.count("}") and body.count("(") == body.count(")"), f.name
+
+
+def test_stages_of_the_run_list():
+    import importlib.util
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location("rocket_cfd", Path(__file__).parents[1] / "scripts/rocket_cfd.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    r4, r5 = mod.cases("r4"), mod.cases("r5")
+    assert {(c.w, c.rho) for c in r4.values()} == {(w, r) for w in (0.0, 0.5, 1.0) for r in (0.25, 0.4, 0.55)}
+    assert max(c.reynolds[-1] for c in r4.values()) == 3e5
+    assert {c.n_across for c in r5.values()} == {0.75, 1.0, 1.5, 2.0, 3.0, 4.0} and len(r5) <= 256
+    assert all(set(c.reynolds) == {3e3, 1e4, 3e4} for c in r5.values())
 
 
 def test_fit_recovers_the_closure_form():
