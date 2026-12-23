@@ -21,6 +21,7 @@ def main():
     for name, default in (("cells", 6), ("base", 32), ("iterations", 3000), ("average", 1000)):
         ap.add_argument(f"--{name}", type=int, default=default)
     ap.add_argument("--phase", type=float, default=0.0)
+    ap.add_argument("--yplus", type=float, default=1.0)
     a = ap.parse_args()
     if a.command == "read":
         out = read_sector(a.source)
@@ -28,7 +29,7 @@ def main():
         Path(a.target).write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
         print(json.dumps({k: out.get(k) for k in ("per_cell", "pressure_loss", "cells")}, indent=1))
         return
-    case = sector_from_design(a.source, cells=a.cells, base=a.base, iterations=a.iterations, average=a.average, phase=a.phase)
+    case = sector_from_design(a.source, cells=a.cells, base=a.base, iterations=a.iterations, average=a.average, phase=a.phase, yplus=a.yplus)
     print(case)
     if a.command == "model":
         m = planar_model(case)

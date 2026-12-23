@@ -47,6 +47,7 @@ class SectorCase:
     phase: float = 0.0
     iterations: int = 3000
     average: int = 1000
+    yplus: float = 1.0  # target of the first cell centre
     fluid: str = "Methane"
 
     @property
@@ -133,7 +134,7 @@ def sector_mesh(case: SectorCase, *, verbose: bool = False) -> HexMesh:
     plate = np.linspace(0, case.liner_thickness / case.cell_size, max(4, round(0.5 * case.base * case.liner_thickness / case.cell_size)))
     failed = []
     for more, share in MESH_VARIANTS:
-        strip = CellCase("sector", w=case.w, rho=case.rho, reynolds=(re,), base=case.base + more, n_across=case.n_across, layer_share=1.3 * share)
+        strip = CellCase("sector", w=case.w, rho=case.rho, reynolds=(re,), base=case.base + more, n_across=case.n_across, layer_share=1.3 * share, yplus=case.yplus)
         mesh = build_mesh(lambda p: level_set(p[:, 0] + case.phase, p[:, 1], p[:, 2], case.w) - c, n=strip.base,
                           layers=wall_layers(strip, case.hydraulic_diameter / case.cell_size), height=case.n_across, length=case.cells, liner=plate, verbose=verbose)
         bad = mesh.quality()["bad_pyramids"]
@@ -150,11 +151,18 @@ set -e
 cd "$(dirname "$0")"
 NP=${1:-4}
 for r in fluid solid; do checkMesh -region $r > log.checkMesh_$r 2>&1 || true; done
-# flow with constant properties on the fluid mesh first: the enthalpy contains p / rho, so the pressure peaks of a uniform start
-# would spoil the temperature
+# flow with constant properties on the fluid mesh first, in steps of the Reynolds number: a uniform start at the full one diverges
 mkdir -p precursor/constant; cp -r constant/fluid/polyMesh precursor/constant/; sed -i 's/mappedWall/wall/' precursor/constant/polyMesh/boundary
 decomposePar -force -case precursor > log.precursor_decompose 2>&1
-mpirun --oversubscribe -np $NP simpleFoam -parallel -case precursor < /dev/null > log.precursor 2>&1
+: > log.precursor
+while read -r nu end; do
+  foamDictionary precursor/constant/transportProperties -entry nu -set $nu > /dev/null
+  foamDictionary precursor/system/controlDict -entry endTime -set $end > /dev/null
+  echo "=== nu $nu" >> log.precursor
+  mpirun --oversubscribe -np $NP simpleFoam -parallel -case precursor < /dev/null >> log.precursor 2>&1
+  fastest=$(grep "max(mag(U))" log.precursor | tail -n 1 | awk '{print $3}')
+  if awk -v a=$fastest -v b=$(cat precursor/limit) 'BEGIN { exit !(a > b) }'; then echo "the start flow diverged at nu $nu: $fastest m/s"; exit 1; fi
+done < precursor/viscosity
 reconstructPar -latestTime -case precursor > log.precursor_reconstruct 2>&1
 last=$(foamListTimes -case precursor -latestTime | tail -n 1)
 bash take_field.sh precursor/$last/p 0/fluid/p_rgh $(cat precursor/density) PREF
@@ -333,15 +341,18 @@ relaxationFactors { equations { h 0.95; } }""")
     # constant-property flow for the start
     nu = float(fluid.wall(tb, case.pressure)["viscosity"]) / rho_in
     put("precursor/density", f"{rho_in:.8g}\n")
+    put("precursor/limit", f"{50 * u_in:.6g}\n")
+    ladder = [r for r in (300.0, 3e3, 3e4) if r < 0.5 * u_in * dh / nu] + [u_in * dh / nu]
+    put("precursor/viscosity", "".join(f"{u_in * dh / r:.8g} {200 * (i + 1)}\n" for i, r in enumerate(ladder)))
     dictionary("precursor/constant/transportProperties", f"transportModel Newtonian; nu {nu:.8g};")
     dictionary("precursor/constant/turbulenceProperties", "simulationType RAS; RAS { RASModel kOmegaSST; turbulence on; printCoeffs off; }")
     dictionary("precursor/system/decomposeParDict", "numberOfSubdomains 4; method scotch;")
     extremes = "extremes {{ type fieldMinMax; libs (fieldFunctionObjects); {} mode magnitude; fields ({}); log true; executeControl timeStep; writeControl timeStep; }}"
     dictionary("precursor/system/controlDict", f"""
-application simpleFoam; startFrom startTime; startTime 0; stopAt endTime; endTime 300; deltaT 1; writeControl timeStep; writeInterval 300; purgeWrite 1;
+application simpleFoam; startFrom latestTime; startTime 0; stopAt endTime; endTime 200; deltaT 1; writeControl timeStep; writeInterval 200; purgeWrite 1;
 writeFormat ascii; writePrecision 10; timeFormat general; runTimeModifiable false; functions {{ {extremes.format("", "U p")} }}""")
     first_order = lambda v: v.replace("linearUpwind grad(U)", "upwind").replace("linearUpwind grad(h)", "upwind").replace("limitedLinear 1", "upwind")  # noqa: E731
-    dictionary("precursor/system/fvSchemes", first_order(_SCHEMES.replace("DDT", "steadyState").replace("BOUNDED", "bounded")))
+    dictionary("precursor/system/fvSchemes", first_order(_SCHEMES.replace("DDT", "steadyState").replace("BOUNDED", "bounded")).replace("corrected 0.5", "corrected 0.33"))
     dictionary("precursor/system/fvSolution", _SOLUTION.replace("CONSISTENT", "no").replace("RELAX", 'relaxationFactors { fields { p 0.2; } equations { U 0.5; "(k|omega)" 0.5; } }'))
     for name in ("U", "k", "omega", "nut"):
         put(f"precursor/0/{name}", (root / "0/fluid" / name).read_text(encoding="utf-8"))
