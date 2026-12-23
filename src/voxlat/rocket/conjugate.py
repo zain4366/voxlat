@@ -151,6 +151,12 @@ cd "$(dirname "$0")"
 NP=${1:-4}
 for r in fluid solid; do checkMesh -region $r > log.checkMesh_$r 2>&1 || true; done
 decomposePar -allRegions -force > log.decompose 2>&1
+# start from a uniform flow with first-order schemes and strong damping, then the real settings
+swap() { for f in controlDict fluid/fvSchemes fluid/fvSolution; do cp "$1/$f" "system/$f"; done; }
+mkdir -p final/fluid; for f in controlDict fluid/fvSchemes fluid/fvSolution; do cp "system/$f" "final/$f"; done
+swap start
+mpirun --oversubscribe -np $NP chtMultiRegionSimpleFoam -parallel < /dev/null > log.start 2>&1
+swap final
 mpirun --oversubscribe -np $NP chtMultiRegionSimpleFoam -parallel < /dev/null > log.flow 2>&1
 """
 
@@ -301,6 +307,20 @@ relaxationFactors { equations { h 0.95; } }""")
           "wet.*": couple("solidThermo", th), "(lattice_end|solid_end)": "type zeroGradient;"})
     field("solid", "p", "[1 -1 -2 0 0 0 0]", f"{P_REF:g}", {"(gas_side|wet.*|lattice_end|solid_end)": f"type calculated; value uniform {P_REF:g};"})
     put("run.sh", _RUN)
+    # start phase
+    begin = min(300, case.iterations // 3)
+    (root / "start" / "fluid").mkdir(parents=True, exist_ok=True)
+    dictionary("start/controlDict", f"""
+application chtMultiRegionSimpleFoam; startFrom latestTime; startTime 0; stopAt endTime; endTime {begin}; deltaT 1;
+writeControl timeStep; writeInterval {begin}; purgeWrite 1; writeFormat binary; writePrecision 10; timeFormat general; runTimeModifiable false;""")
+    text = (root / "system/fluid/fvSchemes").read_text(encoding="utf-8")
+    for old, new in (("bounded Gauss linearUpwind grad(U)", "bounded Gauss upwind"), ("bounded Gauss linearUpwind grad(h)", "bounded Gauss upwind"),
+                     ("bounded Gauss limitedLinear 1", "bounded Gauss upwind")):
+        text = text.replace(old, new)
+    put("start/fluid/fvSchemes", text)
+    text = (root / "system/fluid/fvSolution").read_text(encoding="utf-8")
+    i = text.index("relaxationFactors")
+    put("start/fluid/fvSolution", text[:i] + 'relaxationFactors { fields { rho 0.05; p_rgh 0.1; } equations { U 0.3; h 0.2; "(k|omega)" 0.3; } }\n')
     return info
 
 
