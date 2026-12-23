@@ -29,7 +29,8 @@ Plan: project doc `claude/voxlat_task_plan.md`. Reference numbers: `configs/refe
 | R0 | Literature sweep, reference engine, validation data | **done** (2026-12-23); novelty wording provisional until two paywalled papers are read |
 | R1 | Combustion and nozzle module | **done** (2026-12-23) |
 | R2 | Gas-side heat transfer | **done** (2026-12-23) |
-| R3–R11 | see plan | not started |
+| R3 | 1D regen channel model + validation | **done** (2026-12-23) |
+| R4–R11 | see plan | not started |
 
 ---
 
@@ -2297,3 +2298,39 @@ therefore carry `calibration` 0.8–1.2. No injector-near flux build-up is model
 
 **R1/R2 script**: `scripts/rocket_r1_r2_engine.py` → `results/rocket_r1_contour.csv`, `rocket_r1_r2_summary.json`, `figures/rocket_r1_contour.png`,
 `figures/rocket_r2_heat_flux.png`. **Tests**: `tests/test_rocket_nozzle.py`, `tests/test_rocket_hotgas.py`.
+
+## Task R3 — 1D regenerative channel model and validation  ✅
+
+**Built**
+- `voxlat.rocket.fluid.RealFluid` / `coolant("Methane")`: CoolProp tables in (h, p) and (T, p), 47–135 bar, 100–1200 K, cached in `data/fields/`
+  (first build ~20 s, then instant). Against CoolProp: ≤ 0.13 % in the bulk table, ≤ 0.9 % (c_p) in the wall table. The methane equation of
+  state is fitted to 625 K; hotter wall states are extrapolated.
+- `voxlat.rocket.regen1d`: rectangular channels, ribs as fins, rough friction (Haaland), real-fluid enthalpy and momentum balance, Bartz or imposed flux.
+```python
+geo = ChannelGeometry(path, radius, width, height, channels, liner_thickness, conductivity, roughness, arc=1, curvature=0)   # coolant order
+res = solve_channels(geo, coolant(), mass_flow=..., inlet_temperature=..., inlet_pressure=..., hot_flux=f(T_hot_wall), correlation="calibrated")
+res.hot_wall_temperature, .coolant_temperature, .coolant_pressure, .heat_flux, .pressure_drop, .flux_ratio, .energy_error, ...
+property_factor(bulk, wall, exponents)      # supercritical correction, reusable for the lattice closures in R6
+```
+**Validation** (Haemisch et al. 2019, 48 hot-wall temperatures, measured flux imposed; `scripts/rocket_r3_validation.py`, ~1.3 min)
+| Nusselt correlation | bias / rms, equal split | bias / rms, reported q/G split |
+|---|---|---|
+| Gnielinski, constant property | −168 / 193 K | −185 / 211 K |
+| Jackson & Hall | +139 / 218 K | +84 / 155 K |
+| Bishop | +150 / 187 K | +109 / 139 K |
+| **calibrated**: Gnielinski × (ρ_w/ρ_b)^0.19 (c̄_p/c_p,b)^0.85 | **+13 / 50 K** | **−22 / 44 K** |
+
+The two exponents were fitted to these data, so the honest accuracy is the leave-one-test-out error: **53 K** (equal) and **42 K** (reported) rms,
+largest single error 125 K. The model reproduces the wall-temperature peak of the deteriorated case c1 and its outlet temperature (275.4 vs 276 K).
+**Where it fails**: too hot by about 30–70 K in the coldest, non-deteriorated case y1 and near the inlet of y2; too cold by 61–94 K in sector Q2 of c1.
+A single property factor cannot switch between the normal and the deteriorated regime. Model pressure drop is 0.53–1.07 of the measured one; the
+measured values include the manifolds.
+**Verification**: energy balance < 1e-6 with Bartz; 31 → 241 stations change the outlet wall temperature by < 1e-4 K.
+
+**Reference engine with simple milled channels** (100 channels, 1.0 mm high, 0.6 mm ribs, 6 µm roughness, 320 W/mK): hottest wall **644 K** at the throat,
+Δp 3.2 bar, heat load 591 kW, coolant outlet 444 K, max q/G 4.6 kJ/kg. The 750 K limit is met, so the engine is feasible, and milled channels will be a
+strong baseline in R7. Max q/G is still 1.4 times the highest tested value, so the calibration is extrapolated at the throat.
+
+**Open issues**: Jackson, Bishop and Gnielinski formulas are quoted from standard literature without re-reading the originals; curvature enhancement is
+implemented but off (conservative at the throat); no 2D rib conduction.
+**Tests**: `tests/test_rocket_regen1d.py` 8 passed (15 s).
