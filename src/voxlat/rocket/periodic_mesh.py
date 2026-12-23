@@ -104,9 +104,10 @@ class HexMesh:
         """constant/polyMesh of an OpenFOAM case (constant/<region>/polyMesh with a region name)."""
         root = Path(folder) / "constant" / region / "polyMesh"
         root.mkdir(parents=True, exist_ok=True)
+        location = "/".join(["constant", *([region] if region else []), "polyMesh"])
 
         def put(name: str, cls: str, body: str, note: str = "") -> None:
-            head = f'FoamFile {{ version 2.0; format ascii; class {cls}; {note} location "{'/'.join(['constant', *([region] if region else []), 'polyMesh'])}"; object {name}; }}\n'
+            head = f'FoamFile {{ version 2.0; format ascii; class {cls}; {note} location "{location}"; object {name}; }}\n'
             (root / name).write_text(head + body, encoding="utf-8", newline="\n")
 
         note = (f'note "nPoints:{len(self.points)} nCells:{self.n_cells} nFaces:{len(self.faces)} nInternalFaces:{len(self.neighbour)}";')
