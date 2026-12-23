@@ -34,6 +34,7 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
+      max-parallel: 14  # leaves runners for the tests and rocket-jobs
       matrix:
         case: ${{ fromJson(needs.plan.outputs.cases) }}
     steps:
