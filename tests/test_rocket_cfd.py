@@ -58,18 +58,37 @@ def test_wall_layers():
 
 
 def test_reading_results(tmp_path):
-    case = CellCase("t", w=0.0, rho=0.5, reynolds=(1e3,), prandtl=(1.0,), average=2, base=16)
+    case = CellCase("t", w=0.0, rho=0.5, reynolds=(1.0, 1e3), prandtl=(1.0,), iterations=100, average=20, base=16)
     info = write_case(case, tmp_path)
-    nu = info["dh"] / 1e3
-    (tmp_path / "log.flow_1000").write_text("Pressure gradient source: uncorrected Ubar = 1, pressure gradient = 3\npressure gradient = 2\npressure gradient = 2\n")
-    area, dt = 2.0, 0.5
+    rows = [r.split() for r in (tmp_path / "reynolds.txt").read_text().splitlines()]
+    drive = float(rows[1][3])
+    assert [r[4:] for r in rows] == [["100", "80"], ["200", "180"]]
+    nu, area, dt, volume = info["dh"] / 1e3, 2.0, 0.5, 0.5
+    for name, file, value in (("speed", "volFieldValue.dat", "(0 0 {u})"), ("force_lattice", "force.dat", "0 0 {f} 0 0 0 0 0 {f}")):
+        folder = tmp_path / "postProcessing" / name / "100"
+        folder.mkdir(parents=True)
+        (folder / file).write_text("# Time value\n" + "".join(f"{t} " + value.format(u=2.0 if t < 180 else 0.9, f=drive * volume) + "\n" for t in range(110, 201, 10)))
     (tmp_path / "log.theta_1000").write_text(
-        f"RESULT volume 0.5 velocity 1 cells 10\nRESULT wall lattice area {area} yplus 1.5 yplusmax 3\n"
+        f"RESULT turbulence yes\nRESULT volume {volume} velocity 0.9 cells 10\nRESULT wall lattice area {area} yplus 1.5 yplusmax 3\n"
         f"RESULT theta lattice Pr 1 iterations 20 residual 1e-08 dT_lattice {dt}\n")
-    r = json.loads(json.dumps(read_results(tmp_path)))["results"][0]
-    dh = 4 * 0.5 / area
-    assert r["f"] == pytest.approx(2 * dh * 2) and r["re"] == pytest.approx(dh / nu) and r["yplus"] == {"lattice": 1.5}
+    out = json.loads(json.dumps(read_results(tmp_path)))["results"]
+    assert len(out) == 1  # the first Reynolds number has no output
+    r, dh = out[0], 4 * volume / area
+    assert r["f"] == pytest.approx(2 * dh * drive / 0.81, rel=1e-6) and r["re"] == pytest.approx(0.9 * dh / nu) and r["yplus"] == {"lattice": 1.5}
+    assert r["force_balance"] == pytest.approx(1, rel=1e-6) and r["f_std"] == 0 and r["turbulent_diffusion"]
     assert r["nu"]["lattice"][0]["Nu"] == pytest.approx(dh / (nu * dt))
+
+
+@pytest.mark.parametrize("solver", ["simple", "simplec", "pimple"])
+def test_solver_settings_are_complete(tmp_path, solver):
+    write_case(CellCase("t", w=0.0, rho=0.5, reynolds=(1e3,), solver=solver, base=16), tmp_path)
+    text = "".join((tmp_path / f).read_text() for f in ("system/fvSolution", "system/fvSchemes", "run.sh", "system/controlDict"))
+    for left in ("RELAX", "CONSISTENT", "DDT", "BOUNDED", "SOLVER"):
+        assert left not in text
+    assert ("pimpleFoam" in text) == (solver == "pimple") and ("bounded Gauss" in text) == (solver != "pimple")
+    for f in tmp_path.glob("system/*"):
+        body = f.read_text()
+        assert body.count("{") == body.count("}") and body.count("(") == body.count(")"), f.name
 
 
 def test_fit_recovers_the_closure_form():

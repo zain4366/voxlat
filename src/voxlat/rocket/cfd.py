@@ -4,8 +4,10 @@ One periodic cell of the network lattice (R4) or a strip of ``n_across`` cells b
 the cell size: L = 1, mean pore velocity 1, viscosity d_h / Re. The flow runs along z, the walls of a strip are at x = 0 and
 x = n_across. The mesh comes from ``periodic_mesh`` (exactly periodic, wall layers with y+ about 1 at the highest Reynolds number).
 
-Flow: incompressible, k-omega SST with all-y+ wall treatment (laminar for the lowest Reynolds numbers), driven by a uniform
-pressure gradient that keeps the mean velocity. Heat: ``cfd/periodicTheta``, fully developed constant-flux problem.
+Flow: incompressible, k-omega SST with all-y+ wall treatment (laminar for the lowest Reynolds numbers), driven by a fixed uniform
+pressure gradient; the mean velocity, about 1, is a result. (OpenFOAM's ``meanVelocityForce`` corrects the gradient twice per
+iteration, the two values differed by 12 to 30 % and the flow never settled.) ``solver``: "simple" or "simplec" (steady) or
+"pimple" (transient, for flows without a steady state). Heat: ``cfd/periodicTheta``, fully developed constant-flux problem.
 
 Definitions as in ``closures``: d_h = 4 porosity / a_sf (lattice area only), Re = U d_h / nu, f = 2 d_h (dp/dx) / U^2, Nu = h d_h / k.
 """
@@ -41,8 +43,17 @@ class CellCase:
     layer_share: float = 1.3  # thickness of the wall layers in grid cells
     growth: float = 1.3  # largest height ratio of neighbouring layers
     yplus: float = 1.0  # target of the first cell centre at the highest Reynolds number
-    iterations: int = 1500
-    average: int = 500  # last iterations used for the mean fields
+    solver: str = "simple"
+    iterations: float = 3000  # per Reynolds number; flow time in L / U for "pimple"
+    average: float = 1000  # last part, used for the mean fields
+
+    def __post_init__(self) -> None:
+        if self.solver not in ("simple", "simplec", "pimple"):
+            raise ValueError(f"unknown solver {self.solver!r}")
+
+    @property
+    def transient(self) -> bool:
+        return self.solver == "pimple"
 
     @property
     def size(self) -> tuple[float, float, float]:
@@ -80,19 +91,24 @@ def pore_volume(case: CellCase, n: int = 100) -> dict[str, float]:
     return {"volume": float(fluid.sum() / n**3), "trapped": float(1 - size.max() / size.sum())}
 
 
+def _guess_friction(re_: float) -> float:
+    """Rough Darcy factor (trial runs of the gyroid); sets the pressure gradient, so that the mean velocity comes out near 1."""
+    return 195 / re_ + 1.3 * (max(re_, 1e3) / 1e4) ** -0.08
+
+
 def _foam(cls: str, obj: str, body: str) -> str:
     return f"FoamFile {{ version 2.0; format ascii; class {cls}; object {obj}; }}\n{body}\n"
 
 
 _SCHEMES = """
-ddtSchemes { default steadyState; }
+ddtSchemes { default DDT; }
 gradSchemes { default cellLimited Gauss linear 1; grad(p) Gauss linear; }
 divSchemes
 {
     default none;
-    div(phi,U) bounded Gauss linearUpwind grad(U);
-    div(phi,k) bounded Gauss limitedLinear 1;
-    div(phi,omega) bounded Gauss limitedLinear 1;
+    div(phi,U) BOUNDED Gauss linearUpwind grad(U);
+    div(phi,k) BOUNDED Gauss limitedLinear 1;
+    div(phi,omega) BOUNDED Gauss limitedLinear 1;
     div(phi,T) Gauss linearUpwind grad(T);
     div((nuEff*dev2(T(grad(U))))) Gauss linear;
 }
@@ -104,13 +120,19 @@ wallDist { method meshWave; }
 _SOLUTION = """
 solvers
 {
-    p { solver GAMG; smoother GaussSeidel; tolerance 1e-9; relTol 0.05; }
-    "(U|k|omega)" { solver PBiCGStab; preconditioner DILU; tolerance 1e-10; relTol 0.05; }
-    T { solver PBiCGStab; preconditioner DILU; tolerance 1e-12; relTol 0.01; maxIter 300; }
+    "p|pFinal" { solver GAMG; smoother GaussSeidel; tolerance 1e-9; relTol 0.02; }
+    "(U|k|omega)|(U|k|omega)Final" { solver PBiCGStab; preconditioner DILU; tolerance 1e-10; relTol 0.02; }
+    T { solver PBiCGStab; preconditioner DILU; tolerance 1e-13; relTol 0.001; maxIter 1000; }
 }
-SIMPLE { nNonOrthogonalCorrectors 1; consistent yes; pRefCell 0; pRefValue 0; }
-relaxationFactors { fields { p 0.7; } equations { U 0.8; "(k|omega)" 0.6; } }
+SIMPLE { nNonOrthogonalCorrectors 1; consistent CONSISTENT; pRefCell 0; pRefValue 0; }
+PIMPLE { nOuterCorrectors 2; nCorrectors 2; nNonOrthogonalCorrectors 0; pRefCell 0; pRefValue 0; }
+RELAX
 """
+_RELAX = {
+    "simple": 'relaxationFactors { fields { p 0.3; } equations { U 0.7; "(k|omega)" 0.6; } }',
+    "simplec": 'relaxationFactors { fields { p 1; } equations { U 0.8; "(k|omega)" 0.7; } }',
+    "pimple": 'relaxationFactors { equations { ".*" 1; } }',
+}
 _RUN = r"""#!/bin/bash
 # usage: bash run.sh [processes]
 set -e
@@ -120,18 +142,17 @@ MPI="mpirun --oversubscribe -np $NP"
 foamDictionary system/decomposeParDict -entry numberOfSubdomains -set $NP > /dev/null
 checkMesh > log.checkMesh 2>&1 || true
 decomposePar -force > log.decompose 2>&1
-start=0
-while read -r re nu model omega; do
-  end=$((start + ITER))
+while read -r re nu model force end mean; do
   foamDictionary constant/transportProperties -entry nu -set $nu > /dev/null
   foamDictionary constant/turbulenceProperties -entry simulationType -set $model > /dev/null
   foamDictionary system/controlDict -entry endTime -set $end > /dev/null
-  foamDictionary system/controlDict -entry functions/mean/timeStart -set $((end - AVERAGE)) > /dev/null
+  foamDictionary system/controlDict -entry functions/mean/timeStart -set $mean > /dev/null
   foamDictionary system/thetaDict -entry nu -set $nu > /dev/null
-  $MPI simpleFoam -parallel < /dev/null > log.flow_$re 2>&1
+  sed -i "s/(0 0 [^)]*)/(0 0 $force)/g" system/fvOptions
+  $MPI SOLVER -parallel < /dev/null > log.flow_$re 2>&1
   $MPI periodicTheta -parallel < /dev/null > log.theta_$re 2>&1 || echo "heat solver failed at Re $re"
+  for d in processor*/$end; do cp -n "$(dirname $d)"/0/{k,omega,nut} $d/; done  # a laminar run does not write them
   echo "Re $re done at $(date +%T)"
-  start=$end
 done < reynolds.txt
 """
 
@@ -161,27 +182,34 @@ def write_case(case: CellCase, folder: str | Path) -> dict[str, Any]:
     info = {"case": asdict(case), "a_sf": a_sf, "dh": dh, "pore": {**pore, "lost_by_mesh": lost}, "mesh": {**mesh.info, **quality}}
     put("case.json", json.dumps(info, indent=1))
     walls = [q["name"] for q in mesh.patches if q["type"] == "wall"]
+    every = 20 if case.transient else 10
     put("system/controlDict", _foam("dictionary", "controlDict", f"""
-application simpleFoam; startFrom latestTime; startTime 0; stopAt endTime; endTime {case.iterations}; deltaT 1;
-writeControl timeStep; writeInterval {case.iterations}; purgeWrite 2; writeFormat binary; writePrecision 10; timeFormat general;
-runTimeModifiable false;
+application {'pimpleFoam' if case.transient else 'simpleFoam'}; startFrom latestTime; startTime 0; stopAt endTime; endTime {case.iterations};
+deltaT {0.002 if case.transient else 1}; adjustTimeStep {'yes' if case.transient else 'no'}; maxCo 2; maxDeltaT 0.02;
+writeControl {'adjustable' if case.transient else 'timeStep'}; writeInterval {case.iterations}; purgeWrite 2; writeFormat binary; writePrecision 10;
+timeFormat general; timePrecision 10; runTimeModifiable false;
 functions
 {{
     mean
     {{
         type fieldAverage; libs (fieldFunctionObjects); writeControl writeTime; restartOnRestart true; timeStart 0;
-        fields
-        (
-            U {{ mean on; prime2Mean off; base time; }}
-            phi {{ mean on; prime2Mean off; base time; }}
-        );
+        fields ( {' '.join(f"{q} {{ mean on; prime2Mean off; base time; }}" for q in ("U", "phi", "nut", "k"))} );
     }}
+    speed
+    {{
+        type volFieldValue; libs (fieldFunctionObjects); fields (U); operation volAverage; regionType all; writeFields false; log false;
+        executeControl timeStep; executeInterval {every}; writeControl timeStep; writeInterval {every};
+    }}
+    {' '.join(f"force_{q} {{ type forces; libs (forces); patches ({q}); rho rhoInf; rhoInf 1; CofR (0 0 0); log false; executeControl timeStep; executeInterval {every}; writeControl timeStep; writeInterval {every}; }}" for q in walls)}
 }}"""))
-    put("system/fvSchemes", _foam("dictionary", "fvSchemes", _SCHEMES))
-    put("system/fvSolution", _foam("dictionary", "fvSolution", _SOLUTION))
+    schemes = _SCHEMES.replace("DDT", "Euler" if case.transient else "steadyState").replace("BOUNDED ", "" if case.transient else "bounded ")
+    put("system/fvSchemes", _foam("dictionary", "fvSchemes", schemes))
+    put("system/fvSolution", _foam("dictionary", "fvSolution", _SOLUTION.replace("CONSISTENT", "yes" if case.solver == "simplec" else "no")
+                                   .replace("RELAX", _RELAX[case.solver])))
     put("system/decomposeParDict", _foam("dictionary", "decomposeParDict", "numberOfSubdomains 4; method scotch;"))
-    put("system/fvOptions", _foam("dictionary", "fvOptions", "drive { type meanVelocityForce; active yes; selectionMode all; fields (U); "
-                                  "Ubar (0 0 1); relaxation 0.7; }"))
+    # both keywords: "sources" is the current name, "injectionRateSuSp" the older one
+    put("system/fvOptions", _foam("dictionary", "fvOptions", "drive { type vectorSemiImplicitSource; active yes; selectionMode all; volumeMode specific; "
+                                  "sources { U ((0 0 1) 0); } injectionRateSuSp { U ((0 0 1) 0); } }"))
     put("system/thetaDict", _foam("dictionary", "thetaDict", f"nu 1; Prt 0.85; Pr ({' '.join(map(str, case.prandtl))}); iterations 1500; "
                                   f"heated ({' '.join(w for w in walls if w != 'cold')});"))
     put("constant/transportProperties", _foam("dictionary", "transportProperties", "transportModel Newtonian; nu 1;"))
@@ -199,9 +227,23 @@ functions
     field("omega", "[0 0 -1 0 0 0 0]", f"{om0:.4f}", f"type omegaWallFunction; blending tanh; value uniform {om0:.4f};")
     field("nut", "[0 2 -1 0 0 0 0]", "0", "type nutUSpaldingWallFunction; value uniform 0;")
     field("T", "[0 0 0 1 0 0 0]", "0", "type fixedGradient; gradient uniform 0; value uniform 0;")
-    put("reynolds.txt", "".join(f"{r:g} {dh / r:.8g} {'laminar' if r < case.laminar_below else 'RAS'} 0\n" for r in case.reynolds))
-    put("run.sh", _RUN.replace("ITER", str(case.iterations)).replace("AVERAGE", str(case.average)))
+    rows = []
+    for i, re_ in enumerate(case.reynolds):
+        end = (i + 1) * case.iterations
+        rows.append(f"{re_:g} {dh / re_:.8g} {'laminar' if re_ < case.laminar_below else 'RAS'} {_guess_friction(re_) / (2 * dh):.8g} {end:g} {end - case.average:g}\n")
+    put("reynolds.txt", "".join(rows))
+    put("run.sh", _RUN.replace("SOLVER", "pimpleFoam" if case.transient else "simpleFoam"))
     return info
+
+
+def _history(root: Path, name: str, start: float) -> np.ndarray | None:
+    """Table written by a function object in the run that began at time ``start`` (brackets of vectors removed)."""
+    files = [p for d in (root / "postProcessing" / name).glob("*") if abs(float(d.name) - start) < 1e-6 * max(1.0, start) for p in sorted(d.glob("*.dat"))
+             if p.name in ("volFieldValue.dat", "force.dat")]
+    if not files:
+        return None
+    lines = [q.replace("(", " ").replace(")", " ").split() for q in files[0].read_text(errors="replace").splitlines() if q.strip() and not q.startswith("#")]
+    return np.array([[float(v) for v in q] for q in lines]) if lines else None
 
 
 def read_results(folder: str | Path) -> dict[str, Any]:
@@ -215,36 +257,42 @@ def read_results(folder: str | Path) -> dict[str, Any]:
         m = re.search(pat, mesh)
         info[key] = float(m.group(1)) if m else None
     num = r"([-+\d.eE]+)"
-    for re_ in case["reynolds"]:
-        flow, heat = root / f"log.flow_{re_:g}", root / f"log.theta_{re_:g}"
-        if not (flow.exists() and heat.exists()):
+    for i, re_ in enumerate(case["reynolds"]):
+        heat = root / f"log.theta_{re_:g}"
+        speed = _history(root, "speed", i * case["iterations"])
+        if speed is None or not heat.exists():
             continue
-        g = np.array([float(v) for v in re.findall(r"pressure gradient = " + num, flow.read_text(errors="replace"))])
         text = heat.read_text(errors="replace")
         m = re.search(rf"RESULT volume {num} velocity {num} cells (\d+)", text)
-        if not len(g) or not m:
+        if not m:
             continue
-        volume, speed, cells = float(m.group(1)), float(m.group(2)), int(m.group(3))
+        volume, u, cells = float(m.group(1)), float(m.group(2)), int(m.group(3))  # u: time mean, used for the heat transfer too
         box = float(np.prod([case["n_across"] or 1.0, 1.0, 1.0]))
         area = {n: float(a) for n, a in re.findall(rf"RESULT wall (\w+) area {num}", text)}
         nu = info["dh"] / re_
         dh = 4 * volume / area["lattice"]  # of the mesh
-        last = g[-case["average"]:]
+        drive = _guess_friction(re_) / (2 * info["dh"])
+        t, w = speed[:, 0], speed[:, 3]
+        last = w[t > t[-1] - case["average"]]
         half = len(last) // 2
-        row = {"re_nominal": re_, "re": speed * dh / nu, "f": 2 * dh * float(last.mean()) / speed**2, "f_std": float(last.std() / abs(last.mean())),
-               "f_drift": float(last[half:].mean() / last[:half].mean() - 1), "cells": cells, "porosity": volume / box, "dh": dh, "area": area,
+        force = {n: float(np.mean(q[q[:, 0] > t[-1] - case["average"], 3])) for n in area if (q := _history(root, f"force_{n}", i * case["iterations"])) is not None}
+        row = {"re_nominal": re_, "re": u * dh / nu, "velocity": u, "f": 2 * dh * drive / u**2, "f_std": 2 * float(last.std() / last.mean()),
+               "f_drift": -2 * float(last[half:].mean() / last[:half].mean() - 1), "force_balance": sum(force.values()) / (drive * volume), "force_share":
+               {n: v / (drive * volume) for n, v in force.items()}, "cells": cells, "porosity": volume / box, "dh": dh, "area": area,
                "yplus": {n: float(a) for n, a in re.findall(rf"RESULT wall (\w+) area \S+ yplus {num}", text)},
-               "yplus_max": {n: float(a) for n, a in re.findall(rf"RESULT wall (\w+) area \S+ yplus \S+ yplusmax {num}", text)}, "nu": {}}
+               "yplus_max": {n: float(a) for n, a in re.findall(rf"RESULT wall (\w+) area \S+ yplus \S+ yplusmax {num}", text)},
+               "turbulent_diffusion": "RESULT turbulence yes" in text, "nu": {},
+               "history": [[round(float(a), 4), round(float(b), 5)] for a, b in zip(t[:: max(1, len(t) // 60)] - i * case["iterations"], w[:: max(1, len(t) // 60)], strict=True)]}
         m = re.search(r"RESULT slabs volume (.*) flux (.*)", text)
         if m and case["n_across"]:
             row["slabs"] = {k: [float(v) for v in g.split()] for k, g in zip(("volume", "flux"), m.groups(), strict=True)}
         for line in re.findall(r"RESULT theta (.*)", text):
-            t = line.split()
-            d = {t[i]: t[i + 1] for i in range(1, len(t) - 1, 2)}
+            t_ = line.split()
+            d = {t_[j]: t_[j + 1] for j in range(1, len(t_) - 1, 2)}
             pr = float(d["Pr"])
             # unit kinematic flux: Nu = q dh / (alpha dT)
-            row["nu"].setdefault(t[0], []).append({"pr": pr, "residual": float(d["residual"]), "iterations": int(d["iterations"]),
-                "Nu": dh / (nu / pr * float(d[f"dT_{t[0]}"])), **{k: float(v) for k, v in d.items() if k.startswith("dT_")}})
+            row["nu"].setdefault(t_[0], []).append({"pr": pr, "residual": float(d["residual"]), "iterations": int(d["iterations"]),
+                "Nu": dh / (nu / pr * float(d[f"dT_{t_[0]}"])), **{k: float(v) for k, v in d.items() if k.startswith("dT_")}})
         rows.append(row)
     return {**info, "results": rows}
 
@@ -259,7 +307,7 @@ def result_table(folder: str | Path, pattern: str = "r4_*.json") -> Any:
         d = json.loads(path.read_text(encoding="utf-8"))
         for r in d["results"]:
             base = {"case": d["case"]["name"], "w": d["case"]["w"], "rho": d["case"]["rho"], "base": d["case"]["base"],
-                    "laminar": r["re_nominal"] < d["case"]["laminar_below"], **{k: r[k] for k in ("re_nominal", "re", "f", "f_std", "f_drift",
+                    "laminar": r["re_nominal"] < d["case"]["laminar_below"], **{k: r[k] for k in ("re_nominal", "re", "f", "f_std", "f_drift", "force_balance",
                     "cells", "porosity", "dh")}, "dh_design": d["dh"], "yplus": r["yplus"].get("lattice")}
             rows += [{**base, "pr": n["pr"], "Nu": n["Nu"], "nu_residual": n["residual"]} for n in r["nu"].get("lattice", [])]
     return pd.DataFrame(rows)

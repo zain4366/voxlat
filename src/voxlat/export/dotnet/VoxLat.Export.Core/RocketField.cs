@@ -170,7 +170,9 @@ namespace VoxLat.Export
             foreach (Ring g in Rings)
             {
                 double a = x - g.X, b = r - g.R;
-                solid = Math.Min(solid, Max(Teardrop(a, b, g.Radius + m_ringWall), -d, axial0));
+                solid = Math.Min(solid, Max(Teardrop(Math.Abs(a), b, g.Radius + m_ringWall), -d, axial0));
+                if (g.Name == "outlet")  // no wedge-shaped void between ring, flange and outer wall
+                    solid = Math.Min(solid, Math.Max(Max(a, X0 - x, b), -d));
                 double ring = Math.Max(Teardrop(a, b, g.Radius), top - d);
                 double pitch = TwoPi / g.Windows;
                 double tang = (th - pitch * Math.Round(th / pitch)) * g.WindowR;
@@ -182,7 +184,7 @@ namespace VoxLat.Export
                 double across = r * Math.Sin(tp), outw = r * Math.Cos(tp) - g.R;
                 double pipe = Teardrop(a, across, g.Radius);
                 double reach = g.Radius + m_ringWall + 6.0;
-                double boss = Math.Max(Max(Teardrop(a, across, g.Radius + m_ringWall), -outw, outw - reach), axial0);
+                double boss = Math.Max(Max(Teardrop(Math.Abs(a), across, g.Radius + m_ringWall), -outw, outw - reach), axial0);
                 solid = Math.Min(solid, boss);
                 cavity = Math.Min(Math.Min(cavity, ring), Math.Min(window, Math.Max(pipe, -outw)));
             }

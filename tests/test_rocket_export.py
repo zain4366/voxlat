@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from voxlat.export.picogk import _probe_exe
-from voxlat.export.rocket import RocketExportOptions, RocketField, check_topology, probe_csharp, ring_radius, sector_mask
+from voxlat.export.rocket import RocketExportOptions, RocketField, check_enclosed_voids, check_topology, probe_csharp, ring_radius, sector_mask
 
 
 @pytest.fixture(scope="module")
@@ -48,6 +48,19 @@ def test_walls_are_solid_and_ports_open(field):
         assert field.signed_distance(g["x"], g["r"] + 5, 0.0) > 0  # port on +y
     m = sector_mask(field, 0.5, half_angle=0.1)
     assert 0.1 < m.solid.mean() < 0.9
+
+
+def test_no_powder_is_trapped_outside_the_gap(field, monkeypatch):
+    assert check_enclosed_voids(field, 0.5)["count"] == 0
+    # a bubble inside the flange must be found
+    whole, xb, rb = field.signed_distance, field.x_min + 4.0, field.flange_r - 5.0
+
+    def with_bubble(x, y, z, **kw):
+        return np.maximum(whole(x, y, z, **kw), 1.5 - np.sqrt((x - xb) ** 2 + (y - rb * np.cos(0.5)) ** 2 + (z - rb * np.sin(0.5)) ** 2))
+
+    monkeypatch.setattr(field, "signed_distance", with_bubble)
+    v = check_enclosed_voids(field, 0.5)
+    assert v["count"] == 1 and v["largest"][0]["mm3_per_quarter"] == pytest.approx(4 / 3 * np.pi * 1.5**3, rel=0.25)
 
 
 def test_ring_radius():

@@ -84,9 +84,16 @@ class HexMesh:
         a = g["area"][:n]
         cos = np.einsum("ij,ij->i", d, a) / (np.linalg.norm(d, axis=1) * np.linalg.norm(a, axis=1))
         ang = np.degrees(np.arccos(np.clip(cos, -1, 1)))
+        cf = g["face_centre"][:n] - g["cell_centre"][self.owner[:n]]
+        sv = cf - (np.einsum("ij,ij->i", a, cf) / np.einsum("ij,ij->i", a, d))[:, None] * d
+        size = np.linalg.norm(sv, axis=1)
+        unit = sv / np.maximum(size, 1e-300)[:, None]
+        reach = np.abs(np.einsum("ij,ikj->ik", unit, self.points[self.faces[:n]] - g["face_centre"][:n, None])).max(axis=1)
+        skew = size / np.maximum(0.2 * np.linalg.norm(d, axis=1), reach)
         return {"cells": self.n_cells, "volume": float(g["volume"].sum()), "min_volume": float(g["volume"].min()),
                 "bad_pyramids": int((g["pyramid"] <= 0).sum()), "max_non_orthogonality": float(ang.max()),
                 "mean_non_orthogonality": float(ang.mean()), "share_above_70": float((ang > 70).mean()),
+                "max_skewness": float(skew.max()), "skew_faces": int((skew > 4).sum()),
                 "wall_area": {p["name"]: float(np.linalg.norm(g["area"][p["start"]:p["start"] + p["n"]], axis=1).sum())
                               for p in self.patches if p["type"] == "wall"}}
 
@@ -429,7 +436,20 @@ def build_mesh(phi: Callable[[np.ndarray], np.ndarray], *, n: int, layers: np.nd
     scale = spread(np.maximum(corner_scale(), 0.1))
     inner = inner_points(scale)
     pos = interior(inner)
-    # repair: move the vertices of bad cells (never the wall points) where this improves the worst cell around them
+    # repair: move the vertices of bad cells where this improves the worst cell around them; wall points slide on their wall
+    def on_wall(q: np.ndarray, v: int) -> np.ndarray:
+        q = q.copy()
+        if flat[v]:
+            q[:, 0] = x_wall[v]
+        if on[0][v]:
+            for _ in range(4):
+                gq = grad(q)
+                if flat[v]:
+                    gq[:, 0] = 0.0
+                q -= (phi(q) / np.maximum((gq**2).sum(axis=1), 0.02 * gn.mean() ** 2))[:, None] * gq
+            q[np.abs(phi(q)) > 1e-3] = np.nan
+        return q
+
     both = np.vstack([pos, wall_point])
     hexes = np.vstack([vid, np.concatenate([Q, Q + m], axis=1)])  # core cells, then whole layer columns
     hex_shift = np.vstack([shift, np.concatenate([QS, QS], axis=1)]).astype(float)
@@ -456,9 +476,9 @@ def build_mesh(phi: Callable[[np.ndarray], np.ndarray], *, n: int, layers: np.nd
     direction = np.array([d for d in itertools.product((-1, 0, 1), repeat=3) if any(d)], float)
     direction /= np.linalg.norm(direction, axis=1)[:, None]
     sweeps = 0
-    for sweeps in range(1, 16):
+    for sweeps in range(1, 21):
         todo = np.unique(hexes[score < 1])
-        todo = todo[todo < m]
+        todo = todo[(todo < m) | (sweeps > 2)]  # wall points only if the inner points are not enough
         if not len(todo):
             break
         for v in todo:
@@ -468,15 +488,18 @@ def build_mesh(phi: Callable[[np.ndarray], np.ndarray], *, n: int, layers: np.nd
             if now >= 1:
                 continue
             q0 = both[hexes[inc]] + hex_shift[inc]
-            move = (np.array([0.04, 0.12, 0.3])[:, None, None] * step[1] * direction).reshape(-1, 3)
+            move = (np.array([0.015, 0.05, 0.15, 0.35])[:, None, None] * step[1] * direction).reshape(-1, 3)
+            if v >= m:
+                move = on_wall(both[v] + move, v - m) - both[v]
             q = q0[None] + here[None, :, :, None] * move[:, None, None, :]
             val = rate(q.reshape(-1, 8, 3), np.tile(is_col[inc], len(move))).reshape(len(move), -1).min(axis=1)
+            val[np.isnan(val)] = -np.inf
             best = int(val.argmax())
             if val[best] > now + 1e-6:
                 both[v] += move[best]
                 score[inc] = rate(q[best], is_col[inc])
     pos = both[:m]
-    inner = pos
+    inner, wall_point = pos, both[m:]
     if verbose:
         print("cells below target before and after the repair:", bad0, int((score < 1).sum()), "invalid:", int((score <= 0).sum()))
 

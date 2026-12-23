@@ -44,7 +44,13 @@ int main(int argc, char *argv[])
     volVectorField U(IOobject("U" + tail, runTime.timeName(), mesh, IOobject::MUST_READ, IOobject::NO_WRITE), mesh);
     surfaceScalarField phi(IOobject("phi" + tail, runTime.timeName(), mesh, IOobject::MUST_READ, IOobject::NO_WRITE), mesh);
     autoPtr<volScalarField> nut = readOptional("nut" + tail, mesh);
+    if (!nut) nut = readOptional("nut", mesh);
     autoPtr<volScalarField> k = readOptional("k" + tail, mesh);
+    if (!k) k = readOptional("k", mesh);
+    // a laminar run after a turbulent one, or before it, must not use an eddy viscosity left in the time folder
+    const word model(IOdictionary(IOobject("turbulenceProperties", runTime.constant(), mesh, IOobject::MUST_READ, IOobject::NO_WRITE)).get<word>("simulationType"));
+    if (model == "laminar") { nut.reset(nullptr); k.reset(nullptr); }
+    Info<< "RESULT turbulence " << (nut ? "yes" : "no") << endl;
 
     const scalarField uz(U.primitiveField().component(vector::Z));
     const scalarField& V = mesh.V().field();
@@ -113,7 +119,6 @@ int main(int argc, char *argv[])
                     fvm::div(phi, T, "div(phi,T)") - fvm::Sp(fvc::div(phi), T) - fvm::laplacian(aEff, T, "laplacian(aEff,T)") == source
                 );
                 eqn.setReference(Pstream::master() ? 0 : -1, 0);
-                eqn.relax(0.98);
                 residual = eqn.solve().initialResidual();
             }
             const scalarField& Ti = T.primitiveField();

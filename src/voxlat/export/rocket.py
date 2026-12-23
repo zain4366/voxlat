@@ -18,7 +18,8 @@ into sections with constant N (a multiple of ``multiple``, so that every sector 
 section border the two level sets are blended over about one cell and divided by sqrt((1-b)^2 + b^2), which keeps the amplitude
 of two uncorrelated fields and therefore the density.
 
-Manifolds: a ring at each end with a teardrop section (45 deg roof, prints without support), connected to the gap by a row of
+Manifolds: a ring at each end with a teardrop section (45 deg roof, prints without support; the outside also has a 45 deg
+underside, which fills the wedge between the outlet ring and the flange), connected to the gap by a row of
 windows through the outer wall. The wall between the windows ties the lattice, so the thin liner keeps its support against the
 coolant pressure. Radial ports, and a flange with bolt holes upstream of the injector plane.
 """
@@ -38,7 +39,7 @@ from scipy.spatial import cKDTree
 from voxlat.export.maskio import VoxelMask
 from voxlat.geometry.tpms import level_set, threshold_from_table
 
-__all__ = ["RocketExportOptions", "RocketField", "build_picogk", "check_topology", "check_window", "probe_csharp", "ring_radius", "sector_mask"]
+__all__ = ["RocketExportOptions", "RocketField", "build_picogk", "check_enclosed_voids", "check_topology", "check_window", "probe_csharp", "ring_radius", "sector_mask"]
 
 SCHEMA = "voxlat-rocket-export/1"
 
@@ -238,8 +239,8 @@ class RocketField:
         # gradient of phi is about 2 pi / L (1.0 to 1.3 for both types); a constant factor is enough for the sign and a safe march
         return (p - c) * L / (2 * np.pi * 1.2)
 
-    def signed_distance(self, x: Any, y: Any, z: Any) -> np.ndarray:
-        """Whole part; x is the engine axis."""
+    def signed_distance(self, x: Any, y: Any, z: Any, lattice: bool = True) -> np.ndarray:
+        """Whole part; x is the engine axis. ``lattice=False`` leaves the gap empty."""
         o = self.options
         x, y, z = np.broadcast_arrays(*(np.asarray(v, float) for v in (x, y, z)))
         r, th = np.hypot(y, z), np.arctan2(z, y)
@@ -253,7 +254,9 @@ class RocketField:
         cavity = core.copy()
         for g in self.rings:
             a, b = x - g["x"], r - g["r"]
-            solid = np.minimum(solid, np.maximum.reduce([_teardrop(a, b, g["radius"] + o.ring_wall), -d, x - self.x1, self.x_min - x]))
+            solid = np.minimum(solid, np.maximum.reduce([_teardrop(np.abs(a), b, g["radius"] + o.ring_wall), -d, x - self.x1, self.x_min - x]))
+            if g["name"] == "outlet":  # no wedge-shaped void between ring, flange and outer wall
+                solid = np.minimum(solid, np.maximum.reduce([a, self.x0 - x, b, -d]))
             ring = np.maximum(_teardrop(a, b, g["radius"]), top - d)
             # windows: slots with a pointed roof
             pitch = 2 * np.pi / g["windows"]
@@ -267,7 +270,7 @@ class RocketField:
             across, out = r * np.sin(tp), r * np.cos(tp) - g["r"]
             pipe = _teardrop(a, across, g["radius"])
             reach = g["radius"] + o.ring_wall + 6.0
-            boss = np.maximum.reduce([_teardrop(a, across, g["radius"] + o.ring_wall), -out, out - reach, x - self.x1, self.x_min - x])
+            boss = np.maximum.reduce([_teardrop(np.abs(a), across, g["radius"] + o.ring_wall), -out, out - reach, x - self.x1, self.x_min - x])
             solid = np.minimum(solid, boss)
             cavity = np.minimum.reduce([cavity, ring, window, np.maximum(pipe, -out)])
         # flange: from the hot wall outwards, upstream of the injector plane, closing the gap under the ring
@@ -278,6 +281,8 @@ class RocketField:
         flange = np.maximum(flange, -hole)
         solid = np.minimum(np.where(x < self.x0, np.maximum(solid, -hole), solid), flange)
         part = np.maximum(solid, -cavity)
+        if not lattice:
+            return np.clip(part, -2.0, 2.0)
         near = core < 2.0 + o.overlap
         lat = np.full(part.shape, 2.0)
         lat[near] = np.maximum(self.lattice(s[near], d[near], r[near], th[near]), core[near] - o.overlap)
@@ -415,6 +420,34 @@ def check_topology(field: RocketField, step: float = 0.1) -> dict[str, Any]:
     err = (smooth - rho)[m]
     return {"step_mm": step, "connected": bool(main), "trapped_pockets": len(pockets), "largest_pockets_mm3": pockets[:5], "loose_pieces": len(loose),
             "largest_loose_mm3": loose[:5], "density_error_mean": float(err.mean()), "density_error_range": [float(err.min()), float(err.max())]}
+
+
+def check_enclosed_voids(field: RocketField, step: float = 0.4) -> dict[str, Any]:
+    """Voids of the whole part without a connection to the outside (the coolant passage is open through its ports). The lattice is left
+    out: its own pores are the subject of ``check_topology`` and would need a much finer grid.
+
+    Quarter turn from a port plane to the plane between two ports, on a cylindrical grid; the part is symmetric to both
+    planes. ``step`` in mm, at the outer radius for the angle; smaller voids are missed."""
+    from scipy import ndimage
+
+    if field.options.ports != 2 or field.options.bolts % 4:
+        raise NotImplementedError("the quarter model needs 2 ports and a multiple of 4 bolts")
+    x = np.arange(field.x_min - 2 * step, field.x1 + 2 * step, step)
+    r = np.arange(max(float(field.wall[1].min()) - 2, step), field.r_max + 2 * step, step)
+    t = np.linspace(0, np.pi / 2, int(np.pi / 2 * field.r_max / step))
+    y, z = r[:, None] * np.cos(t), r[:, None] * np.sin(t)
+    void = np.stack([field.signed_distance(v, y, z, lattice=False) > 0 for v in x])
+    lab, _ = ndimage.label(void)
+    size = np.bincount(lab.ravel(), weights=np.broadcast_to(step * step * r[None, :, None] * (t[1] - t[0]), lab.shape).ravel())
+    size[0] = 0
+    size[np.unique(np.concatenate([lab[0].ravel(), lab[-1].ravel(), lab[:, -1].ravel()]))] = 0
+    found = []
+    for k in np.argsort(size)[::-1][:5]:
+        if size[k]:
+            c = ndimage.center_of_mass(lab == k)
+            found.append({"mm3_per_quarter": float(size[k]), "x": float(x[0] + c[0] * step), "r": float(r[0] + c[1] * step),
+                          "theta_deg": float(np.degrees(c[2] * (t[1] - t[0])))})
+    return {"step_mm": step, "count": int((size > 0).sum()), "largest": found}
 
 
 def check_window(field: RocketField, s_mid: float, *, voxel: float = 0.07, cells: float = 5.0, wall_limit: float = 0.35, pore_limit: float = 0.5,
