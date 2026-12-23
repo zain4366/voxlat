@@ -1,1427 +1,45 @@
-AMI: Patch source sum(weights) min:0 max:2.61172468 average:1.103271168
-AMI: Patch source identified 1 faces with weights less than 0.2
-AMI: Patch target sum(weights) min:0 max:2.071813933 average:1.078765631
-AMI: Patch target identified 2 faces with weights less than 0.2
-AMI: Creating AMI for source:ym and target:yp
-AMI: Patch source faces: 565
-AMI: Patch target faces: 580
-AMI: Patch source sum(weights) min:0 max:2.1063019 average:1.102883932
-AMI: Patch source identified 2 faces with weights less than 0.2
-AMI: Patch target sum(weights) min:0 max:2.059304359 average:1.094310282
-AMI: Patch target identified 2 faces with weights less than 0.2
-AMI: Creating AMI for source:zm and target:zp
-AMI: Patch source faces: 649
-AMI: Patch target faces: 656
-AMI: Patch source sum(weights) min:0.2831850142 max:2.209936124 average:1.099374901
-AMI: Patch target sum(weights) min:0.4227519891 max:2.392742168 average:1.083635552
-
-Processor 0: field transfer
-Processor 1: field transfer
-Processor 2: field transfer
-Processor 3: field transfer
-
---
-AMI: Patch source sum(weights) min:0 max:2.019381766 average:0.9481206107
-AMI: Patch source identified 23 faces with weights less than 0.2
-AMI: Patch target sum(weights) min:0 max:2.071813933 average:0.9764856435
-AMI: Patch target identified 3 faces with weights less than 0.2
-AMI: Creating AMI for source:ym and target:yp
-AMI: Patch source faces: 565
-AMI: Patch target faces: 580
-AMI: distributed
-AMI: Patch source sum(weights) min:0 max:1.958672273 average:1.017519864
-AMI: Patch source identified 12 faces with weights less than 0.2
-AMI: Patch target sum(weights) min:0 max:2.059304359 average:1.014145865
-AMI: Patch target identified 5 faces with weights less than 0.2
-AMI: Creating AMI for source:zm and target:zp
-AMI: Patch source faces: 649
-AMI: Patch target faces: 656
-AMI: distributed
-AMI: Patch source sum(weights) min:0 max:2.057450335 average:0.9411171129
-AMI: Patch source identified 24 faces with weights less than 0.2
-AMI: Patch target sum(weights) min:0 max:2.392742168 average:0.9227205827
-AMI: Patch target identified 2 faces with weights less than 0.2
-Selecting incompressible transport model Newtonian
-Selecting turbulence model type laminar
-Selecting laminar stress model Stokes
-No MRF models present
-
-Creating finite-volume options from "system/fvOptions"
---
-AMI: Patch source sum(weights) min:1 max:1 average:1
-AMI: Patch target sum(weights) min:1 max:1 average:1
-AMI: Creating AMI for source:ym and target:yp
-AMI: Patch source faces: 400
-AMI: Patch target faces: 400
-AMI: Patch source sum(weights) min:1 max:1 average:1
-AMI: Patch target sum(weights) min:1 max:1 average:1
-AMI: Creating AMI for source:zm and target:zp
-AMI: Patch source faces: 400
-AMI: Patch target faces: 400
-AMI: Patch source sum(weights) min:1 max:1 average:1
-AMI: Patch target sum(weights) min:1 max:1 average:1
-Marked for refinement due to explicit features             : 40 cells.
-Determined cells to refine in = 0.03 s
-Selected for feature refinement : 40 cells (out of 8000)
-Edge intersection testing:
-    Number of edges             : 26292
-    Number of edges to retest   : 1690
---
-AMI: Patch source sum(weights) min:1 max:1 average:1
-AMI: Patch target sum(weights) min:1 max:1 average:1
-AMI: Creating AMI for source:ym and target:yp
-AMI: Patch source faces: 511
-AMI: Patch target faces: 406
-AMI: Patch source sum(weights) min:1 max:1 average:1
-AMI: Patch target sum(weights) min:1 max:1 average:1
-AMI: Creating AMI for source:zm and target:zp
-AMI: Patch source faces: 406
-AMI: Patch target faces: 409
-AMI: Patch source sum(weights) min:1 max:1 average:1
-AMI: Patch target sum(weights) min:1 max:1 average:1
-Marked for refinement due to explicit features             : 51 cells.
-Determined cells to refine in = 0.04 s
-Selected for feature refinement : 51 cells (out of 8280)
-Edge intersection testing:
-    Number of edges             : 27669
-    Number of edges to retest   : 2105
---
-AMI: Patch source sum(weights) min:1 max:1 average:1
-AMI: Patch target sum(weights) min:1 max:1 average:1
-AMI: Creating AMI for source:ym and target:yp
-AMI: Patch source faces: 511
-AMI: Patch target faces: 409
-AMI: Patch source sum(weights) min:1 max:1 average:1
-AMI: Patch target sum(weights) min:1 max:1 average:1
-AMI: Creating AMI for source:zm and target:zp
-AMI: Patch source faces: 559
-AMI: Patch target faces: 409
-AMI: Patch source sum(weights) min:1 max:1 average:1
-AMI: Patch target sum(weights) min:1 max:1 average:1
-Marked for refinement due to explicit features             : 0 cells.
-Determined cells to refine in = 0.03 s
-Selected for feature refinement : 0 cells (out of 8637)
-Stopping refining since too few cells selected.
-
-
---
-AMI: Patch source sum(weights) min:1 max:1 average:1
-AMI: Patch target sum(weights) min:1 max:1 average:1
-AMI: Creating AMI for source:ym and target:yp
-AMI: Patch source faces: 679
-AMI: Patch target faces: 682
-AMI: Patch source sum(weights) min:1 max:1 average:1
-AMI: Patch target sum(weights) min:1 max:1 average:1
-AMI: Creating AMI for source:zm and target:zp
-AMI: Patch source faces: 706
-AMI: Patch target faces: 700
-AMI: Patch source sum(weights) min:1 max:1 average:1
-AMI: Patch target sum(weights) min:1 max:1 average:1
---> FOAM Warning : 
-    From void Foam::meshRefinement::nearestFace(const Foam::labelUList&, const Foam::bitSet&, Foam::autoPtr<Foam::mapDistribute>&, Foam::labelList&, Foam::label) const
-    in file meshRefinement/meshRefinement.C at line 526
-    Did not visit some faces, e.g. face 3 at (0.1 0.025 0.025)
-Keeping all cells containing inside points
-Selected for keeping : 19094 cells.
---
-AMI: Patch source sum(weights) min:0 max:1 average:0.8871595331
-AMI: Patch target sum(weights) min:0 max:1 average:0.8871595331
-AMI: Creating AMI for source:ym and target:yp
-AMI: Patch source faces: 529
-AMI: Patch target faces: 534
-AMI: Patch source sum(weights) min:0 max:1 average:0.8913043478
-AMI: Patch target sum(weights) min:0 max:1 average:0.8927902622
-AMI: Creating AMI for source:zm and target:zp
-AMI: Patch source faces: 587
-AMI: Patch target faces: 585
-AMI: Patch source sum(weights) min:0 max:1 average:0.9331345826
-AMI: Patch target sum(weights) min:0 max:1 average:0.9247863248
-Determined cells to refine in = 0.09 s
-Selected for internal refinement : 606 cells (out of 19094)
-Edge intersection testing:
-    Number of edges             : 78921
-    Number of edges to retest   : 43676
-    Number of intersected edges : 7632
---
-AMI: Patch source sum(weights) min:0 max:1 average:0.8642384106
-AMI: Patch target sum(weights) min:0 max:1 average:0.8642384106
-AMI: Creating AMI for source:ym and target:yp
-AMI: Patch source faces: 580
-AMI: Patch target faces: 579
-AMI: Patch source sum(weights) min:0 max:1 average:0.8672413793
-AMI: Patch target sum(weights) min:0 max:1 average:0.8687392055
-AMI: Creating AMI for source:zm and target:zp
-AMI: Patch source faces: 722
-AMI: Patch target faces: 726
-AMI: Patch source sum(weights) min:0 max:1 average:0.9072022161
-AMI: Patch target sum(weights) min:0 max:1 average:0.9022038567
-Determined cells to refine in = 0.02 s
-Selected for internal refinement : 0 cells (out of 23336)
-Stopping refining since too few cells selected.
-
-
-Dangling coarse cells refinement iteration 0
---
-AMI: Patch source sum(weights) min:0 max:1 average:0.8172413793
-AMI: Patch target sum(weights) min:0 max:1 average:0.8172413793
-AMI: Creating AMI for source:ym and target:yp
-AMI: Patch source faces: 556
-AMI: Patch target faces: 555
-AMI: Patch source sum(weights) min:0 max:1 average:0.8183453237
-AMI: Patch target sum(weights) min:0 max:1 average:0.8198198198
-AMI: Creating AMI for source:zm and target:zp
-AMI: Patch source faces: 692
-AMI: Patch target faces: 696
-AMI: Patch source sum(weights) min:0 max:1 average:0.8598265896
-AMI: Patch target sum(weights) min:0 max:1 average:0.8548850575
-markFacesOnProblemCells : marked 11897 additional internal faces to be converted into baffles.
-Analyzed problem cells in = 0.05 s
-
-
-Introducing baffles to delete problem cells.
-
---
-AMI: Patch source sum(weights) min:0 max:1 average:0.9651741294
-AMI: Patch target sum(weights) min:0 max:1 average:0.9651741294
-AMI: Creating AMI for source:ym and target:yp
-AMI: Patch source faces: 390
-AMI: Patch target faces: 390
-AMI: Patch source sum(weights) min:0 max:1 average:0.9641025641
-AMI: Patch target sum(weights) min:0 max:1 average:0.9641025641
-AMI: Creating AMI for source:zm and target:zp
-AMI: Patch source faces: 508
-AMI: Patch target faces: 508
-AMI: Patch source sum(weights) min:0 max:1 average:0.9566929134
-AMI: Patch target sum(weights) min:0 max:1 average:0.9566929134
-markFacesOnProblemCells : marked 0 additional internal faces to be converted into baffles.
-Analyzed problem cells in = 0.03 s
-
-
-Introducing baffles to delete problem cells.
-
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Detected 0 illegal faces (concave, zero area or negative cell pyramid volume)
-Checked initial mesh in = 0.06 s
-
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Successfully moved mesh
-
-Smoothing iteration 1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Successfully moved mesh
-
-Smoothing iteration 2
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Successfully moved mesh
-
-Smoothing iteration 3
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Successfully moved mesh
-
-Smoothing iteration 4
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Successfully moved mesh
-
-Patch points smoothed in = 0.14 s
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Successfully moved mesh
-Moved mesh in = 0.03 s
-
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Successfully moved mesh
-Moved mesh in = 0.03 s
-
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Successfully moved mesh
-Moved mesh in = 0.02 s
-
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Successfully moved mesh
-Moved mesh in = 0.02 s
-
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 1
-Moving mesh using displacement scaling : min:0.75 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 2
-Moving mesh using displacement scaling : min:0.5625 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 3
-Moving mesh using displacement scaling : min:0.421875 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 1
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 4
-Moving mesh using displacement scaling : min:0.31640625 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 5
-Displacement scaling for error reduction set to 0.
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 6
-Moving mesh using displacement scaling : min:0 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Successfully moved mesh
-Moved mesh in = 0.08 s
-
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 1
-Moving mesh using displacement scaling : min:0.75 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 2
-Moving mesh using displacement scaling : min:0.5625 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 3
-Moving mesh using displacement scaling : min:0.421875 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 4
-Moving mesh using displacement scaling : min:0.31640625 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 5
-Displacement scaling for error reduction set to 0.
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 6
-Moving mesh using displacement scaling : min:0 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Successfully moved mesh
-Moved mesh in = 0.09 s
-
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 1
-Moving mesh using displacement scaling : min:0.75 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 2
-Moving mesh using displacement scaling : min:0.5625 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 3
-Moving mesh using displacement scaling : min:0.421875 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 4
-Moving mesh using displacement scaling : min:0.31640625 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 1
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 5
-Displacement scaling for error reduction set to 0.
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 6
-Moving mesh using displacement scaling : min:0 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Successfully moved mesh
-Moved mesh in = 0.11 s
-
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 1
-Moving mesh using displacement scaling : min:0.75 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 2
-Moving mesh using displacement scaling : min:0.5625 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 3
-Moving mesh using displacement scaling : min:0.421875 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 4
-Moving mesh using displacement scaling : min:0.31640625 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 5
-Displacement scaling for error reduction set to 0.
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 6
-Moving mesh using displacement scaling : min:0 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Successfully moved mesh
-Moved mesh in = 0.11 s
-
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 1
-Moving mesh using displacement scaling : min:0.75 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 1
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 2
-Moving mesh using displacement scaling : min:0.5625 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 3
-Moving mesh using displacement scaling : min:0.421875 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 4
-Moving mesh using displacement scaling : min:0.31640625 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 5
-Displacement scaling for error reduction set to 0.
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 6
-Moving mesh using displacement scaling : min:0 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Successfully moved mesh
-Moved mesh in = 0.11 s
-
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 1
-Moving mesh using displacement scaling : min:0.75 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 2
-Moving mesh using displacement scaling : min:0.5625 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 3
-Moving mesh using displacement scaling : min:0.421875 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 4
-Moving mesh using displacement scaling : min:0.31640625 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 5
-Displacement scaling for error reduction set to 0.
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 6
-Moving mesh using displacement scaling : min:0 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Successfully moved mesh
-Moved mesh in = 0.13 s
-
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 1
-Moving mesh using displacement scaling : min:0.75 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 2
-Moving mesh using displacement scaling : min:0.5625 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 3
-Moving mesh using displacement scaling : min:0.421875 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 4
-Moving mesh using displacement scaling : min:0.31640625 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 5
-Displacement scaling for error reduction set to 0.
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 6
-Moving mesh using displacement scaling : min:0 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 7
-Moving mesh using displacement scaling : min:0 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Successfully moved mesh
-Moved mesh in = 0.15 s
-
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 1
-Moving mesh using displacement scaling : min:0.75 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 2
-Moving mesh using displacement scaling : min:0.5625 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 3
-Moving mesh using displacement scaling : min:0.421875 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 4
-Moving mesh using displacement scaling : min:0.31640625 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 5
-Displacement scaling for error reduction set to 0.
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 6
-Moving mesh using displacement scaling : min:0 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 7
-Moving mesh using displacement scaling : min:0 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Successfully moved mesh
-Moved mesh in = 0.13 s
-
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 1
-Moving mesh using displacement scaling : min:0.75 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 2
-Moving mesh using displacement scaling : min:0.5625 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 1
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 3
-Moving mesh using displacement scaling : min:0.421875 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 4
-Moving mesh using displacement scaling : min:0.31640625 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 2
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 5
-Displacement scaling for error reduction set to 0.
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 6
-Moving mesh using displacement scaling : min:0 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 1
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 7
-Moving mesh using displacement scaling : min:0 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Successfully moved mesh
-Moved mesh in = 0.12 s
-
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 1
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 1
-Moving mesh using displacement scaling : min:0.75 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 2
-Moving mesh using displacement scaling : min:0.5625 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 3
-Moving mesh using displacement scaling : min:0.421875 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 1
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 4
-Moving mesh using displacement scaling : min:0.31640625 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 2
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 5
-Displacement scaling for error reduction set to 0.
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 6
-Moving mesh using displacement scaling : min:0 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 7
-Moving mesh using displacement scaling : min:0 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Successfully moved mesh
-Moved mesh in = 0.16 s
-
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 1
-Moving mesh using displacement scaling : min:0.75 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 2
-Moving mesh using displacement scaling : min:0.5625 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 3
-Moving mesh using displacement scaling : min:0.421875 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 4
-Moving mesh using displacement scaling : min:0.31640625 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 1
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 5
-Displacement scaling for error reduction set to 0.
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 1
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 6
-Moving mesh using displacement scaling : min:0 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Iteration 7
-Moving mesh using displacement scaling : min:0 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Successfully moved mesh
-Moved mesh in = 0.12 s
-
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Masters that need to be restored:1
-Edge intersection testing:
-    Number of edges             : 47589
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Merging all points on surface that
-- are used by only two boundary faces and
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Snapped mesh : cells:14512  faces:47589  points:20089
-Cells per refinement level:
-    0	3392
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Masters that need to be restored:4
-Edge intersection testing:
-    Number of edges             : 47589
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Merging all points on surface that
-- are used by only two boundary faces and
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-
-Checking mesh manifoldness ...
-
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Detected 0 illegal faces (concave, zero area or negative cell pyramid volume)
-Duplicating 0 points on faceZones of type boundary
-
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 1
-Moving mesh using displacement scaling : min:0.75 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 2
-Moving mesh using displacement scaling : min:0.5625 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 3
-Moving mesh using displacement scaling : min:0.421875 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 4
-Moving mesh using displacement scaling : min:0.31640625 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 5
-displacementMedialAxis : Displacement scaling for error reduction set to 0.
-Moving mesh using displacement scaling : min:0.2373046875 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 1
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 6
-Moving mesh using displacement scaling : min:0 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 1
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 7
-Moving mesh using displacement scaling : min:0 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Successfully moved mesh
-displacementMedialAxis : Finished moving mesh ...
-truncateDisplacement : Unextruded 0 faces due to non-consecutive vertices being extruded.
---
-    faces with interpolation weights (0..1)  < 0.05        : 3
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Detected 96 illegal faces (concave, zero area or negative cell pyramid volume)
-Extruding 3744 out of 3807 faces (98.34515366%). Removed extrusion at 48 faces.
-Added 11223 out of 11421 cells (98.26635146%).
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 1
-Moving mesh using displacement scaling : min:0.75 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 2
-Moving mesh using displacement scaling : min:0.5625 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 3
-Moving mesh using displacement scaling : min:0.421875 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 4
-Moving mesh using displacement scaling : min:0.31640625 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 5
-displacementMedialAxis : Displacement scaling for error reduction set to 0.
-Moving mesh using displacement scaling : min:0.2373046875 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 6
-Moving mesh using displacement scaling : min:0 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Successfully moved mesh
-displacementMedialAxis : Finished moving mesh ...
-truncateDisplacement : Unextruded 0 faces due to non-consecutive vertices being extruded.
---
-    faces with interpolation weights (0..1)  < 0.05        : 1
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Detected 21 illegal faces (concave, zero area or negative cell pyramid volume)
-Extruding 3706 out of 3807 faces (97.34699238%). Removed extrusion at 21 faces.
-Added 10565 out of 11421 cells (92.50503459%).
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 1
-Moving mesh using displacement scaling : min:0.75 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 2
-Moving mesh using displacement scaling : min:0.5625 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 3
-Moving mesh using displacement scaling : min:0.421875 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 4
-Moving mesh using displacement scaling : min:0.31640625 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 5
-displacementMedialAxis : Displacement scaling for error reduction set to 0.
-Moving mesh using displacement scaling : min:0.2373046875 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 6
-Moving mesh using displacement scaling : min:0 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Successfully moved mesh
-displacementMedialAxis : Finished moving mesh ...
-truncateDisplacement : Unextruded 0 faces due to non-consecutive vertices being extruded.
---
-    faces with interpolation weights (0..1)  < 0.05        : 1
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Detected 7 illegal faces (concave, zero area or negative cell pyramid volume)
-Extruding 3691 out of 3807 faces (96.95298135%). Removed extrusion at 7 faces.
-Added 10449 out of 11421 cells (91.4893617%).
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 1
-Moving mesh using displacement scaling : min:0.75 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 2
-Moving mesh using displacement scaling : min:0.5625 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 3
-Moving mesh using displacement scaling : min:0.421875 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 4
-Moving mesh using displacement scaling : min:0.31640625 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 5
-displacementMedialAxis : Displacement scaling for error reduction set to 0.
-Moving mesh using displacement scaling : min:0.2373046875 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 6
-Moving mesh using displacement scaling : min:0 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Successfully moved mesh
-displacementMedialAxis : Finished moving mesh ...
-truncateDisplacement : Unextruded 0 faces due to non-consecutive vertices being extruded.
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Detected 4 illegal faces (concave, zero area or negative cell pyramid volume)
-Extruding 3683 out of 3807 faces (96.74284213%). Removed extrusion at 4 faces.
-Added 10412 out of 11421 cells (91.16539708%).
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 1
-Moving mesh using displacement scaling : min:0.75 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 2
-Moving mesh using displacement scaling : min:0.5625 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 3
-Moving mesh using displacement scaling : min:0.421875 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 4
-Moving mesh using displacement scaling : min:0.31640625 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 5
-displacementMedialAxis : Displacement scaling for error reduction set to 0.
-Moving mesh using displacement scaling : min:0.2373046875 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 6
-Moving mesh using displacement scaling : min:0 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Successfully moved mesh
-displacementMedialAxis : Finished moving mesh ...
-truncateDisplacement : Unextruded 0 faces due to non-consecutive vertices being extruded.
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Detected 1 illegal faces (concave, zero area or negative cell pyramid volume)
-Extruding 3682 out of 3807 faces (96.71657473%). Removed extrusion at 1 faces.
-Added 10399 out of 11421 cells (91.05157167%).
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 1
-Moving mesh using displacement scaling : min:0.75 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 2
-Moving mesh using displacement scaling : min:0.5625 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 3
-Moving mesh using displacement scaling : min:0.421875 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 4
-Moving mesh using displacement scaling : min:0.31640625 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 5
-displacementMedialAxis : Displacement scaling for error reduction set to 0.
-Moving mesh using displacement scaling : min:0.2373046875 max:1
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Iteration 6
-Moving mesh using displacement scaling : min:0 max:1
-Checking faces in error :
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-displacementMedialAxis : Successfully moved mesh
-displacementMedialAxis : Finished moving mesh ...
-truncateDisplacement : Unextruded 0 faces due to non-consecutive vertices being extruded.
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Detected 0 illegal faces (concave, zero area or negative cell pyramid volume)
-Extruding 3681 out of 3807 faces (96.69030733%). Removed extrusion at 0 faces.
-Added 10395 out of 11421 cells (91.01654846%).
---
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Finished meshing without any errors
-Finished meshing in = 5.43 s.
-End
---
-AMI: Patch source sum(weights) min:0 max:2.019381766 average:0.9481206107
-AMI: Patch source identified 23 faces with weights less than 0.2
-AMI: Patch target sum(weights) min:0 max:2.071813933 average:0.9764856435
-AMI: Patch target identified 3 faces with weights less than 0.2
-AMI: Creating AMI for source:ym and target:yp
-AMI: Patch source faces: 565
-AMI: Patch target faces: 580
-AMI: distributed
-AMI: Patch source sum(weights) min:0 max:1.958672273 average:1.017519864
-AMI: Patch source identified 12 faces with weights less than 0.2
-AMI: Patch target sum(weights) min:0 max:2.059304359 average:1.014145865
-AMI: Patch target identified 5 faces with weights less than 0.2
-AMI: Creating AMI for source:zm and target:zp
-AMI: Patch source faces: 649
-AMI: Patch target faces: 656
-AMI: distributed
-AMI: Patch source sum(weights) min:0 max:2.057450335 average:0.9411171129
-AMI: Patch source identified 24 faces with weights less than 0.2
-AMI: Patch target sum(weights) min:0 max:2.392742168 average:0.9227205827
-AMI: Patch target identified 2 faces with weights less than 0.2
-RESULT wall lattice area 3.013687967 yplus 0.01612971483 yplusmax 0.2019997716
+[1] --> FOAM FATAL ERROR: (openfoam-2512)
+[1] cannot find file "/w/run/case/processor1/800/nut"
+[1] 
+[1]     From virtual Foam::autoPtr<Foam::ISstream> Foam::fileOperations::uncollatedFileOperation::readStream(Foam::regIOobject&, const Foam::fileName&, const Foam::word&, bool) const
+[1]     in file global/fileOperations/uncollatedFileOperation/uncollatedFileOperation.C at line 629.
+[1] 
+FOAM parallel run exiting
+--
+[3] --> FOAM FATAL ERROR: (openfoam-2512)
+[3] cannot find file "/w/run/case/processor3/800/nut"
+[3] 
+[3]     From virtual Foam::autoPtr<Foam::ISstream> Foam::fileOperations::uncollatedFileOperation::readStream(Foam::regIOobject&, const Foam::fileName&, const Foam::word&, bool) const
+[3]     in file global/fileOperations/uncollatedFileOperation/uncollatedFileOperation.C at line 629.
+[3] 
+FOAM parallel run exiting
+--
+[0] --> FOAM FATAL ERROR: (openfoam-2512)
+[0] cannot find file "/w/run/case/processor0/800/nut"
+[0] 
+[0]     From virtual Foam::autoPtr<Foam::ISstream> Foam::fileOperations::uncollatedFileOperation::readStream(Foam::regIOobject&, const Foam::fileName&, const Foam::word&, bool) const
+[0]     in file global/fileOperations/uncollatedFileOperation/uncollatedFileOperation.C at line 629.
+[0] 
+FOAM parallel run exiting
+--
+[2] --> FOAM FATAL ERROR: (openfoam-2512)
+[2] cannot find file "/w/run/case/processor2/800/nut"
+[2] 
+[2]     From virtual Foam::autoPtr<Foam::ISstream> Foam::fileOperations::uncollatedFileOperation::readStream(Foam::regIOobject&, const Foam::fileName&, const Foam::word&, bool) const
+[2]     in file global/fileOperations/uncollatedFileOperation/uncollatedFileOperation.C at line 629.
+[2] 
+FOAM parallel run exiting
 === run/case/log.checkMesh
-                      xm      580      682  ok (non-closed singly connected)
-                      xp      590      697  ok (non-closed singly connected)
-                      ym      565      662  ok (non-closed singly connected)
-                      yp      580      679  ok (non-closed singly connected)
-                      zm      649      755  ok (non-closed singly connected)
-                      zp      656      768  ok (non-closed singly connected)
-                 lattice     3807     5401  ok (non-closed singly connected)
-                    ".*"     7427     8851      ok (closed singly connected)
+    per_xyn_1           10       22       ok (non-closed singly connected)  
+    per_xzn_0           10       22       ok (non-closed singly connected)  
+    per_xzn_1           10       22       ok (non-closed singly connected)  
+    per_x_0             1388     1502     ok (non-closed singly connected)  
+    per_x_1             1388     1502     ok (non-closed singly connected)  
+    per_xz_0            10       22       ok (non-closed singly connected)  
+    per_xz_1            10       22       ok (non-closed singly connected)  
+    per_xy_0            10       22       ok (non-closed singly connected)  
+    per_xy_1            10       22       ok (non-closed singly connected)  
+    ".*"                13440    13438    ok (closed singly connected)      
 
 
 Checking faceZone topology for multiply connected surfaces...
@@ -1431,62 +49,60 @@ Checking basic cellZone addressing...
     No cellZones found.
 
 Checking basic pointZone addressing...
-               PointZone  PointsBoundingBox
-            frozenPoints       0(1e+150 1e+150 1e+150) (-1e+150 -1e+150 -1e+150)
+    No pointZones found.
 
 Checking geometry...
-    Overall domain bounding box (-0.02667792032 -0.02995759758 -0.03475408169) (1.027604219 1.029539801 1.027156818)
+    Overall domain bounding box (-0.03864303123 -0.03864303123 -0.03864303123) (1.038654078 1.038654078 1.038654078)
     Mesh has 3 geometric (non-empty/wedge) directions (1 1 1)
     Mesh has 3 solution (non-empty) directions (1 1 1)
-    Boundary openness (2.06428291e-16 -7.227827603e-17 4.924322223e-17) OK.
-    Max cell openness = 2.75861134e-16 OK.
-    Max aspect ratio = 7.937882584 OK.
-    Minimum face area = 2.615548738e-06. Maximum face area = 0.00346094463.  Face area magnitudes OK.
-    Min volume = 1.676223701e-07. Max volume = 0.0001739476397.  Total volume = 0.6252191738.  Cell volumes OK.
-    Mesh non-orthogonality Max: 63.88819169 average: 14.0394145
+    Boundary openness (-1.370715073e-16 -3.264416361e-17 -1.839635454e-17) OK.
+    Max cell openness = 7.091823821e-16 OK.
+    Max aspect ratio = 22.45884826 OK.
+    Minimum face area = 1.802009675e-05. Maximum face area = 0.001420113224.  Face area magnitudes OK.
+    Min volume = 4.029461662e-07. Max volume = 3.95738988e-05.  Total volume = 0.599811012.  Cell volumes OK.
+    Mesh non-orthogonality Max: 66.47882309 average: 11.83592795
     Non-orthogonality check OK.
     Face pyramids OK.
- ***Max skewness = 6.057448951, 13 highly skew faces detected which may impair the quality of the results
-  <<Writing 13 skew faces to set skewFaces
-    Coupled point location match (average 0) OK.
+    Max skewness = 1.059563944 OK.
+    Coupled point location match (average 1.384425176e-12) OK.
 
-Failed 1 mesh checks.
+Mesh OK.
 
 End
 
 === run/case/log.decompose
-    Number of faces shared with processor 0 = 57
-    Number of faces shared with processor 1 = 229
-    Number of faces shared with processor 2 = 342
-    Number of processor patches = 3
-    Number of processor faces = 628
-    Number of boundary faces = 2011
+    Number of faces shared with processor 1 = 10
+    Number of faces shared with processor 1 = 43
+    Number of faces shared with processor 1 = 124
+    Number of faces shared with processor 3 = 729
+    Number of faces shared with processor 3 = 576
+    Number of faces shared with processor 3 = 22
+    Number of faces shared with processor 3 = 10
+    Number of processor patches = 11
+    Number of processor faces = 3138
+    Number of boundary faces = 2268
 
-Number of processor faces = 1433
-Max number of cells = 6271 (0.7106435942% above average 6226.75)
-Max number of processor patches = 3 (0% above average 3)
-Max number of faces between processors = 831 (15.98046057% above average 716.5)
+Processor 3
+    Number of cells = 16375
+    Number of points = 19237
+    Number of faces shared with processor 0 = 650
+    Number of faces shared with processor 1 = 1029
+    Number of faces shared with processor 1 = 10
+    Number of faces shared with processor 1 = 31
+    Number of faces shared with processor 2 = 729
+    Number of faces shared with processor 2 = 576
+    Number of faces shared with processor 2 = 22
+    Number of faces shared with processor 2 = 10
+    Number of processor patches = 8
+    Number of processor faces = 3057
+    Number of boundary faces = 2431
+
+Number of processor faces = 6322
+Max number of cells = 16521 (0.8546486783% above average 16381)
+Max number of processor patches = 11 (22.22222222% above average 9)
+Max number of faces between processors = 3319 (4.998418222% above average 3161)
 
 Time = 0
-AMI: Creating AMI for source:xm and target:xp
-AMI: Patch source faces: 580
-AMI: Patch target faces: 590
-AMI: Patch source sum(weights) min:0 max:2.61172468 average:1.103271168
-AMI: Patch source identified 1 faces with weights less than 0.2
-AMI: Patch target sum(weights) min:0 max:2.071813933 average:1.078765631
-AMI: Patch target identified 2 faces with weights less than 0.2
-AMI: Creating AMI for source:ym and target:yp
-AMI: Patch source faces: 565
-AMI: Patch target faces: 580
-AMI: Patch source sum(weights) min:0 max:2.1063019 average:1.102883932
-AMI: Patch source identified 2 faces with weights less than 0.2
-AMI: Patch target sum(weights) min:0 max:2.059304359 average:1.094310282
-AMI: Patch target identified 2 faces with weights less than 0.2
-AMI: Creating AMI for source:zm and target:zp
-AMI: Patch source faces: 649
-AMI: Patch target faces: 656
-AMI: Patch source sum(weights) min:0.2831850142 max:2.209936124 average:1.099374901
-AMI: Patch target sum(weights) min:0.4227519891 max:2.392742168 average:1.083635552
 
 Processor 0: field transfer
 Processor 1: field transfer
@@ -1496,37 +112,37 @@ Processor 3: field transfer
 End
 
 === run/case/log.flow_1
-ExecutionTime = 139.01 s  ClockTime = 140 s
+ExecutionTime = 63.18 s  ClockTime = 64 s
 
 fieldAverage mean write:
     Calculating averages
 
-Time = 599
+Time = 799
 
-DILUPBiCGStab:  Solving for Ux, Initial residual = 4.309088674e-09, Final residual = 9.289947343e-11, No Iterations 2
-DILUPBiCGStab:  Solving for Uy, Initial residual = 3.168601113e-09, Final residual = 5.541057045e-11, No Iterations 2
-DILUPBiCGStab:  Solving for Uz, Initial residual = 2.062715863e-09, Final residual = 3.167920342e-11, No Iterations 2
-Pressure gradient source: uncorrected Ubar = 1, pressure gradient = 120.7798732
-GAMG:  Solving for p, Initial residual = 2.217207717e-07, Final residual = 1.055915651e-08, No Iterations 4
-GAMG:  Solving for p, Initial residual = 2.144967577e-07, Final residual = 1.055472634e-08, No Iterations 19
-time step continuity errors : sum local = 0.03094953475, global = 0.03094951225, cumulative = 18.52916474
-Pressure gradient source: uncorrected Ubar = 1, pressure gradient = 120.7798739
-ExecutionTime = 139.23 s  ClockTime = 140 s
+DILUPBiCGStab:  Solving for Ux, Initial residual = 5.377751348e-11, Final residual = 5.377751348e-11, No Iterations 0
+DILUPBiCGStab:  Solving for Uy, Initial residual = 5.394278417e-11, Final residual = 5.394278417e-11, No Iterations 0
+DILUPBiCGStab:  Solving for Uz, Initial residual = 3.334477482e-12, Final residual = 3.334477482e-12, No Iterations 0
+Pressure gradient source: uncorrected Ubar = 1, pressure gradient = 124.1138107
+GAMG:  Solving for p, Initial residual = 7.813067202e-08, Final residual = 2.788229235e-09, No Iterations 2
+GAMG:  Solving for p, Initial residual = 7.787963784e-08, Final residual = 2.779604191e-09, No Iterations 2
+time step continuity errors : sum local = 6.503492016e-09, global = -4.820286934e-13, cumulative = -3.819404069e-10
+Pressure gradient source: uncorrected Ubar = 1, pressure gradient = 124.1138107
+ExecutionTime = 63.26 s  ClockTime = 64 s
 
 fieldAverage mean write:
     Calculating averages
 
-Time = 600
+Time = 800
 
-DILUPBiCGStab:  Solving for Ux, Initial residual = 4.851711667e-09, Final residual = 1.065875491e-10, No Iterations 2
-DILUPBiCGStab:  Solving for Uy, Initial residual = 3.801270538e-09, Final residual = 7.235777502e-11, No Iterations 2
-DILUPBiCGStab:  Solving for Uz, Initial residual = 2.147189164e-09, Final residual = 2.887798329e-11, No Iterations 2
-Pressure gradient source: uncorrected Ubar = 1, pressure gradient = 120.7798735
-GAMG:  Solving for p, Initial residual = 2.206687364e-07, Final residual = 1.076178657e-08, No Iterations 4
-GAMG:  Solving for p, Initial residual = 2.136518703e-07, Final residual = 1.041707069e-08, No Iterations 7
-time step continuity errors : sum local = 0.03094953289, global = 0.0309495118, cumulative = 18.56011425
-Pressure gradient source: uncorrected Ubar = 0.9999999999, pressure gradient = 120.7798741
-ExecutionTime = 139.33 s  ClockTime = 140 s
+DILUPBiCGStab:  Solving for Ux, Initial residual = 5.365140337e-11, Final residual = 5.365140337e-11, No Iterations 0
+DILUPBiCGStab:  Solving for Uy, Initial residual = 5.381231636e-11, Final residual = 5.381231636e-11, No Iterations 0
+DILUPBiCGStab:  Solving for Uz, Initial residual = 3.32565358e-12, Final residual = 3.32565358e-12, No Iterations 0
+Pressure gradient source: uncorrected Ubar = 1, pressure gradient = 124.1138107
+GAMG:  Solving for p, Initial residual = 7.805407337e-08, Final residual = 2.785965564e-09, No Iterations 2
+GAMG:  Solving for p, Initial residual = 7.780347604e-08, Final residual = 2.777357296e-09, No Iterations 2
+time step continuity errors : sum local = 6.498218385e-09, global = -4.81998183e-13, cumulative = -3.82422405e-10
+Pressure gradient source: uncorrected Ubar = 1, pressure gradient = 124.1138107
+ExecutionTime = 63.33 s  ClockTime = 64 s
 
 fieldAverage mean write:
     Calculating averages
@@ -1536,85 +152,98 @@ fieldAverage mean write:
 End
 
 Finalising parallel run
-=== run/case/log.mesh
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Detected 0 illegal faces (concave, zero area or negative cell pyramid volume)
-Extruding 3681 out of 3807 faces (96.69030733%). Removed extrusion at 0 faces.
-Added 10395 out of 11421 cells (91.01654846%).
-Edge intersection testing:
-    Number of edges             : 83073
-    Number of edges to retest   : 0
-    Number of intersected edges : 14207
-Mesh with layers : cells:24907  faces:83073  points:34748
+=== run/case/log.flow_10000
+[1] --> FOAM FATAL ERROR: (openfoam-2512)
+[1] cannot find file "/w/run/case/processor1/800/nut"
+[1] 
+[1]     From virtual Foam::autoPtr<Foam::ISstream> Foam::fileOperations::uncollatedFileOperation::readStream(Foam::regIOobject&, const Foam::fileName&, const Foam::word&, bool) const
+[1]     in file global/fileOperations/uncollatedFileOperation/uncollatedFileOperation.C at line 629.
+[1] 
+FOAM parallel run exiting
+[1] 
 
-patch   faces        layers        overall thickness
-                 target   mesh     [m]       [%]
------   -----    -----    ----     ---       ---
-lattice 3807     3        2.73     0.0241    86.7    
+[3] 
+[3] --> FOAM FATAL ERROR: (openfoam-2512)
+[3] cannot find file "/w/run/case/processor3/800/nut"
+[3] 
 
-Layer mesh : cells:24907  faces:83073  points:34748
-Cells per refinement level:
-    0	3392
-    1	21515
-Writing mesh to time constant
-Wrote mesh in = 0 s.
-Layers added in = 1.25 s.
-Checking final mesh ...
-Checking faces in error :
-    non-orthogonality > 65  degrees                        : 0
-    faces with face pyramid volume < 1e-15                 : 0
-    faces with face-decomposition tet quality < 1e-15      : 0
-    faces with concavity > 80  degrees                     : 0
-    faces with skewness > 4   (internal) or 20  (boundary) : 0
-    faces with interpolation weights (0..1)  < 0.05        : 0
-    faces with volume ratio of neighbour cells < 0.01      : 0
-    faces with face twist < 0.02                           : 0
-    faces on cells with determinant < 0.001                : 0
-Finished meshing without any errors
-Finished meshing in = 5.43 s.
-End
+[3] 
+[3] --> FOAM FATAL ERROR: (openfoam-2512)
+[3] cannot find file "/w/run/case/processor3/800/nut"
+[3] 
+[3]     From virtual Foam::autoPtr<Foam::ISstream> Foam::fileOperations::uncollatedFileOperation::readStream(Foam::regIOobject&, const Foam::fileName&, const Foam::word&, bool) const
+[3]     in file global/fileOperations/uncollatedFileOperation/uncollatedFileOperation.C at line 629.
+[3] 
+FOAM parallel run exiting
+[3] 
+--------------------------------------------------------------------------
+MPI_ABORT was invoked on rank 1 in communicator MPI_COMM_WORLD
+with errorcode 1.
 
+NOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes.
+You may or may not see output from other processes, depending on
+exactly when Open MPI kills them.
+--------------------------------------------------------------------------
+[0] 
+[0] 
+[0] --> FOAM FATAL ERROR: (openfoam-2512)
+[0] cannot find file "/w/run/case/processor0/800/nut"
+[0] 
+[0]     From virtual Foam::autoPtr<Foam::ISstream> Foam::fileOperations::uncollatedFileOperation::readStream(Foam::regIOobject&, const Foam::fileName&, const Foam::word&, bool) const
+[0]     in file global/fileOperations/uncollatedFileOperation/uncollatedFileOperation.C at line 629.
+[0] 
+FOAM parallel run exiting
+[0] 
+[2] 
+[2] 
+[2] --> FOAM FATAL ERROR: (openfoam-2512)
+[2] cannot find file "/w/run/case/processor2/800/nut"
+[2] 
+[2]     From virtual Foam::autoPtr<Foam::ISstream> Foam::fileOperations::uncollatedFileOperation::readStream(Foam::regIOobject&, const Foam::fileName&, const Foam::word&, bool) const
+[2]     in file global/fileOperations/uncollatedFileOperation/uncollatedFileOperation.C at line 629.
+[2] 
+FOAM parallel run exiting
+[2] 
+[9ef4f619c7bf:00409] 3 more processes have sent help message help-mpi-api.txt / mpi-abort
+[9ef4f619c7bf:00409] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
 === run/case/log.theta_1
-    consensus exchange : 0 (tuning: 0)
-    exchange algorithm : 0
-    commsType          : nonBlocking
-    polling iterations : 0
-trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
-memory pool : not available
-fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
-allowSystemOperations : Allowing user-supplied system call operations
-
-// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-Create time
-
-Create mesh for time = 600
-
-RESULT volume 0.6252191738 velocity 1 cells 24907
-AMI: Creating AMI for source:xm and target:xp
-AMI: Patch source faces: 580
-AMI: Patch target faces: 590
-AMI: distributed
-AMI: Patch source sum(weights) min:0 max:2.019381766 average:0.9481206107
-AMI: Patch source identified 23 faces with weights less than 0.2
-AMI: Patch target sum(weights) min:0 max:2.071813933 average:0.9764856435
-AMI: Patch target identified 3 faces with weights less than 0.2
-AMI: Creating AMI for source:ym and target:yp
-AMI: Patch source faces: 565
-AMI: Patch target faces: 580
-AMI: distributed
-AMI: Patch source sum(weights) min:0 max:1.958672273 average:1.017519864
-AMI: Patch source identified 12 faces with weights less than 0.2
-AMI: Patch target sum(weights) min:0 max:2.059304359 average:1.014145865
-AMI: Patch target identified 5 faces with weights less than 0.2
-AMI: Creating AMI for source:zm and target:zp
-AMI: Patch source faces: 649
-AMI: Patch target faces: 656
-AMI: distributed
-AMI: Patch source sum(weights) min:0 max:2.057450335 average:0.9411171129
-AMI: Patch source identified 24 faces with weights less than 0.2
-AMI: Patch target sum(weights) min:0 max:2.392742168 average:0.9227205827
-AMI: Patch target identified 2 faces with weights less than 0.2
-RESULT wall lattice area 3.013687967 yplus 0.01612971483 yplusmax 0.2019997716
+DILUPBiCGStab:  Solving for T, Initial residual = 7.673986786e-05, Final residual = 7.00370148e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.673311103e-05, Final residual = 7.0030842e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.672635481e-05, Final residual = 7.002466319e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.671959917e-05, Final residual = 7.0018477e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.671284414e-05, Final residual = 7.001229608e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.670608969e-05, Final residual = 7.000612307e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.669933584e-05, Final residual = 6.999995449e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.669258258e-05, Final residual = 6.999378851e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.668582992e-05, Final residual = 6.998762427e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.667907785e-05, Final residual = 6.998146128e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.667232638e-05, Final residual = 6.997529926e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.666557549e-05, Final residual = 6.996909888e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.665882521e-05, Final residual = 6.996292842e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.665207551e-05, Final residual = 6.995676792e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.664532641e-05, Final residual = 6.995061005e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.663857791e-05, Final residual = 6.994445176e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.663183e-05, Final residual = 6.99382945e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.662508267e-05, Final residual = 6.993213734e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.661833595e-05, Final residual = 6.992598083e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.661158981e-05, Final residual = 6.991982467e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.660484427e-05, Final residual = 6.991366906e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.659809933e-05, Final residual = 6.99075139e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.659135497e-05, Final residual = 6.990135616e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.658461121e-05, Final residual = 6.989519988e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.657786805e-05, Final residual = 6.988904578e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.657112547e-05, Final residual = 6.98828932e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.656438349e-05, Final residual = 6.987674164e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.65576421e-05, Final residual = 6.987059043e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.655090131e-05, Final residual = 6.986443951e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.65441611e-05, Final residual = 6.985828891e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.653742149e-05, Final residual = 6.98521387e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.653068248e-05, Final residual = 6.984598893e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.652394405e-05, Final residual = 6.983983962e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.651720622e-05, Final residual = 6.983369355e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.651046898e-05, Final residual = 6.982755017e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.650373234e-05, Final residual = 6.982140575e-07, No Iterations 5
+DILUPBiCGStab:  Solving for T, Initial residual = 7.649699628e-05, Final residual = 6.981525988e-07, No Iterations 5
+RESULT theta lattice Pr 3 iterations 1500 residual 7.649699628e-05 dT_lattice 0.4278153207
+End
+Finalising parallel run
