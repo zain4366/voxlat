@@ -536,19 +536,25 @@ def build_mesh(phi: Callable[[np.ndarray], np.ndarray], *, n: int, layers: np.nd
     solid_v = solid_s = np.zeros((0, 8), int)
     on_plane = np.zeros(0)  # x of the flat wall for solid vertices on it, else nan
     if liner is not None:
-        # grid vertex number -> vertex number in ``both``: wall point where the fluid has one, else a new solid vertex
-        lookup = np.full(int(np.prod(nv)), -1)
-        lookup[used[surface]] = m + np.flatnonzero(surface)
+        # The metal gets one layer of cells along the lattice surface: without it, cells at the stair steps would have two faces on the
+        # same smooth surface. Solid vertices are the grid points in the metal, then one inner point per vertex of the lattice surface.
+        # ``lookup``: grid vertex number -> vertex number in ``both``
         sc_ = np.argwhere(~fluid)
         raw = sc_[:, None, :] + _CORNER[None]
         solid_s, vert = raw // wrap, raw % wrap
         sv_ = np.ravel_multi_index(np.moveaxis(vert, -1, 0), nv)
+        lookup = np.full(int(np.prod(nv)), -1)
+        lookup[used[lat]] = 0
         new = np.unique(sv_[lookup[sv_] < 0])
         lookup[new] = 2 * m + np.arange(len(new))
+        lookup[used[lat]] = 2 * m + len(new) + np.arange(len(lat))
         solid_v = lookup[sv_]
-        ijk = np.stack(np.unravel_index(new, nv), -1)
+        ijk = np.stack(np.unravel_index(np.concatenate([new, used[lat]]), nv), -1)
         on_plane = np.where(ijk[:, 0] == 0, 0.0, np.where(ijk[:, 0] == nv[0] - 1, height, np.nan))
         start_pos = base + ijk * step
+        into = -grad(wall_point[lat])
+        into[~np.isnan(on_plane[len(new):]), 0] = 0.0
+        start_pos[len(new):] = wall_point[lat] + 0.5 * step.min() * into / np.maximum(np.linalg.norm(into, axis=1, keepdims=True), 1e-12)
         start_pos[:, 0] = np.where(np.isnan(on_plane), start_pos[:, 0], on_plane)
         both = np.vstack([both, start_pos])
         # Laplace smoothing, vertices on a flat wall stay in its plane
@@ -562,9 +568,9 @@ def build_mesh(phi: Callable[[np.ndarray], np.ndarray], *, n: int, layers: np.nd
         lap = sp.diags(np.asarray(G.sum(axis=1)).ravel()) - G
         for k in range(3):
             rhs = np.bincount(e[:, 0], d[:, k], N_) - np.bincount(e[:, 1], d[:, k], N_)
-            go = np.arange(2 * m, N_)
+            go = np.arange(2 * m, 2 * m + len(new))
             if k == 0:
-                go = go[np.isnan(on_plane)]
+                go = go[np.isnan(on_plane[:len(new)])]
             stay = np.ones(N_, bool)
             stay[go] = False
             both[go, k] = cg(lap[go][:, go], rhs[go] - lap[go][:, stay] @ both[stay, k], x0=both[go, k], rtol=1e-6, maxiter=3000)[0]
@@ -577,6 +583,19 @@ def build_mesh(phi: Callable[[np.ndarray], np.ndarray], *, n: int, layers: np.nd
             plane[c_[at0, 1], c_[at0, 2]] = v_[at0][:, low]
             ps[c_[at0, 1], c_[at0, 2]] = s_[at0][:, low]
         plane, ps = plane.reshape(-1, 4), ps.reshape(-1, 4, 3)
+        # the layer in the metal and its foot on the plate
+        inner_of = np.full(m, -1)
+        inner_of[lat] = 2 * m + len(new) + np.arange(len(lat))
+        quad, quad_s = Q[kind_q == 0], QS[kind_q == 0]
+        solid_v = np.vstack([solid_v, np.concatenate([quad + m, inner_of[quad]], axis=1)])
+        solid_s = np.vstack([solid_s, np.concatenate([quad_s, quad_s], axis=1)])
+        ground_level = used < nv[1] * nv[2]
+        for i in range(4):
+            k = (i + 1) % 4
+            foot = ground_level[quad[:, i]] & ground_level[quad[:, k]]
+            va, vb, sa, sb = quad[foot, i], quad[foot, k], quad_s[foot, i], quad_s[foot, k]
+            plane = np.vstack([plane, np.stack([va + m, inner_of[va], inner_of[vb], vb + m], axis=1)])
+            ps = np.vstack([ps, np.stack([sa, sa, sb, sb], axis=1)])
         # in the repair they count as the top of a cell of the plate
         hexes = np.vstack([hexes, solid_v, np.concatenate([plane, plane], axis=1)])
         hex_shift = np.vstack([hex_shift * period, solid_s * period, np.concatenate([ps * period - [step[1], 0, 0], ps * period], axis=1)])

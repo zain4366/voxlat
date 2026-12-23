@@ -95,7 +95,7 @@ def test_metal_and_coolant_share_their_faces():
         face_area[name] = {q["name"]: h["area"][q["start"]:q["start"] + q["n"]] for q in p.patches}
     assert sum(p.geometry()["volume"].sum() for p in part.values()) == pytest.approx(g["volume"].sum() / 8)
     pairs = [q for q in part["fluid"].patches if q["type"] == "mappedWall"]
-    assert len(pairs) > 1 and {q["name"] for q in pairs} == {q["name"] for q in part["solid"].patches if q["type"] == "mappedWall"}
+    assert pairs and {q["name"] for q in pairs} == {q["name"] for q in part["solid"].patches if q["type"] == "mappedWall"}
     for q in pairs:
         offset = np.array([float(v) for v in q["entry"].split("offset (")[1].split(")")[0].split()])
         assert centre["fluid"][q["name"]] + offset == pytest.approx(centre["solid"][q["name"]], abs=1e-12)
