@@ -34,7 +34,7 @@
  "triangles": 150865,
  "a_sf": 3.0399500528971353,
  "dh": 0.7894866554510493,
- "max_non_orthogonality": null,
- "max_skewness": null,
+ "max_non_orthogonality": 62.32255625,
+ "max_skewness": 5.223359889,
  "results": []
 }

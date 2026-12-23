@@ -1,43 +1,171 @@
 === run/log.wmake
-/usr/include/x86_64-linux-gnu/bits/mathcalls.h:104:1: note: candidate: 'double log(double)'
-  104 | __MATHCALL_VEC (log,, (_Mdouble_ __x));
-      | ^~~~~~~~~~~~~~
-/usr/lib/openfoam/openfoam2512/src/OpenFOAM/lnInclude/scalarImpl.H:196:11: note: candidate: 'Foam::floatScalar Foam::log(floatScalar)'
-  196 | transFunc(log)
-      |           ^~~
-/usr/lib/openfoam/openfoam2512/src/OpenFOAM/lnInclude/floatScalar.H:93:15: note: in definition of macro 'transFunc'
-   93 | inline Scalar func(const Scalar s)                              \
-      |               ^~~~
-/usr/lib/openfoam/openfoam2512/src/OpenFOAM/lnInclude/scalarImpl.H:196:11: note: candidate: 'Foam::doubleScalar Foam::log(doubleScalar)'
-  196 | transFunc(log)
-      |           ^~~
-/usr/lib/openfoam/openfoam2512/src/OpenFOAM/lnInclude/doubleScalar.H:94:15: note: in definition of macro 'transFunc'
-   94 | inline Scalar func(const Scalar s)                              \
-      |               ^~~~
-/usr/lib/openfoam/openfoam2512/src/OpenFOAM/lnInclude/dimensionedScalar.H:80:19: note: candidate: 'Foam::dimensionedScalar Foam::log(const dimensionedScalar&)'
-   80 | dimensionedScalar log(const dimensionedScalar&);
-      |                   ^~~
-periodicTheta.C:25:57: error: call of overloaded 'exp(double)' is ambiguous
-   25 |     return Pr*yp*exp(-G) + (2.12*log(1 + yp) + beta)*exp(-1/max(G, 1e-12));
-      |                                                      ~~~^~~~~~~~~~~~~~~~~~
-/usr/include/x86_64-linux-gnu/bits/mathcalls.h:95:1: note: candidate: 'double exp(double)'
-   95 | __MATHCALL_VEC (exp,, (_Mdouble_ __x));
-      | ^~~~~~~~~~~~~~
-/usr/lib/openfoam/openfoam2512/src/OpenFOAM/lnInclude/scalarImpl.H:195:11: note: candidate: 'Foam::floatScalar Foam::exp(floatScalar)'
-  195 | transFunc(exp)
-      |           ^~~
-/usr/lib/openfoam/openfoam2512/src/OpenFOAM/lnInclude/floatScalar.H:93:15: note: in definition of macro 'transFunc'
-   93 | inline Scalar func(const Scalar s)                              \
-      |               ^~~~
-/usr/lib/openfoam/openfoam2512/src/OpenFOAM/lnInclude/scalarImpl.H:195:11: note: candidate: 'Foam::doubleScalar Foam::exp(doubleScalar)'
-  195 | transFunc(exp)
-      |           ^~~
-/usr/lib/openfoam/openfoam2512/src/OpenFOAM/lnInclude/doubleScalar.H:94:15: note: in definition of macro 'transFunc'
-   94 | inline Scalar func(const Scalar s)                              \
-      |               ^~~~
-/usr/lib/openfoam/openfoam2512/src/OpenFOAM/lnInclude/dimensionedScalar.H:79:19: note: candidate: 'Foam::dimensionedScalar Foam::exp(const dimensionedScalar&)'
-   79 | dimensionedScalar exp(const dimensionedScalar&);
-      |                   ^~~
-make: *** [/usr/lib/openfoam/openfoam2512/wmake/rules/General/transform:42: Make/linux64GccDPInt32Opt/periodicTheta.o] Error 1
-=== run/case/log.*
-tail: cannot open 'run/case/log.*' for reading: No such file or directory
+wmake cfd/periodicTheta
+Making dependencies: periodicTheta.C
+g++ -std=c++17 -m64 -pthread -DOPENFOAM=2512 -DWM_DP -DWM_LABEL_SIZE=32 -Wall -Wextra -Wold-style-cast -Wnon-virtual-dtor -Wno-unused-parameter -Wno-invalid-offsetof -Wno-attributes -Wno-unknown-pragmas -O3  -DNoRepository -ftemplate-depth-100  -I/usr/lib/openfoam/openfoam2512/src/finiteVolume/lnInclude -I/usr/lib/openfoam/openfoam2512/src/meshTools/lnInclude -iquote. -IlnInclude -I/usr/lib/openfoam/openfoam2512/src/OpenFOAM/lnInclude -I/usr/lib/openfoam/openfoam2512/src/OSspecific/POSIX/lnInclude   -fPIC -c periodicTheta.C -o Make/linux64GccDPInt32Opt/periodicTheta.o
+g++ -std=c++17 -m64 -pthread -DOPENFOAM=2512 -DWM_DP -DWM_LABEL_SIZE=32 -Wall -Wextra -Wold-style-cast -Wnon-virtual-dtor -Wno-unused-parameter -Wno-invalid-offsetof -Wno-attributes -Wno-unknown-pragmas -O3  -DNoRepository -ftemplate-depth-100  -I/usr/lib/openfoam/openfoam2512/src/finiteVolume/lnInclude -I/usr/lib/openfoam/openfoam2512/src/meshTools/lnInclude -iquote. -IlnInclude -I/usr/lib/openfoam/openfoam2512/src/OpenFOAM/lnInclude -I/usr/lib/openfoam/openfoam2512/src/OSspecific/POSIX/lnInclude   -fPIC -Xlinker --add-needed -Xlinker --no-as-needed  Make/linux64GccDPInt32Opt/periodicTheta.o -L/usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib \
+    -lfiniteVolume -lmeshTools -lOpenFOAM -ldl  \
+     -lm -o /root/OpenFOAM/user-v2512/platforms/linux64GccDPInt32Opt/bin/periodicTheta
+=== run/case/log.checkMesh
+                     hot      402      502  ok (non-closed singly connected)
+                    cold      402      500  ok (non-closed singly connected)
+                      ym      636      737  ok (non-closed singly connected)
+                      yp      640      745  ok (non-closed singly connected)
+                      zm      795      909  ok (non-closed singly connected)
+                      zp      755      874  ok (non-closed singly connected)
+                 lattice     3801     5396  ok (non-closed singly connected)
+                    ".*"     7431     8854      ok (closed singly connected)
+
+
+Checking faceZone topology for multiply connected surfaces...
+    No faceZones found.
+
+Checking basic cellZone addressing...
+    No cellZones found.
+
+Checking basic pointZone addressing...
+               PointZone  PointsBoundingBox
+            frozenPoints       0(1e+150 1e+150 1e+150) (-1e+150 -1e+150 -1e+150)
+
+Checking geometry...
+    Overall domain bounding box (-6.938893904e-18 -0.007059221007 -0.006247110225) (1 1.007079399 1.006409096)
+    Mesh has 3 geometric (non-empty/wedge) directions (1 1 1)
+    Mesh has 3 solution (non-empty) directions (1 1 1)
+    Boundary openness (6.279648427e-17 3.68498979e-17 1.219409295e-16) OK.
+    Max cell openness = 3.496705568e-16 OK.
+    Max aspect ratio = 15.57542609 OK.
+    Minimum face area = 3.948887894e-06. Maximum face area = 0.002949888918.  Face area magnitudes OK.
+    Min volume = 1.28470706e-07. Max volume = 0.0001437478982.  Total volume = 0.5952609304.  Cell volumes OK.
+    Mesh non-orthogonality Max: 62.32255625 average: 14.02037073
+    Non-orthogonality check OK.
+    Face pyramids OK.
+ ***Max skewness = 5.223359889, 10 highly skew faces detected which may impair the quality of the results
+  <<Writing 10 skew faces to set skewFaces
+    Coupled point location match (average 0) OK.
+
+Failed 1 mesh checks.
+
+End
+
+=== run/case/log.decompose
+    Number of faces shared with processor 1 = 272
+    Number of faces shared with processor 3 = 273
+    Number of processor patches = 3
+    Number of processor faces = 644
+    Number of boundary faces = 2032
+
+Processor 3
+    Number of cells = 6531
+    Number of points = 9367
+    Number of faces shared with processor 0 = 279
+    Number of faces shared with processor 1 = 172
+    Number of faces shared with processor 2 = 273
+    Number of processor patches = 3
+    Number of processor faces = 724
+    Number of boundary faces = 1840
+
+Number of processor faces = 1498
+Max number of cells = 6605 (0.5288992047% above average 6570.25)
+Max number of processor patches = 3 (0% above average 3)
+Max number of faces between processors = 847 (13.08411215% above average 749)
+
+Time = 0
+AMI: Creating AMI for source:ym and target:yp
+AMI: Patch source faces: 636
+AMI: Patch target faces: 640
+AMI: Patch source sum(weights) min:0 max:1.219928555 average:0.8555391602
+AMI: Patch target sum(weights) min:0 max:1.35878433 average:0.8434433464
+AMI: Creating AMI for source:zm and target:zp
+AMI: Patch source faces: 795
+AMI: Patch target faces: 755
+AMI: Patch source sum(weights) min:0 max:1.269915931 average:0.909969961
+AMI: Patch target sum(weights) min:0 max:1.294432892 average:0.8922609683
+
+Processor 0: field transfer
+Processor 1: field transfer
+Processor 2: field transfer
+Processor 3: field transfer
+
+End
+
+=== run/case/log.flow_10000
+Create mesh for time = 0
+
+
+SIMPLE: no convergence criteria found. Calculations will run for 600 steps.
+
+Reading field p
+
+Reading field U
+
+Reading/calculating face flux field phi
+
+AMI: Creating AMI for source:ym and target:yp
+AMI: Patch source faces: 636
+AMI: Patch target faces: 640
+AMI: distributed
+AMI: Patch source sum(weights) min:0 max:1.219928555 average:0.7982224549
+AMI: Patch target sum(weights) min:0 max:1.235203638 average:0.6855354701
+AMI: Creating AMI for source:zm and target:zp
+AMI: Patch source faces: 795
+AMI: Patch target faces: 755
+AMI: distributed
+AMI: Patch source sum(weights) min:0 max:1.245431854 average:0.8763340341
+AMI: Patch target sum(weights) min:0 max:1.294432892 average:0.7611838422
+Selecting incompressible transport model Newtonian
+Selecting turbulence model type RAS
+Selecting RAS turbulence model kOmegaSST
+Selecting patchDistMethod meshWave
+bounding k, min: 0 max: 0.02 average: 0.02
+bounding omega, min: 0 max: 4.6721 average: 4.6721
+No MRF models present
+
+Creating finite-volume options from "system/fvOptions"
+
+Selecting finite volume options type meanVelocityForce
+    Source: drive
+    State: active
+    - selecting all cells
+    - selected 26281 cell(s) with volume 0.5952609304
+    Initial pressure gradient = 0
+
+=== run/case/log.mesh
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+Detected 0 illegal faces (concave, zero area or negative cell pyramid volume)
+Extruding 4366 out of 4605 faces (94.80998914%). Removed extrusion at 0 faces.
+Added 11769 out of 13815 cells (85.19001086%).
+Edge intersection testing:
+    Number of edges             : 87282
+    Number of edges to retest   : 0
+    Number of intersected edges : 13822
+Mesh with layers : cells:26281  faces:87282  points:36213
+
+patch   faces        layers        overall thickness
+                 target   mesh     [m]       [%]
+-----   -----    -----    ----     ---       ---
+hot     402      3        2.18     0.0184    45.4    
+cold    402      3        2.17     0.018     44.8    
+lattice 3801     3        2.64     0.0224    80.7    
+
+Layer mesh : cells:26281  faces:87282  points:36213
+Cells per refinement level:
+    0	4386
+    1	21895
+Writing mesh to time constant
+Wrote mesh in = 0 s.
+Layers added in = 2.63 s.
+Checking final mesh ...
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-15                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.05        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+Finished meshing without any errors
+Finished meshing in = 4.92 s.
+End
+
