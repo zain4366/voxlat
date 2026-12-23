@@ -1,0 +1,359 @@
+SectorCase(w=0.7974670509424933, rho=0.4656124590413795, cell_size=0.001823920047997083, gap=0.002522663914234313, liner_thickness=0.0008, conductivity=320.0, pressure=7647126.245060982, temperature=212.32248089418343, mass_flux=2531.7071002067714, gas_coefficient=12194.019551553118, gas_temperature=3001.396125526082, cells=2, base=32, phase=0.3, iterations=300, average=100, yplus=1.0, fluid='Methane')
+repair 1 bad cells 1246 vertices 6706
+repair 2 bad cells 412 vertices 982
+repair 3 bad cells 324 vertices 1128
+repair 4 bad cells 299 vertices 1018
+repair 5 bad cells 241 vertices 794
+repair 6 bad cells 260 vertices 897
+repair 7 bad cells 207 vertices 708
+repair 8 bad cells 199 vertices 648
+repair 9 bad cells 151 vertices 506
+repair 10 bad cells 123 vertices 450
+repair 11 bad cells 89 vertices 340
+repair 12 bad cells 86 vertices 344
+repair 13 bad cells 67 vertices 240
+repair 14 bad cells 62 vertices 234
+repair 15 bad cells 67 vertices 256
+repair 16 bad cells 58 vertices 227
+repair 17 bad cells 44 vertices 150
+repair 18 bad cells 32 vertices 132
+repair 19 bad cells 30 vertices 142
+repair 20 bad cells 32 vertices 134
+repair 21 bad cells 28 vertices 112
+repair 22 bad cells 32 vertices 136
+repair 23 bad cells 26 vertices 110
+repair 24 bad cells 22 vertices 96
+repair 25 bad cells 18 vertices 94
+repair 26 bad cells 2 vertices 16
+repair 27 bad cells 0 vertices 0
+cells below target before and after the repair: 1246 0 invalid: 0
+{
+ "mesh": {
+  "n": 32,
+  "length": 2,
+  "layers": 22,
+  "layer_thickness": 0.040625,
+  "first_layer": 4.563276128666161e-05,
+  "core_cells": 32600,
+  "surface_quads": 17240,
+  "thin_layer_share": 0.14790697674418604,
+  "min_layer_scale": 0.13500103769610045,
+  "repaired_cells": 1246,
+  "repair_sweeps": 27,
+  "cells_below_target": 0,
+  "zones": {
+   "fluid": 411880,
+   "solid": 82986
+  },
+  "variant": [
+   0,
+   1.0
+  ],
+  "cells": 494866,
+  "volume": 3.6434315395382146,
+  "min_volume": 2.5043177640896056e-09,
+  "bad_pyramids": 0,
+  "max_non_orthogonality": 88.33025278027932,
+  "mean_non_orthogonality": 12.720169070095167,
+  "share_above_70": 0.0019186414106998739,
+  "max_skewness": 6.317943668483036,
+  "skew_faces": 2060,
+  "wall_area": {
+   "cold": 1.0250818724294826,
+   "gas_side": 2.0,
+   "lattice_end": 0.9749181275705172
+  }
+ },
+ "cells": {
+  "fluid": 411880,
+  "solid": 82986
+ },
+ "mass_flow": 0.006224937216632065,
+ "inlet_velocity": 17.454946560496175
+} 69 s
+Unable to find image 'opencfd/openfoam-dev:2512' locally
+2512: Pulling from opencfd/openfoam-dev
+da1de3abf8bd: Pulling fs layer
+a3629ac5b9f4: Pulling fs layer
+350bdd4c6443: Pulling fs layer
+b48bd076bb9c: Pulling fs layer
+f48c670c8a7a: Pulling fs layer
+b4a2ae79edc9: Pulling fs layer
+f48c670c8a7a: Download complete
+b48bd076bb9c: Download complete
+cdde5c8c3be0: Download complete
+a3629ac5b9f4: Download complete
+350bdd4c6443: Download complete
+a3629ac5b9f4: Pull complete
+da1de3abf8bd: Download complete
+b4a2ae79edc9: Download complete
+350bdd4c6443: Pull complete
+b4a2ae79edc9: Pull complete
+f48c670c8a7a: Pull complete
+b48bd076bb9c: Pull complete
+da1de3abf8bd: Pull complete
+Digest: sha256:780d7c1ce9d3d8c46a42ea8455a2652f165463d20f0d86195555359f9a2a042c
+Status: Downloaded newer image for opencfd/openfoam-dev:2512
+nu              5.91681e-05;
+endTime         200;
+nu              5.91682e-06;
+endTime         400;
+OpenFOAM stopped with an error
+=== extremes in precursor
+Time = 1
+time step continuity errors : sum local = 725.1522377, global = 11.6356064, cumulative = 11.6356064
+    max(mag(U)) = 60.89179512 in cell 40 at location (6.874435179e-05 0.0003122899838 0.002182378568) on processor 3
+Time = 2
+time step continuity errors : sum local = 335.207269, global = 7.147905123, cumulative = 18.78351152
+    max(mag(U)) = 182.093437 in cell 74 at location (6.874435179e-05 0.0003122899837 0.0003584585203) on processor 0
+Time = 3
+time step continuity errors : sum local = 359.9532799, global = 10.10882756, cumulative = 28.89233908
+    max(mag(U)) = 129.8644431 in cell 74 at location (6.874435179e-05 0.0003122899837 0.0003584585203) on processor 0
+Time = 4
+time step continuity errors : sum local = 576.6645437, global = -9.44519897, cumulative = 19.44714011
+    max(mag(U)) = 91.19614946 in cell 8293 at location (0.002473477187 0.001674401126 0.0007907801762) on processor 1
+Time = 5
+time step continuity errors : sum local = 582.8698918, global = -5.868128977, cumulative = 13.57901113
+    max(mag(U)) = 143.1281748 in cell 8293 at location (0.002473477187 0.001674401126 0.0007907801762) on processor 1
+Time = 6
+...
+Time = 25
+time step continuity errors : sum local = 55.09137093, global = -1.307348971, cumulative = 16.01965376
+    max(mag(U)) = 91.33369593 in cell 16303 at location (0.0002586622512 0.001451587195 0.0001854276536) on processor 0
+Time = 50
+time step continuity errors : sum local = 4.632511075, global = -0.1312471152, cumulative = 15.53236155
+    max(mag(U)) = 92.30110449 in cell 16343 at location (0.0003112960387 0.001461363849 0.0001992464522) on processor 0
+Time = 75
+time step continuity errors : sum local = 1.082533284, global = -0.032096828, cumulative = 15.01349711
+    max(mag(U)) = 92.25423751 in cell 16343 at location (0.0003112960387 0.001461363849 0.0001992464522) on processor 0
+Time = 100
+time step continuity errors : sum local = 0.4849010333, global = -0.01379614585, cumulative = 14.64174364
+    max(mag(U)) = 92.15714023 in cell 16343 at location (0.0003112960387 0.001461363849 0.0001992464522) on processor 0
+Time = 125
+time step continuity errors : sum local = 0.3706188435, global = -0.01273387655, cumulative = 14.30425527
+    max(mag(U)) = 92.20665422 in cell 20707 at location (0.0003082609384 0.00146650111 0.0002088413106) on processor 0
+Time = 150
+time step continuity errors : sum local = 0.2867776424, global = -0.01040522371, cumulative = 14.0215864
+    max(mag(U)) = 92.31689826 in cell 20707 at location (0.0003082609384 0.00146650111 0.0002088413106) on processor 0
+Time = 175
+time step continuity errors : sum local = 0.2100433415, global = -0.006504617015, cumulative = 13.81453766
+    max(mag(U)) = 92.38810884 in cell 20707 at location (0.0003082609384 0.00146650111 0.0002088413106) on processor 0
+Time = 200
+time step continuity errors : sum local = 0.1397280933, global = -0.005500151582, cumulative = 13.6645419
+    max(mag(U)) = 92.43542415 in cell 20707 at location (0.0003082609384 0.00146650111 0.0002088413106) on processor 0
+Time = 225
+time step continuity errors : sum local = 3.244200577, global = -0.2099343496, cumulative = 14.41751004
+    max(mag(U)) = 95.59089594 in cell 29450 at location (0.0003040677924 0.001473600235 0.0002220990161) on processor 0
+Time = 250
+time step continuity errors : sum local = 3.427509922, global = 0.03846333837, cumulative = 15.41886024
+    max(mag(U)) = 311.2205608 in cell 8255 at location (0.00246025441 0.0013200271 0.0006560043817) on processor 1
+Time = 275
+time step continuity errors : sum local = 558.8607491, global = 0.005997661381, cumulative = 15.28065854
+    max(mag(U)) = 14001.94487 in cell 8266 at location (0.002469880561 0.001388513215 0.0006934922809) on processor 1
+Time = 300
+time step continuity errors : sum local = 60542.90405, global = -44.63348877, cumulative = -1.750598686
+    max(mag(U)) = 1463920.781 in cell 8266 at location (0.002469880561 0.001388513215 0.0006934922809) on processor 1
+Time = 325
+time step continuity errors : sum local = 4001815.67, global = -713.770399, cumulative = 2033.112737
+    max(mag(U)) = 61274086.87 in cell 8266 at location (0.002469880561 0.001388513215 0.0006934922809) on processor 1
+Time = 350
+time step continuity errors : sum local = 2.687072625e+10, global = -50666257.65, cumulative = -64669091.63
+    max(mag(U)) = 1.37851963e+13 in cell 92276 at location (0.002407284772 0.001538515148 0.002081896757) on processor 2
+Time = 375
+time step continuity errors : sum local = 4.76418331e+21, global = 4.141885749e+19, cumulative = 4.141880159e+19
+    max(mag(U)) = 6.217806179e+24 in cell 94751 at location (1.317378724e-07 0.0005363796003 0.002428758038) on processor 3
+=== extremes in start
+grep: run/case/log.start: No such file or directory
+...
+=== run/case/log.checkMesh_fluid
+    Face vertices OK.
+    Number of regions: 1 (OK).
+
+Checking patch topology for multiply connected surfaces...
+    Patch               Faces    Points     Surface topology
+    wet                 16498    17120    ok (non-closed singly connected)  
+    cold                742      902      ok (non-closed singly connected)  
+    per_y_0             9258     9552     ok (non-closed singly connected)  
+    per_y_1             9258     9552     ok (non-closed singly connected)  
+    inlet               4861     5066     ok (non-closed singly connected)  
+    outlet              4861     5066     ok (non-closed singly connected)  
+    ".*"                45478    45448    ok (closed singly connected)      
+
+
+Checking faceZone topology for multiply connected surfaces...
+    No faceZones found.
+
+Checking basic cellZone addressing...
+    No cellZones found.
+
+Checking basic pointZone addressing...
+    No pointZones found.
+
+Checking geometry...
+    Overall domain bounding box (-7.569857389e-06 -0.0001254108092 -8.953940102e-05) (0.00252589243 0.00189436954 0.003753121824)
+    Mesh has 3 geometric (non-empty/wedge) directions (1 1 1)
+    Mesh has 3 solution (non-empty) directions (1 1 1)
+    Boundary openness (-1.702201837e-16 1.359390639e-16 1.68421029e-16) OK.
+ ***High aspect ratio cells found, Max aspect ratio: 37300.0295, number of cells 1408
+  <<Writing 1408 cells with high aspect ratio to set highAspectRatioCells
+    Minimum face area = 1.511414878e-13. Maximum face area = 7.135802688e-08.  Face area magnitudes OK.
+    Min volume = 1.519521415e-17. Max volume = 1.876267699e-12.  Total volume = 8.938943828e-09.  Cell volumes OK.
+    Mesh non-orthogonality Max: 88.32958881 average: 16.6129008
+   *Number of severely non-orthogonal (> 70 degrees) faces: 1326.
+    Non-orthogonality check OK.
+  <<Writing 1326 non-orthogonal faces to set nonOrthoFaces
+    Face pyramids OK.
+ ***Max skewness = 6.317943663, 2060 highly skew faces detected which may impair the quality of the results
+  <<Writing 2060 skew faces to set skewFaces
+    Coupled point location match (average 3.177856958e-15) OK.
+
+Failed 2 mesh checks.
+
+End
+
+=== run/case/log.checkMesh_solid
+    Upper triangular ordering OK.
+    Face vertices OK.
+    Number of regions: 1 (OK).
+
+Checking patch topology for multiply connected surfaces...
+    Patch               Faces    Points     Surface topology
+    wet                 16498    17120    ok (non-closed singly connected)  
+    gas_side            2304     2407     ok (non-closed singly connected)  
+    lattice_end         1546     1735     ok (non-closed singly connected)  
+    per_y_0             2390     2662     ok (non-closed singly connected)  
+    per_y_1             2390     2662     ok (non-closed singly connected)  
+    solid_end           2430     2748     ok (non-closed singly connected)  
+    ".*"                27558    27520    ok (closed singly connected)      
+
+
+Checking faceZone topology for multiply connected surfaces...
+    No faceZones found.
+
+Checking basic cellZone addressing...
+    No cellZones found.
+
+Checking basic pointZone addressing...
+    No pointZones found.
+
+Checking geometry...
+    Overall domain bounding box (-0.0008 -0.0001254108092 -0.000104522415) (0.002522663914 0.001913188677 0.003768146512)
+    Mesh has 3 geometric (non-empty/wedge) directions (1 1 1)
+    Mesh has 3 solution (non-empty) directions (1 1 1)
+    Boundary openness (-1.494148021e-16 -3.616869858e-16 -2.990150577e-16) OK.
+    Max cell openness = 4.77908005e-15 OK.
+    Max aspect ratio = 123.7045414 OK.
+    Minimum face area = 4.326111318e-11. Maximum face area = 8.576338209e-08.  Face area magnitudes OK.
+    Min volume = 8.801570843e-15. Max volume = 3.775606425e-12.  Total volume = 1.31679642e-08.  Cell volumes OK.
+    Mesh non-orthogonality Max: 88.18071041 average: 24.11883665
+   *Number of severely non-orthogonal (> 70 degrees) faces: 1526.
+    Non-orthogonality check OK.
+  <<Writing 1526 non-orthogonal faces to set nonOrthoFaces
+    Face pyramids OK.
+    Max skewness = 3.48169785 OK.
+    Coupled point location match (average 2.574868644e-15) OK.
+
+Mesh OK.
+
+End
+
+=== run/case/log.precursor
+[2] #1  Foam::sigFpe::sigHandler(int) in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so
+[2] #2  ? in /lib/x86_64-linux-gnu/libc.so.6
+[2] #3  Foam::scalarProduct<double, double>::type Foam::sumProd<double>(Foam::UList<double> const&, Foam::UList<double> const&) in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so
+[2] #4  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so
+[2] #5  Foam::PCG::scalarSolve(Foam::Field<double>&, Foam::Field<double> const&, unsigned char) const in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so
+[2] #6  Foam::GAMGSolver::solveCoarsestLevel(Foam::Field<double>&, Foam::Field<double> const&) const in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so
+[2] #7  Foam::GAMGSolver::Vcycle(Foam::PtrList<Foam::lduMatrix::smoother> const&, Foam::Field<double>&, Foam::Field<double> const&, Foam::Field<double>&, Foam::Field<double>&, Foam::Field<double>&, Foam::Field<double>&, Foam::Field<double>&, Foam::PtrList<Foam::Field<double> >&, Foam::PtrList<Foam::Field<double> >&, unsigned char) const in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so
+[2] #8  Foam::GAMGSolver::solve(Foam::Field<double>&, Foam::Field<double> const&, unsigned char) const in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so
+[2] #9  Foam::fvMatrix<double>::solveSegregated(Foam::dictionary const&) in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so
+[2] #10  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so
+[2] #11  Foam::fvMesh::solve(Foam::fvMatrix<double>&, Foam::dictionary const&) const in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so
+[2] #12  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/simpleFoam
+[2] #13  ? in /lib/x86_64-linux-gnu/libc.so.6
+[2] #14  __libc_start_main in /lib/x86_64-linux-gnu/libc.so.6
+[2] #15  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/simpleFoam
+[2] =============
+[a401310a647e:00258] *** Process received signal ***
+[a401310a647e:00258] Signal: Floating point exception (8)
+[a401310a647e:00258] Signal code:  (-6)
+[a401310a647e:00258] Failing at address: 0x102
+[a401310a647e:00258] [ 0] /lib/x86_64-linux-gnu/libc.so.6(+0x45330)[0x7f805a95b330]
+[a401310a647e:00258] [ 1] /lib/x86_64-linux-gnu/libc.so.6(pthread_kill+0x11c)[0x7f805a9b4b2c]
+[a401310a647e:00258] [ 2] /lib/x86_64-linux-gnu/libc.so.6(gsignal+0x1e)[0x7f805a95b27e]
+[a401310a647e:00258] [ 3] /lib/x86_64-linux-gnu/libc.so.6(+0x45330)[0x7f805a95b330]
+[a401310a647e:00258] [ 4] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so(_ZN4Foam7sumProdIdEENS_13scalarProductIT_S2_E4typeERKNS_5UListIS2_EES8_+0x45)[0x7f805b4c2245]
+[a401310a647e:00258] [ 5] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so(+0x4a3ce3)[0x7f805b367ce3]
+[a401310a647e:00258] [ 6] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so(_ZNK4Foam3PCG11scalarSolveERNS_5FieldIdEERKS2_h+0x43d)[0x7f805b36aced]
+[a401310a647e:00258] [ 7] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so(_ZNK4Foam10GAMGSolver18solveCoarsestLevelERNS_5FieldIdEERKS2_+0x238)[0x7f805b3848e8]
+[a401310a647e:00258] [ 8] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so(_ZNK4Foam10GAMGSolver6VcycleERKNS_7PtrListINS_9lduMatrix8smootherEEERNS_5FieldIdEERKS8_S9_S9_S9_S9_S9_RNS1_IS8_EESD_h+0x3ee)[0x7f805b3850ae]
+[a401310a647e:00258] [ 9] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so(_ZNK4Foam10GAMGSolver5solveERNS_5FieldIdEERKS2_h+0x43c)[0x7f805b3860fc]
+[a401310a647e:00258] [10] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so(_ZN4Foam8fvMatrixIdE15solveSegregatedERKNS_10dictionaryE+0x43f)[0x7f805d7819ff]
+[a401310a647e:00258] [11] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so(+0x541472)[0x7f805d2c1472]
+[a401310a647e:00258] [12] /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so(_ZNK4Foam6fvMesh5solveERNS_8fvMatrixIdEERKNS_10dictionaryE+0x2a)[0x7f805d2b003a]
+[a401310a647e:00258] [13] simpleFoam(+0x1b49c)[0x55b732dc049c]
+[a401310a647e:00258] [14] /lib/x86_64-linux-gnu/libc.so.6(+0x2a1ca)[0x7f805a9401ca]
+[a401310a647e:00258] [15] /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x8b)[0x7f805a94028b]
+[a401310a647e:00258] [16] simpleFoam(+0x1d025)[0x55b732dc2025]
+[a401310a647e:00258] *** End of error message ***
+--------------------------------------------------------------------------
+Primary job  terminated normally, but 1 process returned
+a non-zero exit code. Per user-direction, the job has been aborted.
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+mpirun noticed that process rank 2 with PID 0 on node a401310a647e exited on signal 8 (Floating point exception).
+--------------------------------------------------------------------------
+=== run/case/log.precursor_decompose
+    Number of faces shared with processor 2 = 1941
+    Number of faces shared with processor 2 = 44
+    Number of faces shared with processor 3 = 571
+    Number of faces shared with processor 3 = 22
+    Number of processor patches = 7
+    Number of processor faces = 5964
+    Number of boundary faces = 12104
+
+Processor 2
+    Number of cells = 102119
+    Number of points = 110140
+    Number of faces shared with processor 1 = 1941
+    Number of faces shared with processor 1 = 44
+    Number of faces shared with processor 3 = 3449
+    Number of faces shared with processor 3 = 22
+    Number of processor patches = 4
+    Number of processor faces = 5456
+    Number of boundary faces = 10504
+
+Processor 3
+    Number of cells = 103353
+    Number of points = 112323
+    Number of faces shared with processor 0 = 2093
+    Number of faces shared with processor 1 = 571
+    Number of faces shared with processor 1 = 22
+    Number of faces shared with processor 2 = 3449
+    Number of faces shared with processor 2 = 22
+    Number of processor patches = 5
+    Number of processor faces = 6157
+    Number of boundary faces = 11711
+
+Number of processor faces = 11528
+Max number of cells = 103988 (0.9886374672% above average 102970)
+Max number of processor patches = 7 (40% above average 5)
+Max number of faces between processors = 6157 (6.818181818% above average 5764)
+
+Time = 0
+
+Processor 0: field transfer
+Processor 1: field transfer
+Processor 2: field transfer
+Processor 3: field transfer
+
+End
+
+{
+ "per_cell": null,
+ "pressure_loss": null,
+ "cells": {
+  "fluid": 411880,
+  "solid": 82986
+ }
+}
