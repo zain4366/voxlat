@@ -1,0 +1,301 @@
+SectorCase(w=0.7974670509424935, rho=0.4656124590413795, cell_size=0.0018239200479970834, gap=0.002522663914234312, liner_thickness=0.0008, conductivity=320.0, pressure=7647126.245060982, temperature=212.32248089418337, mass_flux=2531.7071002067723, gas_coefficient=12194.019551553118, gas_temperature=3001.396125526082, cells=2, base=32, phase=0.45, iterations=300, average=100, fluid='Methane')
+repair 1 bad cells 1040 vertices 6128
+repair 2 bad cells 155 vertices 500
+repair 3 bad cells 75 vertices 392
+repair 4 bad cells 48 vertices 242
+repair 5 bad cells 26 vertices 156
+repair 6 bad cells 12 vertices 76
+repair 7 bad cells 10 vertices 56
+repair 8 bad cells 18 vertices 92
+repair 9 bad cells 10 vertices 50
+repair 10 bad cells 6 vertices 36
+repair 11 bad cells 8 vertices 48
+repair 12 bad cells 6 vertices 40
+repair 13 bad cells 6 vertices 0
+cells below target before and after the repair: 1040 6 invalid: 0
+{
+ "mesh": {
+  "n": 32,
+  "length": 2,
+  "layers": 22,
+  "layer_thickness": 0.040625,
+  "first_layer": 4.563276128666162e-05,
+  "core_cells": 32866,
+  "surface_quads": 17204,
+  "thin_layer_share": 0.17396877184805407,
+  "min_layer_scale": 0.1,
+  "repaired_cells": 1040,
+  "repair_sweeps": 13,
+  "cells_below_target": 6,
+  "zones": {
+   "fluid": 411354,
+   "solid": 82552
+  },
+  "variant": [
+   0,
+   1.0
+  ],
+  "cells": 493906,
+  "volume": 3.6434315395382124,
+  "min_volume": 1.8181770337237754e-09,
+  "bad_pyramids": 0,
+  "max_non_orthogonality": 85.34557057059966,
+  "mean_non_orthogonality": 12.663860790909217,
+  "share_above_70": 0.0008905876784253425,
+  "max_skewness": 7.449828031846618,
+  "skew_faces": 741,
+  "wall_area": {
+   "cold": 1.0656693580189827,
+   "gas_side": 2.0,
+   "lattice_end": 0.9343306419810175
+  }
+ },
+ "cells": {
+  "fluid": 411354,
+  "solid": 82552
+ },
+ "mass_flow": 0.006224937216632066,
+ "inlet_velocity": 17.63663064752789
+} 39 s
+Unable to find image 'opencfd/openfoam-dev:2512' locally
+2512: Pulling from opencfd/openfoam-dev
+da1de3abf8bd: Pulling fs layer
+a3629ac5b9f4: Pulling fs layer
+f48c670c8a7a: Pulling fs layer
+b4a2ae79edc9: Pulling fs layer
+b48bd076bb9c: Pulling fs layer
+350bdd4c6443: Pulling fs layer
+b48bd076bb9c: Download complete
+f48c670c8a7a: Download complete
+cdde5c8c3be0: Download complete
+350bdd4c6443: Download complete
+a3629ac5b9f4: Download complete
+da1de3abf8bd: Download complete
+b4a2ae79edc9: Download complete
+a3629ac5b9f4: Pull complete
+350bdd4c6443: Pull complete
+b48bd076bb9c: Pull complete
+b4a2ae79edc9: Pull complete
+f48c670c8a7a: Pull complete
+da1de3abf8bd: Pull complete
+Digest: sha256:780d7c1ce9d3d8c46a42ea8455a2652f165463d20f0d86195555359f9a2a042c
+Status: Downloaded newer image for opencfd/openfoam-dev:2512
+OpenFOAM stopped with an error
+=== run/case/log.checkMesh_fluid
+    Face vertices OK.
+    Number of regions: 1 (OK).
+
+Checking patch topology for multiply connected surfaces...
+    Patch               Faces    Points     Surface topology
+    wet                 16400    17022    ok (non-closed singly connected)  
+    cold                804      966      ok (non-closed singly connected)  
+    per_y_0             9132     9376     ok (non-closed singly connected)  
+    per_y_1             9132     9376     ok (non-closed singly connected)  
+    inlet               4690     4843     ok (non-closed singly connected)  
+    outlet              4690     4843     ok (non-closed singly connected)  
+    ".*"                44848    44816    ok (closed singly connected)      
+
+
+Checking faceZone topology for multiply connected surfaces...
+    No faceZones found.
+
+Checking basic cellZone addressing...
+    No cellZones found.
+
+Checking basic pointZone addressing...
+    No pointZones found.
+
+Checking geometry...
+    Overall domain bounding box (-1.560658155e-06 -5.432402604e-05 -5.29755523e-05) (0.002526549253 0.001999111758 0.003793427497)
+    Mesh has 3 geometric (non-empty/wedge) directions (1 1 1)
+    Mesh has 3 solution (non-empty) directions (1 1 1)
+    Boundary openness (-4.611052684e-16 -1.879925159e-16 -2.060536e-16) OK.
+ ***High aspect ratio cells found, Max aspect ratio: 23610.14858, number of cells 2275
+  <<Writing 2275 cells with high aspect ratio to set highAspectRatioCells
+    Minimum face area = 1.674330465e-13. Maximum face area = 1.026013634e-08.  Face area magnitudes OK.
+    Min volume = 1.103196295e-17. Max volume = 5.961508932e-13.  Total volume = 8.957789587e-09.  Cell volumes OK.
+    Mesh non-orthogonality Max: 84.86196083 average: 16.24209379
+   *Number of severely non-orthogonal (> 70 degrees) faces: 454.
+    Non-orthogonality check OK.
+  <<Writing 454 non-orthogonal faces to set nonOrthoFaces
+    Face pyramids OK.
+ ***Max skewness = 7.449828035, 743 highly skew faces detected which may impair the quality of the results
+  <<Writing 743 skew faces to set skewFaces
+    Coupled point location match (average 3.359943591e-15) OK.
+
+Failed 2 mesh checks.
+
+End
+
+=== run/case/log.checkMesh_solid
+    Upper triangular ordering OK.
+    Face vertices OK.
+    Number of regions: 1 (OK).
+
+Checking patch topology for multiply connected surfaces...
+    Patch               Faces    Points     Surface topology
+    wet                 16400    17022    ok (non-closed singly connected)  
+    gas_side            2304     2407     ok (non-closed singly connected)  
+    lattice_end         1500     1703     ok (non-closed singly connected)  
+    per_y_0             2432     2707     ok (non-closed singly connected)  
+    per_y_1             2432     2707     ok (non-closed singly connected)  
+    solid_end           2408     2720     ok (non-closed singly connected)  
+    ".*"                27476    27440    ok (closed singly connected)      
+
+
+Checking faceZone topology for multiply connected surfaces...
+    No faceZones found.
+
+Checking basic cellZone addressing...
+    No cellZones found.
+
+Checking basic pointZone addressing...
+    No pointZones found.
+
+Checking geometry...
+    Overall domain bounding box (-0.0008 -6.931602494e-05 -6.907635708e-05) (0.002522663914 0.002009298081 0.003819929737)
+    Mesh has 3 geometric (non-empty/wedge) directions (1 1 1)
+    Mesh has 3 solution (non-empty) directions (1 1 1)
+    Boundary openness (2.71061667e-16 1.251746176e-17 1.146516572e-17) OK.
+    Max cell openness = 2.9750189e-16 OK.
+    Max aspect ratio = 49.27368242 OK.
+    Minimum face area = 7.283476599e-11. Maximum face area = 1.636804997e-08.  Face area magnitudes OK.
+    Min volume = 7.90875748e-15. Max volume = 1.089217421e-12.  Total volume = 1.314911844e-08.  Cell volumes OK.
+    Mesh non-orthogonality Max: 86.16705064 average: 23.52852064
+   *Number of severely non-orthogonal (> 70 degrees) faces: 916.
+    Non-orthogonality check OK.
+  <<Writing 916 non-orthogonal faces to set nonOrthoFaces
+    Face pyramids OK.
+    Max skewness = 3.254759795 OK.
+    Coupled point location match (average 2.897457793e-15) OK.
+
+Mesh OK.
+
+End
+
+=== run/case/log.decompose
+    Number of faces shared with processor 0 = 2
+    Number of faces shared with processor 2 = 252
+    Number of faces shared with processor 3 = 532
+    Number of faces shared with processor 3 = 2
+    Number of processor patches = 5
+    Number of processor faces = 1573
+    Number of boundary faces = 7283
+
+Processor 2
+    Number of cells = 20829
+    Number of points = 25178
+    Number of faces shared with processor 0 = 527
+    Number of faces shared with processor 0 = 2
+    Number of faces shared with processor 1 = 252
+    Number of faces shared with processor 3 = 906
+    Number of faces shared with processor 3 = 12
+    Number of processor patches = 5
+    Number of processor faces = 1699
+    Number of boundary faces = 6691
+
+Processor 3
+    Number of cells = 20638
+    Number of points = 25005
+    Number of faces shared with processor 1 = 532
+    Number of faces shared with processor 1 = 2
+    Number of faces shared with processor 2 = 906
+    Number of faces shared with processor 2 = 12
+    Number of processor patches = 4
+    Number of processor faces = 1452
+    Number of boundary faces = 6918
+
+Number of processor faces = 3020
+Max number of cells = 20829 (0.9254772749% above average 20638)
+Max number of processor patches = 5 (11.11111111% above average 4.5)
+Max number of faces between processors = 1699 (12.51655629% above average 1510)
+
+Time = 0
+
+Processor 0: field transfer
+Processor 1: field transfer
+Processor 2: field transfer
+Processor 3: field transfer
+
+End
+
+=== run/case/log.flow
+[3] --> FOAM FATAL ERROR: (openfoam-2512)
+[3] Maximum number of iterations exceeded: 100 when starting from T0:212.342825 old T:507.6821504 new T:-179.4629072 f:-24793.33914 p:42777921.71 tol:0.0212342825
+[3] 
+[3] [2] 
+[2] 
+[2] --> FOAM FATAL ERROR: (openfoam-2512)
+[2] Maximum number of iterations exceeded: 100 when starting from T0:212.3527861 old T:216.0761028 new T:216.009714 f:-74395.79658 p:32102527.28 tol:0.02123527861
+[2] 
+[2]     From Foam::scalar Foam::species::thermo<Thermo, Type>::T(Foam::scalar, Foam::scalar, Foam::scalar, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar) const) const [with Thermo = Foam::hTabulatedThermo<Foam::icoTabulated<Foam::specie> >; Type = Foam::sensibleEnthalpy; Foam::scalar = double; Foam::species::thermo<Thermo, Type> = Foam::species::thermo<Foam::hTabulatedThermo<Foam::icoTabulated<Foam::specie> >, Foam::sensibleEnthalpy>]
+[2]     in file ./src/thermophysicalModels/specie/lnInclude/thermoI.H at line 76.
+[2] 
+FOAM parallel run aborting
+[2] 
+    From Foam::scalar Foam::species::thermo<Thermo, Type>::T(Foam::scalar, Foam::scalar, Foam::scalar, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar, Foam::scalar) const, Foam::scalar (Foam::species::thermo<Thermo, Type>::*)(Foam::scalar) const) const [with Thermo = Foam::hTabulatedThermo<Foam::icoTabulated<Foam::specie> >; Type = Foam::sensibleEnthalpy; Foam::scalar = double; Foam::species::thermo<Thermo, Type> = Foam::species::thermo<Foam::hTabulatedThermo<Foam::icoTabulated<Foam::specie> >, Foam::sensibleEnthalpy>]
+[3] [2] [stack trace]
+[2] =============
+    in file ./src/thermophysicalModels/specie/lnInclude/thermoI.H at line 76.[2] #1  
+[3] 
+FOAM parallel run aborting
+[3] 
+Foam::error::simpleExit(int, bool)[3] [stack trace]
+[3] =============
+[3] #1  Foam::error::simpleExit(int, bool)[1] 
+[1] 
+[1] --> FOAM FATAL ERROR: (openfoam-2512)
+[1] Maximum number of iterations exceeded: 100 when starting from T0:212.3527861 old T:217.6634073 new T:216.3521322 f:-52804.68933 p:33075192.72 tol:0.02123527861
+[1] #2  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so
+[2] #2  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so
+[0] # in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
+2  ?[3] #3  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
+[1] #3  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
+[2] #3  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
+[3] #4  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
+[1] #4  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
+[0] #3  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
+[2] #4  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so in 
+[1] #5  /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
+[3] #5   in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
+[0] #4  ?? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
+[2] #5  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/lib/libfluidThermophysicalModels.so
+[0] #5   in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionSimpleFoam
+[3] #6  ?? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionSimpleFoam
+[1] #6  ?? in /lib/x86_64-linux-gnu/libc.so.6
+[3] #7  __libc_start_main in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionSimpleFoam
+[2] #6  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionSimpleFoam
+ in [0] #6  ?/lib/x86_64-linux-gnu/libc.so.6
+[1] #7  __libc_start_main in /lib/x86_64-linux-gnu/libc.so.6
+[3] #8   in /lib/x86_64-linux-gnu/libc.so.6
+[2] #7  __libc_start_main in /lib/x86_64-linux-gnu/libc.so.6
+[1] #8  ? in /lib/x86_64-linux-gnu/libc.so.6
+[0] #7  __libc_start_main in /lib/x86_64-linux-gnu/libc.so.6
+[2] #8  ? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionSimpleFoam
+[3] =============
+[0ee2a54a77b6:00226] [[45171,0],0] ORTE_ERROR_LOG: Out of resource in file ../../../orte/util/show_help.c at line 507
+ in /lib/x86_64-linux-gnu/libc.so.6
+[0] #8  ?--------------------------------------------------------------------------
+MPI_ABORT was invoked on rank 1 in communicator MPI_COMM_WORLD
+with errorcode 1.
+
+NOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes.
+You may or may not see output from other processes, depending on
+exactly when Open MPI kills them.
+--------------------------------------------------------------------------
+ in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionSimpleFoam
+[1] =============
+? in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionSimpleFoam
+[0] =============
+ in /usr/lib/openfoam/openfoam2512/platforms/linux64GccDPInt32Opt/bin/chtMultiRegionSimpleFoam
+[2] =============
+[0ee2a54a77b6:00226] 2 more processes have sent help message help-mpi-api.txt / mpi-abort
+[0ee2a54a77b6:00226] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
+{
+ "per_cell": null,
+ "pressure_loss": null,
+ "cells": {
+  "fluid": 411354,
+  "solid": 82552
+ }
+}
