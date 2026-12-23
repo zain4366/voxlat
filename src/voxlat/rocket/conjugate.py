@@ -299,7 +299,7 @@ relaxationFactors { equations { h 0.95; } }""")
     field("solid", "T", "[0 0 0 1 0 0 0]", f"{th:.6g}", {
           "gas_side": f"type externalWallHeatFluxTemperature; mode coefficient; h uniform {case.gas_coefficient:.8g}; Ta constant {case.gas_temperature:.8g}; kappaMethod solidThermo; value uniform {th:.6g};",
           "wet.*": couple("solidThermo", th), "(lattice_end|solid_end)": "type zeroGradient;"})
-    field("solid", "p", "[1 -1 -2 0 0 0 0]", f"{P_REF:g}", {".*": f"type calculated; value uniform {P_REF:g};"})
+    field("solid", "p", "[1 -1 -2 0 0 0 0]", f"{P_REF:g}", {"(gas_side|wet.*|lattice_end|solid_end)": f"type calculated; value uniform {P_REF:g};"})
     put("run.sh", _RUN)
     return info
 
