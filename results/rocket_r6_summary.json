@@ -2,98 +2,98 @@
  "closure": "interim",
  "designs": {
   "uniform gyroid": {
-   "max_hot_wall_temperature": 710.5043534998829,
-   "pressure_drop": 2108413.657425736,
-   "outlet_temperature": 460.37381891223134,
-   "outlet_pressure": 5891586.342574264,
-   "heat_load": 618421.7037857526,
-   "mass": 2.054274372025658,
-   "life_cycles": 916.7039880115182,
+   "max_hot_wall_temperature": 710.367488727817,
+   "pressure_drop": 2107135.494644191,
+   "outlet_temperature": 460.28326217143126,
+   "outlet_pressure": 5892864.505355809,
+   "heat_load": 618191.4416160672,
+   "mass": 2.0543373890163674,
+   "life_cycles": 917.9117644581466,
    "max_grading": 1.1368683772161603e-16,
-   "energy_error": 5.395683566611353e-09,
+   "energy_error": 8.834738052243551e-09,
    "feasible": true,
    "constraints": {
-    "hot_wall": -0.05266086200015618,
+    "hot_wall": -0.052843348362910714,
     "cell_size": -0.49352433890566794,
     "grading": -0.9999999999999978,
-    "outlet_pressure": -0.17831726851485286,
-    "life": -8.167039880115182,
-    "outer_hoop": -0.73524797365568,
-    "liner_bending": -0.9333200501315119,
-    "lattice_stress": -0.6613204147708451
+    "outlet_pressure": -0.17857290107116186,
+    "life": -8.179117644581467,
+    "outer_hoop": -0.7352756366241049,
+    "liner_bending": -0.9333359159862511,
+    "lattice_stress": -0.6613423345560754
    }
   },
   "uniform diamond": {
-   "max_hot_wall_temperature": 657.4373214130427,
-   "pressure_drop": 1925038.30812315,
-   "outlet_temperature": 466.36125891931465,
-   "outlet_pressure": 6074961.69187685,
-   "heat_load": 626618.0707957543,
-   "mass": 2.054274372025658,
-   "life_cycles": 1502.0475233937495,
+   "max_hot_wall_temperature": 657.3045714858258,
+   "pressure_drop": 1923869.6023322335,
+   "outlet_temperature": 466.2679265818708,
+   "outlet_pressure": 6076130.397667767,
+   "heat_load": 626381.8444775989,
+   "mass": 2.0543373890163674,
+   "life_cycles": 1504.106471248665,
    "max_grading": 1.1368683772161603e-16,
-   "energy_error": 4.916283158351575e-09,
+   "energy_error": 4.5740357057511005e-09,
    "feasible": true,
    "constraints": {
-    "hot_wall": -0.1234169047826097,
+    "hot_wall": -0.12359390468556553,
     "cell_size": -0.4027417556213452,
     "grading": -0.9999999999999978,
-    "outlet_pressure": -0.21499233837537002,
-    "life": -14.020475233937496,
-    "outer_hoop": -0.7346431805851668,
-    "liner_bending": -0.9599024498917663,
-    "lattice_stress": -0.7809780182203545
+    "outlet_pressure": -0.21522607953355322,
+    "life": -14.04106471248665,
+    "outer_hoop": -0.7346714952141732,
+    "liner_bending": -0.959910123476316,
+    "lattice_stress": -0.7809887535743725
    }
   },
   "graded diamond": {
-   "max_hot_wall_temperature": 750.1595096679672,
-   "pressure_drop": 737019.186274007,
-   "outlet_temperature": 455.4198647450938,
-   "outlet_pressure": 7262980.813725993,
-   "heat_load": 608742.9995928333,
-   "mass": 2.268470737706707,
-   "life_cycles": 629.6975074268607,
-   "max_grading": 1.4749682325209307e-16,
-   "energy_error": 4.002785147783072e-08,
+   "max_hot_wall_temperature": 750.0007814823671,
+   "pressure_drop": 736632.8819323909,
+   "outlet_temperature": 455.3334328809123,
+   "outlet_pressure": 7263367.118067609,
+   "heat_load": 608521.3372737493,
+   "mass": 2.2685423409100633,
+   "life_cycles": 630.6108068519453,
+   "max_grading": 1.6481446556984651e-16,
+   "energy_error": 3.9418762920462314e-08,
    "feasible": false,
    "constraints": {
-    "hot_wall": 0.00021267955728965227,
-    "cell_size": -0.5022857064952391,
-    "grading": -0.999999999999997,
-    "outlet_pressure": -0.45259616274519865,
-    "life": -5.296975074268607,
-    "outer_hoop": -0.7311264181722343,
-    "liner_bending": -0.9186719660940215,
-    "lattice_stress": -0.7679732419270477
+    "hot_wall": 1.0419764895353012e-06,
+    "cell_size": -0.5022856619793965,
+    "grading": -0.9999999999999967,
+    "outlet_pressure": -0.4526734236135219,
+    "life": -5.306108068519453,
+    "outer_hoop": -0.7311552184136465,
+    "liner_bending": -0.9187009717252343,
+    "lattice_stress": -0.7679904166760203
    }
   }
  },
  "stations_check": {
   "81": {
-   "max_hot_wall_temperature": 750.155531873824,
-   "pressure_drop": 737158.6632911135,
-   "life_cycles": 629.7314720209265
+   "max_hot_wall_temperature": 749.9967499447596,
+   "pressure_drop": 736772.5429931981,
+   "life_cycles": 630.6451497068107
   },
   "161": {
-   "max_hot_wall_temperature": 750.1595096679672,
-   "pressure_drop": 737019.186274007,
-   "life_cycles": 629.6975074268607
+   "max_hot_wall_temperature": 750.0007814823671,
+   "pressure_drop": 736632.8819323909,
+   "life_cycles": 630.6108068519453
   },
   "321": {
-   "max_hot_wall_temperature": 750.1601772318052,
-   "pressure_drop": 736987.6785073197,
-   "life_cycles": 629.6914460562334
+   "max_hot_wall_temperature": 750.0013942616831,
+   "pressure_drop": 736601.3866648981,
+   "life_cycles": 630.6050573906933
   },
   "641": {
-   "max_hot_wall_temperature": 750.160241541539,
-   "pressure_drop": 736980.9678678149,
-   "life_cycles": 629.5102155903836
+   "max_hot_wall_temperature": 750.0015143723022,
+   "pressure_drop": 736594.7026429232,
+   "life_cycles": 630.4230451943566
   }
  },
  "seconds_per_evaluation": [
-  1.486794500000542,
-  0.45690550000290386,
-  0.4743631000019377
+  0.40168659599999046,
+  0.07535942900000236,
+  0.0701733630000092
  ],
  "record": {
   "params": {
@@ -194,13 +194,13 @@
   },
   "params_json": "{\"chamber\": {\"characteristic_length\": 1.0, \"contraction_ratio\": 8.0, \"convergence_half_angle\": 30.0, \"shoulder_radius_ratio\": 0.5}, \"coolant\": {\"flow_direction\": \"counterflow\", \"fluid\": \"Methane\", \"fuel_fraction\": 1.0, \"inlet_pressure\": 8000000.0, \"inlet_pressure_sweep\": [6000000.0, 8000000.0, 10000000.0], \"inlet_temperature\": 120.0, \"min_outlet_pressure\": 5000000.0}, \"design_bounds\": {\"blend_w\": {\"hi\": 1.0, \"lo\": 0.0}, \"cell_size\": {\"hi\": 0.003, \"lo\": 0.0015}, \"relative_density\": {\"hi\": 0.55, \"lo\": 0.25}}, \"engine\": {\"ambient_pressure\": 101325.0, \"chamber_pressure\": 2500000.0, \"cstar_efficiency\": 0.95, \"fuel\": \"CH4\", \"mixture_ratio\": 3.0, \"nozzle_efficiency\": 0.98, \"oxidizer\": \"LOX\", \"thrust_sea_level\": 5000.0}, \"jacket\": {\"gap\": {\"hi\": 0.004, \"lo\": 0.0015}, \"outer_wall_thickness\": 0.0015}, \"liner\": {\"assembly_temperature\": 293.15, \"conductivity\": 320.0, \"density\": 8900.0, \"lcf_coefficient\": 3.5286, \"lcf_exponent\": -0.26199, \"max_hot_wall_temperature\": 750.0, \"min_cycles\": 100.0, \"name\": \"CuCrZr (LPBF, solution annealed and aged)\", \"poisson_ratio\": 0.33, \"thermal_expansion\": 1.75e-05, \"thickness\": 0.0008, \"thickness_range\": {\"hi\": 0.001, \"lo\": 0.0007}, \"ultimate_strength_fit\": [0.0, -426310.0, 413450000.0], \"yield_strength_fit\": [-228.47, -139310.0, 292190000.0], \"youngs_modulus_fit\": [-192340.0, -21233000.0, 124910000000.0]}, \"manufacturing\": {\"max_density_change_per_cell\": 0.05, \"min_pore_size\": 0.0005, \"min_wall_thickness\": 0.00035}, \"nozzle\": {\"contour\": \"rao_parabolic\", \"exit_pressure\": 100000.0, \"length_fraction\": 0.8, \"throat_radius_downstream\": 0.382, \"throat_radius_upstream\": 1.5}}",
   "voxlat_version": "0.1.0",
-  "git_hash": "48840f64c786+dirty",
+  "git_hash": "aaac10e57abb+dirty",
   "resolution": null,
   "wall_time_s": null,
-  "timestamp_utc": "2026-12-23T07:57:53+00:00",
-  "python": "3.13.7",
-  "numpy": "2.5.4",
-  "platform": "Windows-11",
+  "timestamp_utc": "2026-12-23T15:22:39+00:00",
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
   "extra": {
    "script": "rocket_r6_jacket"
   }

@@ -1,72 +1,410 @@
-USER_HOME_DIR=/home/runner
-SectorCase(w=0.0, rho=0.398717749, cell_size=0.00150096030621, gap=0.0028072810250000003, liner_thickness=0.0008, conductivity=320.0, pressure=7758057.24193221, temperature=211.83784148993743, mass_flux=2009.8640262005554, gas_coefficient=12053.209168023597, gas_temperature=3000.8595411097726, cells=2, base=24, phase=0.0, iterations=300, average=100, fluid='Methane')
-repair 1 bad cells 516 vertices 926
-repair 2 bad cells 192 vertices 290
-repair 3 bad cells 182 vertices 958
-repair 4 bad cells 178 vertices 900
-repair 5 bad cells 172 vertices 826
-repair 6 bad cells 177 vertices 640
-repair 7 bad cells 166 vertices 524
-repair 8 bad cells 151 vertices 486
-repair 9 bad cells 135 vertices 421
-repair 10 bad cells 129 vertices 438
-repair 11 bad cells 112 vertices 352
-repair 12 bad cells 111 vertices 366
-repair 13 bad cells 106 vertices 342
-repair 14 bad cells 88 vertices 326
-repair 15 bad cells 88 vertices 313
-repair 16 bad cells 86 vertices 304
-repair 17 bad cells 75 vertices 258
-repair 18 bad cells 57 vertices 190
-repair 19 bad cells 75 vertices 240
-repair 20 bad cells 69 vertices 228
-repair 21 bad cells 57 vertices 157
-repair 22 bad cells 63 vertices 167
-repair 23 bad cells 68 vertices 199
-repair 24 bad cells 71 vertices 222
-repair 25 bad cells 64 vertices 191
-repair 26 bad cells 53 vertices 167
-repair 27 bad cells 64 vertices 212
-repair 28 bad cells 71 vertices 225
-repair 29 bad cells 59 vertices 148
-repair 30 bad cells 55 vertices 162
-repair 31 bad cells 69 vertices 219
-repair 32 bad cells 65 vertices 225
-repair 33 bad cells 63 vertices 152
-repair 34 bad cells 54 vertices 148
-repair 35 bad cells 62 vertices 219
-repair 36 bad cells 58 vertices 202
-repair 37 bad cells 52 vertices 135
-repair 38 bad cells 52 vertices 145
-repair 39 bad cells 45 vertices 142
-repair 40 bad cells 53 vertices 168
-repair 41 bad cells 56 vertices 125
-repair 42 bad cells 51 vertices 105
-repair 43 bad cells 52 vertices 128
-repair 44 bad cells 54 vertices 165
-repair 45 bad cells 50 vertices 148
-repair 46 bad cells 49 vertices 146
-repair 47 bad cells 56 vertices 184
-repair 48 bad cells 65 vertices 209
-repair 49 bad cells 50 vertices 119
-repair 50 bad cells 49 vertices 127
-repair 51 bad cells 49 vertices 143
-repair 52 bad cells 63 vertices 192
-repair 53 bad cells 54 vertices 155
-repair 54 bad cells 47 vertices 137
-repair 55 bad cells 56 vertices 165
-repair 56 bad cells 61 vertices 195
-repair 57 bad cells 50 vertices 119
-repair 58 bad cells 52 vertices 154
-repair 59 bad cells 53 vertices 173
-repair 60 bad cells 52 vertices 165
-cells below target before and after the repair: 516 53 invalid: 35
-Traceback (most recent call last):
-  File "/home/runner/work/voxlat/voxlat/scripts/rocket_r10_sector.py", line 44, in <module>
-    main()
-  File "/home/runner/work/voxlat/voxlat/scripts/rocket_r10_sector.py", line 39, in main
-    info = write_sector(case, a.target)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/voxlat/voxlat/src/voxlat/rocket/conjugate.py", line 166, in write_sector
-    raise RuntimeError(f"invalid cells: {quality}")
-RuntimeError: invalid cells: {'cells': 281112, 'volume': 4.80663080839035, 'min_volume': -1.1558894113196862e-06, 'bad_pyramids': 388, 'max_non_orthogonality': 178.11493176379065, 'mean_non_orthogonality': 12.161289036918735, 'share_above_70': 0.009025912442623997, 'max_skewness': 205.1562511981268, 'skew_faces': 696, 'wall_area': {'cold': 1.2405974660128711, 'gas_side': 1.9999999999999996, 'lattice_end': 0.75962783886161}}
+SectorCase(w=0.0, rho=0.398717749, cell_size=0.00150096030621, gap=0.0028072810250000003, liner_thickness=0.0008, conductivity=320.0, pressure=7758138.832310078, temperature=211.83174979080474, mass_flux=2009.5537741544595, gas_coefficient=12045.351656921086, gas_temperature=3001.396125526082, cells=2, base=24, phase=0.0, iterations=300, average=100, fluid='Methane')
+repair 1 bad cells 896 vertices 5498
+repair 2 bad cells 142 vertices 402
+repair 3 bad cells 124 vertices 490
+repair 4 bad cells 122 vertices 420
+repair 5 bad cells 136 vertices 498
+repair 6 bad cells 142 vertices 486
+repair 7 bad cells 128 vertices 430
+repair 8 bad cells 130 vertices 448
+repair 9 bad cells 128 vertices 426
+repair 10 bad cells 104 vertices 362
+repair 11 bad cells 86 vertices 308
+repair 12 bad cells 98 vertices 348
+repair 13 bad cells 72 vertices 260
+repair 14 bad cells 48 vertices 190
+repair 15 bad cells 66 vertices 224
+repair 16 bad cells 64 vertices 244
+repair 17 bad cells 60 vertices 220
+repair 18 bad cells 50 vertices 188
+repair 19 bad cells 60 vertices 240
+repair 20 bad cells 54 vertices 228
+repair 21 bad cells 62 vertices 232
+repair 22 bad cells 42 vertices 162
+repair 23 bad cells 44 vertices 186
+repair 24 bad cells 48 vertices 192
+repair 25 bad cells 52 vertices 198
+repair 26 bad cells 38 vertices 142
+repair 27 bad cells 48 vertices 190
+repair 28 bad cells 54 vertices 242
+repair 29 bad cells 30 vertices 160
+repair 30 bad cells 28 vertices 130
+repair 31 bad cells 40 vertices 174
+repair 32 bad cells 48 vertices 212
+repair 33 bad cells 48 vertices 184
+repair 34 bad cells 44 vertices 170
+repair 35 bad cells 54 vertices 220
+repair 36 bad cells 56 vertices 220
+repair 37 bad cells 50 vertices 212
+repair 38 bad cells 36 vertices 166
+repair 39 bad cells 56 vertices 214
+repair 40 bad cells 58 vertices 222
+repair 41 bad cells 42 vertices 154
+cells below target before and after the repair: 896 44 invalid: 18
+repair 1 bad cells 516 vertices 3258
+repair 2 bad cells 80 vertices 232
+repair 3 bad cells 72 vertices 290
+repair 4 bad cells 68 vertices 256
+repair 5 bad cells 86 vertices 320
+repair 6 bad cells 122 vertices 458
+repair 7 bad cells 96 vertices 388
+repair 8 bad cells 100 vertices 368
+repair 9 bad cells 80 vertices 302
+repair 10 bad cells 74 vertices 282
+repair 11 bad cells 86 vertices 332
+repair 12 bad cells 92 vertices 344
+repair 13 bad cells 72 vertices 310
+repair 14 bad cells 68 vertices 264
+repair 15 bad cells 58 vertices 230
+repair 16 bad cells 68 vertices 254
+repair 17 bad cells 46 vertices 184
+repair 18 bad cells 48 vertices 194
+repair 19 bad cells 46 vertices 186
+repair 20 bad cells 48 vertices 206
+repair 21 bad cells 46 vertices 184
+repair 22 bad cells 22 vertices 104
+repair 23 bad cells 22 vertices 102
+repair 24 bad cells 26 vertices 134
+repair 25 bad cells 18 vertices 90
+repair 26 bad cells 12 vertices 68
+repair 27 bad cells 24 vertices 104
+repair 28 bad cells 24 vertices 106
+repair 29 bad cells 26 vertices 104
+repair 30 bad cells 22 vertices 92
+repair 31 bad cells 18 vertices 86
+repair 32 bad cells 22 vertices 104
+repair 33 bad cells 26 vertices 116
+repair 34 bad cells 16 vertices 80
+repair 35 bad cells 12 vertices 64
+repair 36 bad cells 18 vertices 88
+repair 37 bad cells 18 vertices 76
+repair 38 bad cells 16 vertices 72
+cells below target before and after the repair: 516 22 invalid: 10
+repair 1 bad cells 698 vertices 4460
+repair 2 bad cells 116 vertices 348
+repair 3 bad cells 134 vertices 488
+repair 4 bad cells 124 vertices 452
+repair 5 bad cells 126 vertices 466
+repair 6 bad cells 170 vertices 526
+repair 7 bad cells 152 vertices 494
+repair 8 bad cells 148 vertices 510
+repair 9 bad cells 120 vertices 398
+repair 10 bad cells 132 vertices 434
+repair 11 bad cells 112 vertices 356
+repair 12 bad cells 118 vertices 394
+repair 13 bad cells 116 vertices 430
+repair 14 bad cells 100 vertices 344
+repair 15 bad cells 92 vertices 348
+repair 16 bad cells 102 vertices 374
+repair 17 bad cells 66 vertices 270
+repair 18 bad cells 58 vertices 236
+repair 19 bad cells 48 vertices 188
+repair 20 bad cells 60 vertices 232
+repair 21 bad cells 28 vertices 114
+repair 22 bad cells 28 vertices 110
+repair 23 bad cells 26 vertices 102
+repair 24 bad cells 32 vertices 110
+repair 25 bad cells 22 vertices 88
+repair 26 bad cells 24 vertices 98
+repair 27 bad cells 34 vertices 126
+repair 28 bad cells 44 vertices 160
+repair 29 bad cells 36 vertices 128
+repair 30 bad cells 28 vertices 108
+repair 31 bad cells 34 vertices 120
+repair 32 bad cells 40 vertices 138
+repair 33 bad cells 28 vertices 98
+repair 34 bad cells 26 vertices 92
+repair 35 bad cells 30 vertices 110
+repair 36 bad cells 36 vertices 132
+repair 37 bad cells 30 vertices 108
+cells below target before and after the repair: 698 32 invalid: 16
+repair 1 bad cells 756 vertices 4688
+repair 2 bad cells 126 vertices 370
+repair 3 bad cells 122 vertices 494
+repair 4 bad cells 114 vertices 430
+repair 5 bad cells 132 vertices 456
+repair 6 bad cells 138 vertices 476
+repair 7 bad cells 140 vertices 470
+repair 8 bad cells 132 vertices 440
+repair 9 bad cells 111 vertices 375
+repair 10 bad cells 107 vertices 344
+repair 11 bad cells 108 vertices 374
+repair 12 bad cells 113 vertices 369
+repair 13 bad cells 92 vertices 345
+repair 14 bad cells 90 vertices 333
+repair 15 bad cells 96 vertices 350
+repair 16 bad cells 101 vertices 366
+repair 17 bad cells 71 vertices 270
+repair 18 bad cells 81 vertices 288
+repair 19 bad cells 76 vertices 311
+repair 20 bad cells 75 vertices 289
+repair 21 bad cells 54 vertices 219
+repair 22 bad cells 39 vertices 163
+repair 23 bad cells 47 vertices 196
+repair 24 bad cells 44 vertices 194
+repair 25 bad cells 32 vertices 151
+repair 26 bad cells 24 vertices 122
+repair 27 bad cells 24 vertices 120
+repair 28 bad cells 25 vertices 121
+repair 29 bad cells 16 vertices 75
+repair 30 bad cells 13 vertices 73
+repair 31 bad cells 18 vertices 93
+repair 32 bad cells 22 vertices 111
+repair 33 bad cells 23 vertices 105
+repair 34 bad cells 19 vertices 80
+repair 35 bad cells 21 vertices 103
+repair 36 bad cells 31 vertices 131
+repair 37 bad cells 22 vertices 80
+repair 38 bad cells 15 vertices 54
+repair 39 bad cells 26 vertices 110
+repair 40 bad cells 23 vertices 108
+repair 41 bad cells 24 vertices 90
+repair 42 bad cells 23 vertices 88
+cells below target before and after the repair: 756 27 invalid: 10
+repair 1 bad cells 396 vertices 2532
+repair 2 bad cells 118 vertices 342
+repair 3 bad cells 100 vertices 396
+repair 4 bad cells 84 vertices 336
+repair 5 bad cells 94 vertices 350
+repair 6 bad cells 120 vertices 420
+repair 7 bad cells 96 vertices 344
+repair 8 bad cells 102 vertices 364
+repair 9 bad cells 76 vertices 284
+repair 10 bad cells 56 vertices 224
+repair 11 bad cells 58 vertices 242
+repair 12 bad cells 66 vertices 252
+repair 13 bad cells 32 vertices 144
+repair 14 bad cells 38 vertices 160
+repair 15 bad cells 42 vertices 172
+repair 16 bad cells 38 vertices 144
+repair 17 bad cells 24 vertices 90
+repair 18 bad cells 10 vertices 64
+repair 19 bad cells 10 vertices 56
+repair 20 bad cells 2 vertices 16
+repair 21 bad cells 0 vertices 0
+cells below target before and after the repair: 396 2 invalid: 0
+{
+ "mesh": {
+  "n": 26,
+  "length": 2,
+  "layers": 20,
+  "layer_thickness": 0.037500000000000006,
+  "first_layer": 7.263774097409503e-05,
+  "core_cells": 30856,
+  "surface_quads": 13060,
+  "thin_layer_share": 0.11264579496623696,
+  "min_layer_scale": 0.1255281179498841,
+  "repaired_cells": 396,
+  "repair_sweeps": 21,
+  "cells_below_target": 2,
+  "zones": {
+   "fluid": 292056,
+   "solid": 52006
+  },
+  "variant": [
+   2,
+   0.75
+  ],
+  "cells": 344062,
+  "volume": 4.80663080839035,
+  "min_volume": 9.727275627047392e-09,
+  "bad_pyramids": 0,
+  "max_non_orthogonality": 88.04604997096226,
+  "mean_non_orthogonality": 9.443273969455232,
+  "share_above_70": 0.0006272316864077517,
+  "max_skewness": 7.793859598278983,
+  "skew_faces": 326,
+  "wall_area": {
+   "cold": 1.251380537343146,
+   "gas_side": 2.0,
+   "lattice_end": 0.7486194626568541
+  }
+ },
+ "cells": {
+  "fluid": 292056,
+  "solid": 52006
+ },
+ "mass_flow": 0.005091351882061145,
+ "inlet_velocity": 13.31721138056324
+} 307 s
+Unable to find image 'opencfd/openfoam-dev:2512' locally
+2512: Pulling from opencfd/openfoam-dev
+da1de3abf8bd: Pulling fs layer
+b48bd076bb9c: Pulling fs layer
+f48c670c8a7a: Pulling fs layer
+a3629ac5b9f4: Pulling fs layer
+350bdd4c6443: Pulling fs layer
+b4a2ae79edc9: Pulling fs layer
+b48bd076bb9c: Download complete
+f48c670c8a7a: Download complete
+350bdd4c6443: Download complete
+a3629ac5b9f4: Download complete
+cdde5c8c3be0: Download complete
+da1de3abf8bd: Download complete
+b4a2ae79edc9: Download complete
+a3629ac5b9f4: Pull complete
+350bdd4c6443: Pull complete
+b48bd076bb9c: Pull complete
+f48c670c8a7a: Pull complete
+b4a2ae79edc9: Pull complete
+da1de3abf8bd: Pull complete
+Digest: sha256:780d7c1ce9d3d8c46a42ea8455a2652f165463d20f0d86195555359f9a2a042c
+Status: Downloaded newer image for opencfd/openfoam-dev:2512
+OpenFOAM stopped with an error
+=== run/case/log.checkMesh_fluid
+    Face vertices OK.
+    Number of regions: 1 (OK).
+
+Checking patch topology for multiply connected surfaces...
+    Patch               Faces    Points     Surface topology
+    wet                 12388    12883    ok (non-closed singly connected)  
+    cold                672      766      ok (non-closed singly connected)  
+    per_y_0             7060     7311     ok (non-closed singly connected)  
+    per_y_1             7060     7311     ok (non-closed singly connected)  
+    inlet               3735     3919     ok (non-closed singly connected)  
+    outlet              3735     3920     ok (non-closed singly connected)  
+    ".*"                34650    34628    ok (closed singly connected)      
+
+
+Checking faceZone topology for multiply connected surfaces...
+    No faceZones found.
+
+Checking basic cellZone addressing...
+    No cellZones found.
+
+Checking basic pointZone addressing...
+    No pointZones found.
+
+Checking geometry...
+    Overall domain bounding box (-2.031972175e-06 -6.25924159e-05 -0.0001136612568) (0.002812592348 0.001563552906 0.003062972547)
+    Mesh has 3 geometric (non-empty/wedge) directions (1 1 1)
+    Mesh has 3 solution (non-empty) directions (1 1 1)
+    Boundary openness (2.327934549e-18 -6.24108216e-16 1.512870784e-16) OK.
+ ***High aspect ratio cells found, Max aspect ratio: 16052.60657, number of cells 494
+  <<Writing 494 cells with high aspect ratio to set highAspectRatioCells
+    Minimum face area = 2.303297471e-13. Maximum face area = 2.02669312e-08.  Face area magnitudes OK.
+    Min volume = 3.289264101e-17. Max volume = 6.433092451e-13.  Total volume = 7.599157819e-09.  Cell volumes OK.
+    Mesh non-orthogonality Max: 83.11628659 average: 12.78105501
+   *Number of severely non-orthogonal (> 70 degrees) faces: 544.
+    Non-orthogonality check OK.
+  <<Writing 544 non-orthogonal faces to set nonOrthoFaces
+    Face pyramids OK.
+ ***Max skewness = 7.793859638, 326 highly skew faces detected which may impair the quality of the results
+  <<Writing 326 skew faces to set skewFaces
+    Coupled point location match (average 2.647153096e-15) OK.
+
+Failed 2 mesh checks.
+
+End
+
+=== run/case/log.checkMesh_solid
+    Face vertices OK.
+    Number of regions: 1 (OK).
+
+Checking patch topology for multiply connected surfaces...
+    Patch               Faces    Points     Surface topology
+    wet                 12388    12883    ok (non-closed singly connected)  
+    gas_side            1520     1605     ok (non-closed singly connected)  
+    lattice_end         840      989      ok (non-closed singly connected)  
+    per_y_0             1787     2023     ok (non-closed singly connected)  
+    per_y_1             1787     2023     ok (non-closed singly connected)  
+    solid_end           1840     2099     ok (non-closed singly connected)  
+    ".*"                20162    20140    ok (closed singly connected)      
+
+
+Checking faceZone topology for multiply connected surfaces...
+    No faceZones found.
+
+Checking basic cellZone addressing...
+    No cellZones found.
+
+Checking basic pointZone addressing...
+    No pointZones found.
+
+Checking geometry...
+    Overall domain bounding box (-0.0008 -7.770381928e-05 -0.0001348535864) (0.002807281025 0.001578664313 0.003078517517)
+    Mesh has 3 geometric (non-empty/wedge) directions (1 1 1)
+    Mesh has 3 solution (non-empty) directions (1 1 1)
+    Boundary openness (-4.995328938e-17 -4.192409807e-16 9.366462507e-17) OK.
+    Max cell openness = 2.254698478e-16 OK.
+    Max aspect ratio = 60.44306249 OK.
+    Minimum face area = 4.123488117e-11. Maximum face area = 2.087641815e-08.  Face area magnitudes OK.
+    Min volume = 5.80001372e-15. Max volume = 1.023620018e-12.  Total volume = 8.654398013e-09.  Cell volumes OK.
+    Mesh non-orthogonality Max: 88.04604997 average: 21.20782621
+   *Number of severely non-orthogonal (> 70 degrees) faces: 86.
+    Non-orthogonality check OK.
+  <<Writing 86 non-orthogonal faces to set nonOrthoFaces
+    Face pyramids OK.
+ ***Max skewness = 4.557046866, 4 highly skew faces detected which may impair the quality of the results
+  <<Writing 4 skew faces to set skewFaces
+    Coupled point location match (average 3.040912735e-15) OK.
+
+Failed 1 mesh checks.
+
+End
+
+=== run/case/log.decompose
+--> FOAM FATAL IO ERROR: (openfoam-2512)
+inconsistent patch and patchField types for
+    patch type cyclic and patchField type calculated
+
+file: 0/solid/p/boundaryField/.* at line 7.
+
+    From static Foam::tmp<Foam::fvPatchField<Type> > Foam::fvPatchField<Type>::New(const Foam::fvPatch&, const Foam::DimensionedField<Type, Foam::volMesh>&, const Foam::dictionary&) [with Type = double]
+    in file ./src/finiteVolume/lnInclude/fvPatchFieldNew.C at line 139.
+
+FOAM exiting
+
+    Number of faces shared with processor 0 = 7
+    Number of faces shared with processor 3 = 522
+    Number of faces shared with processor 3 = 1
+    Number of processor patches = 4
+    Number of processor faces = 1051
+    Number of boundary faces = 5105
+
+Processor 2
+    Number of cells = 12977
+    Number of points = 15918
+    Number of faces shared with processor 0 = 299
+    Number of faces shared with processor 3 = 520
+    Number of processor patches = 2
+    Number of processor faces = 819
+    Number of boundary faces = 4829
+
+Processor 3
+    Number of cells = 12937
+    Number of points = 16015
+    Number of faces shared with processor 1 = 522
+    Number of faces shared with processor 1 = 1
+    Number of faces shared with processor 2 = 520
+    Number of processor patches = 3
+    Number of processor faces = 1043
+    Number of boundary faces = 4813
+
+Number of processor faces = 1870
+Max number of cells = 13102 (0.7729877322% above average 13001.5)
+Max number of processor patches = 4 (33.33333333% above average 3)
+Max number of faces between processors = 1051 (12.40641711% above average 935)
+
+Time = 0
+
+
+--> FOAM FATAL IO ERROR: (openfoam-2512)
+inconsistent patch and patchField types for
+    patch type cyclic and patchField type calculated
+
+file: 0/solid/p/boundaryField/.* at line 7.
+
+    From static Foam::tmp<Foam::fvPatchField<Type> > Foam::fvPatchField<Type>::New(const Foam::fvPatch&, const Foam::DimensionedField<Type, Foam::volMesh>&, const Foam::dictionary&) [with Type = double]
+    in file ./src/finiteVolume/lnInclude/fvPatchFieldNew.C at line 139.
+
+FOAM exiting
+
+{
+ "per_cell": null,
+ "pressure_loss": null,
+ "cells": {
+  "fluid": 292056,
+  "solid": 52006
+ }
+}

@@ -1,15 +1,15 @@
 parameter,side,T_hot_wall_K,pressure_drop_Pa,outlet_temperature_K,life_cycles,feasible
-lattice Nu: x0.5 / x2,low,974.487,636320,424.204,99.2001,False
-lattice Nu: x0.5 / x2,high,582.63,803716,473.894,3232.59,True
-lattice friction: x0.7 / x1.4,low,749.518,519778,455.712,633.783,True
-lattice friction: x0.7 / x1.4,high,751.026,1.03613e+06,455.014,624.228,False
-gas-side h (Bartz): x0.8 / x1.2,low,643.063,569037,383.958,1724.77,True
-gas-side h (Bartz): x0.8 / x1.2,high,813.442,907123,518.074,370.692,False
-bare-wall h ratio: 0.5 / 1.5,low,792.864,719570,450.256,427.091,False
-bare-wall h ratio: 0.5 / 1.5,high,713.714,751950,459.733,887.469,True
-cross-gap mixing: 0.03 / 0.3,low,762.682,720932,449.42,559.272,False
-cross-gap mixing: 0.03 / 0.3,high,746.41,741799,457.183,652.602,True
-CuCrZr conductivity: 280 / 350,low,770.369,728548,452.922,512.642,False
-CuCrZr conductivity: 280 / 350,high,737.354,742380,456.985,720.257,True
-property exponents: none / R3,low,584.72,785947,466.791,5577.57,True
-property exponents: none / R3,high,750.16,737019,455.42,629.698,False
+lattice Nu: x0.5 / x2,low,974.31,636025,424.131,99.2914,False
+lattice Nu: x0.5 / x2,high,582.495,803261,473.797,3237.73,True
+lattice friction: x0.7 / x1.4,low,749.359,519509,455.626,634.703,True
+lattice friction: x0.7 / x1.4,high,750.867,1.03558e+06,454.928,625.132,False
+gas-side h (Bartz): x0.8 / x1.2,low,642.885,568729,383.876,1728,True
+gas-side h (Bartz): x0.8 / x1.2,high,813.294,906670,517.987,371.163,False
+bare-wall h ratio: 0.5 / 1.5,low,792.696,719201,450.173,427.722,False
+bare-wall h ratio: 0.5 / 1.5,high,713.564,751549,459.645,888.738,True
+cross-gap mixing: 0.03 / 0.3,low,762.519,720561,449.337,560.091,False
+cross-gap mixing: 0.03 / 0.3,high,746.254,741408,457.096,653.54,True
+CuCrZr conductivity: 280 / 350,low,770.205,728170,452.837,513.388,False
+CuCrZr conductivity: 280 / 350,high,737.199,741988,456.898,721.295,True
+property exponents: none / R3,low,584.602,785508,466.699,5589.23,True
+property exponents: none / R3,high,750.001,736633,455.333,630.611,False

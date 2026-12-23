@@ -1,0 +1,97 @@
+[
+ {
+  "name": "r5_w050_r40_n075_p16",
+  "variant": [
+   0,
+   1.0
+  ],
+  "cells": 97368,
+  "max_non_orthogonality": 81.09731418601017,
+  "sweeps": 3,
+  "layers": 14,
+  "volume": 0.459996,
+  "trapped": 0.0,
+  "lost_by_mesh": 0.0021578116787832613,
+  "seconds": 9
+ },
+ {
+  "name": "r5_w050_r40_n100_p16",
+  "variant": [
+   0,
+   1.0
+  ],
+  "cells": 125292,
+  "max_non_orthogonality": 84.07239226367147,
+  "sweeps": 10,
+  "layers": 14,
+  "volume": 0.599996,
+  "trapped": 0.0,
+  "lost_by_mesh": 0.0008707763913579081,
+  "seconds": 13
+ },
+ {
+  "name": "r5_w050_r40_n150_p16",
+  "variant": [
+   0,
+   1.0
+  ],
+  "cells": 190134,
+  "max_non_orthogonality": 81.1125058474679,
+  "sweeps": 5,
+  "layers": 14,
+  "volume": 0.910843,
+  "trapped": 0.0,
+  "lost_by_mesh": 0.0005511741687691529,
+  "seconds": 14
+ },
+ {
+  "name": "r5_w050_r40_n200_p16",
+  "variant": [
+   0,
+   1.0
+  ],
+  "cells": 244652,
+  "max_non_orthogonality": 84.30710202929001,
+  "sweeps": 11,
+  "layers": 14,
+  "volume": 1.199992,
+  "trapped": 0.0,
+  "lost_by_mesh": 0.0007201579918864054,
+  "seconds": 24
+ },
+ {
+  "name": "r5_w050_r40_n300_p16",
+  "variant": [
+   0,
+   1.0
+  ],
+  "cells": 364011,
+  "max_non_orthogonality": 84.30623426038335,
+  "sweeps": 11,
+  "layers": 14,
+  "volume": 1.799988,
+  "trapped": 0.0,
+  "lost_by_mesh": 0.0006672012104574909,
+  "seconds": 31
+ },
+ {
+  "name": "r5_w050_r40_n400_p16",
+  "variant": [
+   0,
+   1.0
+  ],
+  "cells": 483446,
+  "max_non_orthogonality": 84.30581010974093,
+  "sweeps": 11,
+  "layers": 14,
+  "volume": 2.399984,
+  "trapped": 0.0,
+  "lost_by_mesh": 0.0006384757814937858,
+  "seconds": 39
+ },
+ {
+  "name": "r5_w050_r40_n150_p04",
+  "error": "invalid cells in the mesh of r5_w050_r40_n150_p04, tried (base, layers, bad cells): [(36, 1.0, 3381), (36, 0.75, 427), (38, 1.0, 2899), (34, 1.0, 3048), (38, 0.75, 620), (40, 1.0, 3174), (40, 0.75, 533), (42, 1.0, 2464)]",
+  "seconds": 472
+ }
+]
