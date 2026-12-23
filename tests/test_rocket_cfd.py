@@ -181,7 +181,7 @@ def test_gap_table_and_fit(tmp_path):
     from voxlat.rocket.cfd import fit_gap, gap_table
     from voxlat.rocket.closures import GapCorrection
 
-    truth = GapCorrection(friction=(-0.2, 0.05, 0.3, 0.02), nusselt=(0.1, 0.0, -0.2, 0.0), wall_ratio=0.8, dispersion=0.06)
+    truth = GapCorrection(friction=(0.05, 0.3, -0.2, 0.02), nusselt=(0.0, -0.2, 0.1, 0.0), wall_ratio=0.8, dispersion=0.06)
     for w in (0.0, 1.0):
         for rho in (0.25, 0.4, 0.55):
             for n in (0.0, 0.75, 1.0, 2.0, 4.0):

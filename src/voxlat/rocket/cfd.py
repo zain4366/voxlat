@@ -442,9 +442,11 @@ def gap_table(folder: str | Path, pattern: str = "r5_*.json") -> Any:
 
 
 def fit_gap(table: Any) -> dict[str, Any]:
-    """Coefficients of ``GapCorrection`` with errors of: no correction, the b / N form, and a Gaussian process on its residuals.
+    """Coefficients of ``GapCorrection`` with errors of: no correction, that form, a Gaussian process on its residuals, and the
+    form 1 + (b0 + b1 w + b2 r + b3 ln Re) / N planned at first.
 
-    Fits use means over the cut phases, ``left_out`` leaves one geometry (w, rho) out."""
+    Fits use means over the cut phases, ``left_out`` leaves one geometry (w, rho) out. A correction that does not beat "none" there is
+    dropped (coefficients 0). Unsettled runs are excluded: force balance off by 5 % or drift of the flow rate above 15 %."""
     from scipy.optimize import least_squares
     from sklearn.gaussian_process import GaussianProcessRegressor
     from sklearn.gaussian_process.kernels import RBF, ConstantKernel, WhiteKernel
@@ -452,29 +454,35 @@ def fit_gap(table: Any) -> dict[str, Any]:
     from voxlat.rocket.closures import GapCorrection
 
     keys = ["w", "rho", "n", "re_nominal", "pr"]
+    bad = ~np.isfinite(table.f_ratio) | ((table.force_balance - 1).abs() > 0.05) | (table.f_drift.abs() > 0.15)
+    dropped = sorted({f"{c} Re {r:g}" for c, r in zip(table.case[bad], table.re_nominal[bad], strict=True)})
+    table = table[~bad]
     cols = ["re", "f_ratio", "Nu_ratio", "R_hot", "Nu_bulk", "dh", "nu", "u", "open_wall"]
     mean = table.groupby(keys)[cols].mean().reset_index()
     spread = table.groupby(keys)[["f_ratio", "Nu_ratio"]].std().mean()
     out: dict[str, Any] = {"n_range": [float(mean.n.min()), float(mean.n.max())], "re_range": [float(mean.re.min()), float(mean.re.max())],
-                           "phase_std": {k: float(v) for k, v in spread.items()}, "error": {}}
+                           "phase_std": {k: float(v) for k, v in spread.items()}, "unsettled": dropped, "error": {}}
     rms = lambda e: float(np.sqrt(np.mean(np.asarray(e) ** 2)))  # noqa: E731
     for key, col in (("friction", "f_ratio"), ("nusselt", "Nu_ratio")):
         q = mean if key == "nusselt" else mean.drop_duplicates(keys[:-1])
-        X = GapCorrection.features(q.re, q.rho, q.w)
-        A, y = X / q.n.to_numpy()[:, None], q[col].to_numpy() - 1
+        A, y = GapCorrection.features(q.n, q.rho, q.w), q[col].to_numpy() - 1
+        planned = np.column_stack([np.ones(len(q)), q.w, q.rho - 0.4, np.log(q.re / 1e4)]) / q.n.to_numpy()[:, None]
         b = np.linalg.lstsq(A, y, rcond=None)[0]
         geometry = np.array([f"{a}_{c}" for a, c in zip(q.w, q.rho, strict=True)])
         Z = np.column_stack([q.w, q.rho / 0.3, 1 / q.n, np.log(q.re) / 2.3])
-        left, gp = np.empty(len(q)), np.empty(len(q))
+        left, gp, first = np.empty(len(q)), np.empty(len(q)), np.empty(len(q))
         for g in np.unique(geometry):
             m = geometry == g
             c = np.linalg.lstsq(A[~m], y[~m], rcond=None)[0]
             left[m] = A[m] @ c
+            first[m] = planned[m] @ np.linalg.lstsq(planned[~m], y[~m], rcond=None)[0]
             res = y[~m] - A[~m] @ c
             model = GaussianProcessRegressor(ConstantKernel(res.var() + 1e-8) * RBF(np.ones(Z.shape[1])) + WhiteKernel(1e-4), normalize_y=False, random_state=0)
             gp[m] = left[m] + model.fit(Z[~m], res).predict(Z[m])
-        out[key] = b.tolist()
-        out["error"][key] = {"none": rms(y), "fit": rms(A @ b - y), "left_out": rms(left - y), "left_out_gp": rms(gp - y), "largest": float(np.abs(A @ b - y).max())}
+        kept = rms(left - y) < rms(y)
+        out[key] = b.tolist() if kept else [0.0] * 4
+        out["error"][key] = {"none": rms(y), "fit": rms(A @ b - y), "left_out": rms(left - y), "left_out_gp": rms(gp - y),
+                             "left_out_planned_form": rms(first - y), "largest": float(np.abs((A @ b if kept else 0) - y).max()), "kept": bool(kept)}
 
     # bare wall: superheat = 1 / (ratio h_bulk) + open share * gap / (3 (C U d_h + alpha)), all times U
     q = mean.dropna(subset=["R_hot"])

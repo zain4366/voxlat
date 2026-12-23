@@ -47,10 +47,10 @@ class SectorCase:
     phase: float = 0.0
     iterations: int = 3000
     average: int = 1000
-    yplus: float = 1.0  # target of the first cell centre
+    yplus: float = 5.0  # target of the first cell centre; at 1 the flow diverges on the strips
     correction: float = 0.33  # limit of the non-orthogonal correction in the coupled run
-    frozen: int = 0  # first iterations of the coupled run with the flow held (temperature only)
-    start_relaxation: tuple[float, float, float, float] = (0.05, 0.1, 0.3, 0.2)  # rho, p_rgh, U, h
+    frozen: int = 100  # first iterations of the coupled run with the flow held (temperature only)
+    start_relaxation: tuple[float, float, float, float] = (1.0, 0.3, 0.6, 0.5)  # rho, p_rgh, U, h; strong damping diverges
     fluid: str = "Methane"
 
     @property
@@ -171,7 +171,7 @@ last=$(foamListTimes -case precursor -latestTime | tail -n 1)
 bash take_field.sh precursor/$last/p 0/fluid/p_rgh $(cat precursor/density) PREF
 for f in U k omega nut; do bash take_field.sh precursor/$last/$f 0/fluid/$f; done
 decomposePar -allRegions -force > log.decompose 2>&1
-# first-order schemes and strong damping, then the real settings
+# temperature with the flow held, first-order schemes, then the real settings
 swap() { for f in controlDict fluid/fvSchemes fluid/fvSolution; do cp "$1/$f" "system/$f"; done; }
 mkdir -p final/fluid; for f in controlDict fluid/fvSchemes fluid/fvSolution; do cp "system/$f" "final/$f"; done
 : > log.start
@@ -253,7 +253,7 @@ mixture {{ specie {{ nMoles 1; molWeight 63.5; }} equationOfState {{ rho 8900; }
     put("constant/g", _foam("uniformDimensionedVectorField", "g", "dimensions [0 1 -2 0 0 0 0]; value (0 0 0);"))
     put("constant/fluid/g", _foam("uniformDimensionedVectorField", "g", "dimensions [0 1 -2 0 0 0 0]; value (0 0 0);"))
 
-    planes = {"p_first": 1.0, "p_last": case.cells - 1.0}
+    planes = {"p_first": 0.5, "p_last": case.cells - 0.5}  # cells between: cells - 1
     dictionary("system/controlDict", f"""
 application chtMultiRegionSimpleFoam; startFrom latestTime; startTime 0; stopAt endTime; endTime {case.iterations}; deltaT 1;
 writeControl timeStep; writeInterval {case.iterations}; purgeWrite 1; writeFormat binary; writePrecision 10; timeFormat general; runTimeModifiable false;
@@ -399,7 +399,7 @@ def read_sector(folder: str | Path) -> dict[str, Any]:
     out: dict[str, Any] = {k: info[k] for k in ("case", "cells", "mesh", "mass_flow", "inlet_velocity", "dh")}
 
     def series(name: str) -> np.ndarray | None:
-        files = sorted((root / "postProcessing" / name).rglob("*.dat"))
+        files = sorted(p for r in ("", "fluid", "solid") for p in (root / "postProcessing" / r / name).rglob("*.dat"))
         if not files:
             return None
         rows = [q.replace("(", " ").replace(")", " ").split() for q in files[-1].read_text(errors="replace").splitlines() if q.strip() and not q.startswith("#")]
@@ -419,7 +419,7 @@ def read_sector(folder: str | Path) -> dict[str, Any]:
     if first is not None and last is not None:
         k = first[:, 0] > first[-1, 0] - c["average"]
         dp = first[k, 1] - last[k, 1]
-        m = np.interp([L, (n - 1) * L], model["z"], model["pressure"])
+        m = np.interp([0.5 * L, (n - 0.5) * L], model["z"], model["pressure"])
         out["pressure_loss"] = {"cfd": float(dp.mean()), "std": float(dp.std()), "model": float(m[0] - m[1])}
     for name, key in (("hot_mean", "hot_wall_history"), ("out_temperature", "outlet_history"), ("out_flow", "outflow_history")):
         v = series(name)

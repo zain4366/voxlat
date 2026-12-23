@@ -2361,6 +2361,16 @@ factor of 6 at Re = 10⁴ (60 to 367 in air). Table 1 of Prusack et al. is incon
 Nu = Gnielinski packed bed with d_p = 6(1−φ)/a_sf (between Brambati and Prusack at Re 5,000–7,000).
 **Change to the plan**: the throat runs at pore Re ≈ 2–2.8×10⁵, so the CFD matrix must reach 3×10⁵, not 10⁵.
 
+**Results (2026-12-23, 117 strips and bulk cells)**, `models/rocket_gap_correction.json`, `results/rocket_r5_fit.json`, figures `rocket_r5_*`:
+- Heat transfer of the lattice in the gap equals the bulk closure within 6.5 % (rms, N = 0.75 to 4). No fitted correction does better on geometries left out, so none is used.
+- Friction: up to 2.5 times the bulk value (dense blend, N = 1); it depends on where the wall cuts the cell (standard deviation 17 %).
+  Diamond at density 0.40 and 0.55 stays 20 to 50 % above the periodic cell up to N = 4 (the bulk cell runs in a steady low-friction state).
+- Friction factor 1 + w (0.143 + 1.365 r) + (0.148 + 0.033 r) / N. Rms error in units of the bulk value: 28 % without correction, 25 % for the planned form
+  1 + b / N (geometry left out), 20 % for this one (left out). Relative to the strip values the planned form is no better than no correction (20 against 19 %).
+- Bare wall 0.83 times the lattice coefficient; transverse mixing constant 0.025 instead of the assumed 0.10: heat stays within about one cell of the hot wall.
+- Not solved: 5 strips of the blend w = 0.5 (diverge; other cut positions exist for the same N except where marked in the table), 7 replaced by shifted cuts,
+  4 results left out as unsettled (listed in the fit file).
+
 ## Task R6 — lattice jacket fast model  ✅ (interim closure)
 
 **Built**
@@ -2424,10 +2434,16 @@ The flow does not become steady: the mean velocity keeps oscillating (friction �
 last 2,000 averaged. `meanVelocityForce` was dropped (it corrects the gradient twice per iteration), the pressure gradient is fixed instead.
 **Early warning**: at Re 2.9×10⁵ the CFD gives f ≈ 1.1, twice the interim closure (0.55), so pressure drops of all lattice designs will rise.
 
-**Results of the 9 cells (2026-12-23)**: mesh of 40 cells per L against 56: friction within 6 %, Nu within 7.4 % (`results/rocket_r4_cells.csv`).
-Nu fits the planned form (rms 8 %, largest 21 %; leave one geometry out 14 %): Re^0.75 Pr^0.41, nearly independent of cell type and density.
-**Friction does not** (rms 29 %, largest 67 %): the blend w = 0.5 at density 0.55 has f of 3.3 to 4.1, about three times its neighbours (narrow necks).
-So no model file yet; stage `r4b` adds 16 cells between the first nine, then the density and type dependence gets a richer form.
+**Results (2026-12-23, 25 cells: 5 types x 5 densities)**, `models/rocket_turbulent_closure.json`, `results/rocket_r4_cells.csv`:
+- ln f = 0.604 - 0.236 w - 4.82 r - 5.78 ln(D / 0.69) + (-0.096 - 0.078 w) ln(Re / 1e4), r = rho - 0.4; error rms 17 %, one geometry left out 22 %, largest 45 %.
+- ln Nu = 4.932 + 0.073 w - 1.186 r - 1.069 ln(D / 0.69) + (0.760 - 0.052 w) ln(Re / 1e4) + 0.417 ln Pr; rms 6 %, left out 7 %, largest 20 %.
+- D is the diffusive conductance of the pores (1 / tortuosity, `scripts/rocket_r4_conductance.py`). Reason: the blend w = 0.5 has less friction than its
+  neighbours at density 0.25 and twice as much at 0.55, and D shows the same pattern. Without D the left-out error of f was 33 %. The form was
+  picked among eight by left-out error, so that error is slightly optimistic.
+- Mesh of 40 cells per L against 56: f within 6 %, Nu within 7.4 %. Creeping flow: K of gyroid and diamond within 15 % of Gajetti et al. 2025.
+- Limits: steady k-omega SST in a one-cell periodic box; the flow rate keeps fluctuating (5 to 24 %); one run above 30 % left out (w = 1, 0.55, Re 1e4).
+  No check against experiments on skeletal cells at these Reynolds numbers (none found); f is 0.6 to 5.4 times the interim closure (median 1.4).
+- Open item: property variation across the boundary layer still comes from the correlation of Task R3.
 
 ## Task R5 — finite-gap study  (running)
 

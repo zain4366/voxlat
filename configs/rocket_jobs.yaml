@@ -1,22 +1,17 @@
 # Heavy jobs of the rocket extension other than OpenFOAM: a push that changes this file starts the GitHub Actions workflow
 # rocket-jobs, one runner per entry (format: scripts/rocket_jobs.py). New or changed files in results/ and models/ and the log of
 # every job (results/rocket_jobs/<name>.log) are committed to the branch; STL files stay in the artifact stl-<name> of the run.
-revision: 13       # raise to repeat the list
+revision: 14       # raise to repeat the list
 jobs:
-  - name: r10_plain   # same as the stable start flow: correction 0.33
-    run: "bash cfd/run_sector.sh results/rocket_designs/interim_c2_gyroid_knee.json r10_plain --cells 2 --base 24 --iterations 300 --average 100 --yplus 5 "
-  - name: r10_uncorrected   # no non-orthogonal correction
-    run: "bash cfd/run_sector.sh results/rocket_designs/interim_c2_gyroid_knee.json r10_uncorrected --cells 2 --base 24 --iterations 300 --average 100 --yplus 5 --correction 0"
-  - name: r10_frozen   # temperature first
-    run: "bash cfd/run_sector.sh results/rocket_designs/interim_c2_gyroid_knee.json r10_frozen --cells 2 --base 24 --iterations 300 --average 100 --yplus 5 --frozen 100"
-  - name: r10_usual   # usual relaxation
-    run: "bash cfd/run_sector.sh results/rocket_designs/interim_c2_gyroid_knee.json r10_usual --cells 2 --base 24 --iterations 300 --average 100 --yplus 5 --frozen 100 --start-relaxation 1 0.3 0.6 0.5"
-  - name: r10_unheated   # flow alone
-    run: "bash cfd/run_sector.sh results/rocket_designs/interim_c2_gyroid_knee.json r10_unheated --cells 2 --base 24 --iterations 300 --average 100 --yplus 5 --unheated"
-after: []
-
-# Tasks R7 and R8, after the fits of R4 and R5:
-#  - name: "r8_{family}_{method}_s{seed}"
-#    run: "python scripts/rocket_r7_r8_optimize.py run --families {family} --methods {method} --seeds {seed} --jobs 4"
-#    over: {family: [graded, c1_channels, c2_gyroid, c3_density], method: [nsga2, sobol, qnehvi], seed: [0, 1, 2, 3, 4]}
-# after: ["python scripts/rocket_r7_r8_optimize.py report"]
+  - name: rocket_tests
+    run: python -m pytest -q tests/test_rocket_*.py
+  - name: rocket_r6            # with the closures of R4 and R5
+    run: python scripts/rocket_r6_jacket.py
+  - name: r10_long_gyroid
+    run: bash cfd/run_sector.sh results/rocket_designs/interim_c2_gyroid_knee.json r10_long_gyroid --cells 2 --base 24 --iterations 1500 --average 500
+  - name: r10_long_graded
+    run: bash cfd/run_sector.sh results/rocket_designs/interim_graded_knee.json r10_long_graded --cells 2 --base 32 --iterations 1500 --average 500 --phase 0.30
+  - name: "r8_{family}_{method}_s{seed}"      # Tasks R7 and R8
+    run: "python scripts/rocket_r7_r8_optimize.py run --families {family} --methods {method} --seeds {seed} --jobs 4"
+    over: {family: [graded, c1_channels, c2_gyroid, c3_density], method: [nsga2, sobol, qnehvi], seed: [0, 1, 2, 3, 4]}
+after: ["python scripts/rocket_r7_r8_optimize.py report"]

@@ -208,7 +208,8 @@ class TurbulentClosure:
 class GapCorrection:
     """Effect of a gap that is only N cells high (Task R5), relative to the bulk closures:
 
-    friction and Nusselt number of the lattice times 1 + b(Re, rho, w) / N, b = b0 + b1 w + b2 (rho - 0.4) + b3 ln(Re / 1e4);
+    friction and Nusselt number of the lattice times 1 + w (c0 + c1 r) + (c2 + c3 r) / N, r = rho - 0.4. The offset with w is there because
+    diamond strips stay 20 to 50 % above the periodic cell up to N = 4, which the planned form 1 + b / N cannot show (errors of all forms: results/rocket_r5_fit.json);
     heat transfer at the bare wall ``wall_ratio`` times the lattice value; transverse dispersion constant ``dispersion``.
     The defaults (no correction, wall like lattice, dispersion constant of packed beds) are assumptions."""
 
@@ -230,12 +231,12 @@ class GapCorrection:
         return cls(friction=tuple(d["friction"]), nusselt=tuple(d["nusselt"]), wall_ratio=d["wall_ratio"], dispersion=d["dispersion"])
 
     @staticmethod
-    def features(re: Any, rho: Any, w: Any) -> np.ndarray:
-        """Columns 1, w, rho - 0.4, ln(Re / 1e4)."""
-        re, rho, w = np.broadcast_arrays(*(np.asarray(v, dtype=float) for v in (re, rho, w)))
-        return np.stack([np.ones_like(re), w, rho - 0.4, np.log(re / 1e4)], axis=-1)
+    def features(n: Any, rho: Any, w: Any) -> np.ndarray:
+        """Columns w, w r, 1 / N, r / N."""
+        n, rho, w = np.broadcast_arrays(*(np.asarray(v, dtype=float) for v in (n, rho, w)))
+        return np.stack([w, w * (rho - 0.4), 1 / n, (rho - 0.4) / n], axis=-1)
 
     def factor(self, key: str, n: Any, re: Any, rho: Any, w: Any) -> np.ndarray:
-        """Multiplier of the bulk ``friction`` or ``nusselt``."""
-        b = self.features(re, rho, w) @ np.asarray(getattr(self, key), dtype=float)
-        return np.maximum(1 + b / np.maximum(np.asarray(n, dtype=float), self.n_min), 0.2)
+        """Multiplier of the bulk ``friction`` or ``nusselt`` (no dependence on ``re`` found between 3e3 and 3e4)."""
+        n = np.broadcast_arrays(np.maximum(np.asarray(n, dtype=float), self.n_min), np.asarray(re, dtype=float))[0]
+        return np.maximum(1 + self.features(n, rho, w) @ np.asarray(getattr(self, key), dtype=float), 0.2)

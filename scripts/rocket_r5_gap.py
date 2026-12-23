@@ -29,7 +29,7 @@ DATA = results_dir() / "rocket_cfd"
 
 def error_figure(t, gap, re_=1e4, pr=1.5):
     fig, ax = plt.subplots(2, 3, figsize=(9.6, 5.8), sharex=True, sharey="row", layout="constrained")
-    q = t[(t.re_nominal == re_) & (t.pr == pr)]
+    q = t[(t.re_nominal == re_) & (t.pr == pr) & np.isfinite(t.f_ratio) & (t.f_drift.abs() < 0.15)]
     x = np.geomspace(0.75, 4, 60)
     for j, w in enumerate(NAME):
         for i, (col, key) in enumerate((("f_ratio", "friction"), ("Nu_ratio", "nusselt"))):
@@ -56,7 +56,7 @@ def error_figure(t, gap, re_=1e4, pr=1.5):
 
     h = [Line2D([], [], color=RAMP[r], marker=MARK[r], lw=1.8, label=f"density {r:.2f}") for r in RAMP]
     fig.legend(handles=h, loc="outside lower center", ncols=3, frameon=False, fontsize=9)
-    fig.suptitle(f"Re = {re_:,.0f}, Pr = {pr:g}. Points: CFD, mean and range over the cut phases. Lines: fit 1 + b / N", fontsize=10, x=0.01, ha="left")
+    fig.suptitle(f"Re = {re_:,.0f}, Pr = {pr:g}. Points: CFD, mean and range over the cut phases. Lines: fit", fontsize=10, x=0.01, ha="left")
     fig.savefig(figures_dir() / "rocket_r5_error_vs_n.png", dpi=200)
     plt.close(fig)
 

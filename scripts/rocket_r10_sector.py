@@ -22,10 +22,10 @@ def main():
     for name, default in (("cells", 6), ("base", 32), ("iterations", 3000), ("average", 1000)):
         ap.add_argument(f"--{name}", type=int, default=default)
     ap.add_argument("--phase", type=float, default=0.0)
-    ap.add_argument("--yplus", type=float, default=1.0)
+    ap.add_argument("--yplus", type=float, default=5.0)
     ap.add_argument("--correction", type=float, default=0.33)
-    ap.add_argument("--frozen", type=int, default=0, help="first iterations of the coupled run that change only the temperature")
-    ap.add_argument("--start-relaxation", type=float, nargs=4, default=(0.05, 0.1, 0.3, 0.2), metavar=("RHO", "P", "U", "H"))
+    ap.add_argument("--frozen", type=int, default=100, help="first iterations of the coupled run that change only the temperature")
+    ap.add_argument("--start-relaxation", type=float, nargs=4, default=(1.0, 0.3, 0.6, 0.5), metavar=("RHO", "P", "U", "H"))
     ap.add_argument("--unheated", action="store_true", help="test of the flow alone")
     a = ap.parse_args()
     if a.command == "read":
