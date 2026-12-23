@@ -1,0 +1,42 @@
+{
+ "case": {
+  "name": "smoke_gyroid_040",
+  "w": 0.0,
+  "rho": 0.4,
+  "reynolds": [
+   1.0,
+   100.0,
+   10000.0
+  ],
+  "laminar_below": 500.0,
+  "prandtl": [
+   0.7,
+   1.5,
+   3.0
+  ],
+  "n_across": 0.0,
+  "phase": 0.0,
+  "base": 20,
+  "level": 1,
+  "layers": 3,
+  "iterations": 600,
+  "average": 200
+ },
+ "lost_fluid": 0.0,
+ "offset": [
+  0.0,
+  0.0,
+  0.125
+ ],
+ "seed": [
+  0.5125,
+  0.2625,
+  0.7375
+ ],
+ "triangles": 150865,
+ "a_sf": 3.0399500528971353,
+ "dh": 0.7894866554510493,
+ "max_non_orthogonality": null,
+ "max_skewness": null,
+ "results": []
+}

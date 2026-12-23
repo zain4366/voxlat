@@ -1,0 +1,43 @@
+=== run/log.wmake
+/usr/include/x86_64-linux-gnu/bits/mathcalls.h:104:1: note: candidate: 'double log(double)'
+  104 | __MATHCALL_VEC (log,, (_Mdouble_ __x));
+      | ^~~~~~~~~~~~~~
+/usr/lib/openfoam/openfoam2512/src/OpenFOAM/lnInclude/scalarImpl.H:196:11: note: candidate: 'Foam::floatScalar Foam::log(floatScalar)'
+  196 | transFunc(log)
+      |           ^~~
+/usr/lib/openfoam/openfoam2512/src/OpenFOAM/lnInclude/floatScalar.H:93:15: note: in definition of macro 'transFunc'
+   93 | inline Scalar func(const Scalar s)                              \
+      |               ^~~~
+/usr/lib/openfoam/openfoam2512/src/OpenFOAM/lnInclude/scalarImpl.H:196:11: note: candidate: 'Foam::doubleScalar Foam::log(doubleScalar)'
+  196 | transFunc(log)
+      |           ^~~
+/usr/lib/openfoam/openfoam2512/src/OpenFOAM/lnInclude/doubleScalar.H:94:15: note: in definition of macro 'transFunc'
+   94 | inline Scalar func(const Scalar s)                              \
+      |               ^~~~
+/usr/lib/openfoam/openfoam2512/src/OpenFOAM/lnInclude/dimensionedScalar.H:80:19: note: candidate: 'Foam::dimensionedScalar Foam::log(const dimensionedScalar&)'
+   80 | dimensionedScalar log(const dimensionedScalar&);
+      |                   ^~~
+periodicTheta.C:25:57: error: call of overloaded 'exp(double)' is ambiguous
+   25 |     return Pr*yp*exp(-G) + (2.12*log(1 + yp) + beta)*exp(-1/max(G, 1e-12));
+      |                                                      ~~~^~~~~~~~~~~~~~~~~~
+/usr/include/x86_64-linux-gnu/bits/mathcalls.h:95:1: note: candidate: 'double exp(double)'
+   95 | __MATHCALL_VEC (exp,, (_Mdouble_ __x));
+      | ^~~~~~~~~~~~~~
+/usr/lib/openfoam/openfoam2512/src/OpenFOAM/lnInclude/scalarImpl.H:195:11: note: candidate: 'Foam::floatScalar Foam::exp(floatScalar)'
+  195 | transFunc(exp)
+      |           ^~~
+/usr/lib/openfoam/openfoam2512/src/OpenFOAM/lnInclude/floatScalar.H:93:15: note: in definition of macro 'transFunc'
+   93 | inline Scalar func(const Scalar s)                              \
+      |               ^~~~
+/usr/lib/openfoam/openfoam2512/src/OpenFOAM/lnInclude/scalarImpl.H:195:11: note: candidate: 'Foam::doubleScalar Foam::exp(doubleScalar)'
+  195 | transFunc(exp)
+      |           ^~~
+/usr/lib/openfoam/openfoam2512/src/OpenFOAM/lnInclude/doubleScalar.H:94:15: note: in definition of macro 'transFunc'
+   94 | inline Scalar func(const Scalar s)                              \
+      |               ^~~~
+/usr/lib/openfoam/openfoam2512/src/OpenFOAM/lnInclude/dimensionedScalar.H:79:19: note: candidate: 'Foam::dimensionedScalar Foam::exp(const dimensionedScalar&)'
+   79 | dimensionedScalar exp(const dimensionedScalar&);
+      |                   ^~~
+make: *** [/usr/lib/openfoam/openfoam2512/wmake/rules/General/transform:42: Make/linux64GccDPInt32Opt/periodicTheta.o] Error 1
+=== run/case/log.*
+tail: cannot open 'run/case/log.*' for reading: No such file or directory
