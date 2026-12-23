@@ -367,14 +367,23 @@ def result_table(folder: str | Path, pattern: str = "r4_*.json") -> Any:
 def fit_closure(table: Any, re_min: float = 900.0) -> dict[str, Any]:
     """Least squares in logarithms for the form of ``TurbulentClosure`` (docstring of ``_power_law``), one row per case and Re for f.
 
-    ``error`` holds the rms and largest relative error of the fit and of leave-one-geometry-out predictions."""
+    ``error`` holds the rms and largest relative error of the fit and of leave-one-geometry-out predictions.
+    Runs whose flow rate still fluctuates by more than 30 % are left out (listed in ``unsettled``)."""
+    from voxlat.rocket.closures import pore_conductance
+
+    if "f_std" in table:
+        restless = table.f_std > 0.3
+        names = sorted({f"{c} Re {r:g}" for c, r in zip(table.case[restless], table.re_nominal[restless], strict=True)})
+        table = table[~restless]
+    else:
+        names = []
     t = table[(table.re >= re_min) & ~table.laminar]
     out: dict[str, Any] = {"re_range": [float(t.re.min()), float(t.re.max())], "pr_range": [float(t.pr.min()), float(t.pr.max())],
-                           "rho_range": [float(t.rho.min()), float(t.rho.max())], "error": {}}
+                           "rho_range": [float(t.rho.min()), float(t.rho.max())], "unsettled": names, "error": {}}
 
     def design(q: Any, heat: bool) -> np.ndarray:
         r, w, x = q.rho.to_numpy() - 0.4, q.w.to_numpy(), np.log(q.re.to_numpy() / 1e4)
-        cols = [np.ones(len(q)), w, r, w * r, x, w * x]
+        cols = [np.ones(len(q)), w, r, np.log(pore_conductance(q.rho.to_numpy(), w) / 0.69), x, w * x]
         return np.column_stack([*cols, np.log(q.pr.to_numpy())] if heat else cols)
 
     for key, col, heat in (("f", "f", False), ("Nu", "Nu", True)):

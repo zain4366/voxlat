@@ -47,7 +47,7 @@ def main():
     t = result_table(results_dir() / "rocket_cfd")
     t.to_csv(results_dir() / "rocket_r4_cells.csv", index=False)
     study = mesh_study(t)
-    main_set = t[t.base == 40]
+    main_set = t[(t.base == 40) & ~t.case.str.contains("check")]
 
     creep = main_set[main_set.re_nominal == 1].drop_duplicates("case")
     permeability = []

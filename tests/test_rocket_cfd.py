@@ -210,9 +210,14 @@ def test_gap_table_and_fit(tmp_path):
 def test_fit_recovers_the_closure_form():
     import pandas as pd
 
-    from voxlat.rocket.closures import TurbulentClosure
+    from voxlat.rocket.closures import CONDUCTANCE_FILE, TurbulentClosure, pore_conductance
+    from voxlat.utils.paths import models_dir
 
-    truth = {"f": {"c": [0.1, -0.2, 1.5, 0.3], "n": [-0.15, 0.05]}, "Nu": {"c": [4.5, 0.2, 0.8, -0.1], "n": [0.7, 0.02], "m": 0.4}}
+    if not (models_dir() / CONDUCTANCE_FILE).exists():
+        pytest.skip("run scripts/rocket_r4_conductance.py first")
+    assert pore_conductance(0.55, 0.5) < 0.95 * min(pore_conductance(0.55, 0.25), pore_conductance(0.55, 0.75))
+
+    truth = {"f": {"c": [0.1, -0.2, 1.5, -5.0], "n": [-0.15, 0.05]}, "Nu": {"c": [4.5, 0.2, 0.8, -1.1], "n": [0.7, 0.02], "m": 0.4}}
     law = TurbulentClosure(source="cfd", coefficients=truth)
     t = pd.DataFrame([{"case": f"{w}{r}", "w": w, "rho": r, "re": re, "re_nominal": re, "pr": pr, "laminar": False} for w in (0, 0.5, 1.0)
                       for r in (0.25, 0.4, 0.55) for re in (1e3, 1e4, 1e5) for pr in (0.7, 3.0)])

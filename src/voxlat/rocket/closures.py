@@ -9,7 +9,9 @@ factor f = (dp/dx) D_h / (rho U_b^2 / 2), Nu = h_sf D_h / k on the wetted surfac
              the decay follows the exponents -0.24 to -0.29 measured on sheet cells by Prusack et al. 2024, made slightly
              weaker because it is extrapolated beyond their Re 7,000. Nu is the packed-bed correlation of Gnielinski
              with d_p = 6 (1 - phi) / a_sf. Published TPMS correlations differ from it by factors 0.5 to 3 (``nu_spread``).
-  "cfd"      power laws fitted to our own cells, read from ``models/rocket_turbulent_closure.json``.
+  "cfd"      power laws fitted to our own cells, read from ``models/rocket_turbulent_closure.json``. Besides Re, rho and w they
+             use the diffusive conductance of the pores: the friction of the blend w = 0.5 departs from its neighbours (lower at
+             density 0.25, twice as high at 0.55), and so does this purely geometric number.
 """
 
 from __future__ import annotations
@@ -27,11 +29,12 @@ from voxlat.closures.empirical import CorrelationInfo, ValidityBox
 
 __all__ = [
     "CFD_MODEL_FILE", "GAP_MODEL_FILE", "LITERATURE_TURBULENT", "GapCorrection", "TurbulentClosure", "brambati2024_nusselt", "literature_table",
-    "bilinear", "prusack2024_friction", "prusack2024_nusselt", "surface_area",
+    "bilinear", "pore_conductance", "prusack2024_friction", "prusack2024_nusselt", "surface_area",
 ]
 
 CFD_MODEL_FILE = "rocket_turbulent_closure.json"
 GAP_MODEL_FILE = "rocket_gap_correction.json"
+CONDUCTANCE_FILE = "rocket_pore_conductance.json"
 RE_TRANSITION, FRICTION_DECAY = 1.0e3, 0.2
 
 # Prusack et al. 2024, Tables 4 and 5 (read from the page images). The table's porosities and D_h do not agree with
@@ -135,6 +138,19 @@ def surface_area(rho: Any, w: Any) -> np.ndarray:
     return bilinear(_area_table(), w, rho)
 
 
+@lru_cache(maxsize=1)
+def _conductance_table() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    from voxlat.utils.paths import models_dir
+
+    d = json.loads((models_dir() / CONDUCTANCE_FILE).read_text(encoding="utf-8"))  # scripts/rocket_r4_conductance.py
+    return np.array(d["w"]), np.array(d["rho"]), np.array(d["D"])
+
+
+def pore_conductance(rho: Any, w: Any) -> np.ndarray:
+    """Effective over free diffusivity of the pore space per porosity (1 / tortuosity), network cells."""
+    return bilinear(_conductance_table(), w, rho)
+
+
 @dataclass(frozen=True)
 class TurbulentClosure:
     """f(Re, rho, w) and Nu(Re, Pr, rho, w). The multipliers carry the uncertainty studies of Tasks R6 to R8."""
@@ -181,10 +197,10 @@ class TurbulentClosure:
         return self.nusselt_multiplier * nu_p / ratio
 
     def _power_law(self, key: str, re: np.ndarray, pr: np.ndarray | None, rho: np.ndarray, w: np.ndarray) -> np.ndarray:
-        """ln y = c0 + c1 w + c2 (rho - 0.4) + c3 w (rho - 0.4) + (n0 + n1 w) ln(Re / 1e4) [+ m ln Pr]"""
+        """ln y = c0 + c1 w + c2 (rho - 0.4) + c3 ln(D / 0.69) + (n0 + n1 w) ln(Re / 1e4) [+ m ln Pr], D = pore_conductance"""
         c = self.coefficients[key]  # type: ignore[index]
         r = rho - 0.4
-        y = c["c"][0] + c["c"][1] * w + c["c"][2] * r + c["c"][3] * w * r + (c["n"][0] + c["n"][1] * w) * np.log(re / 1e4)
+        y = c["c"][0] + c["c"][1] * w + c["c"][2] * r + c["c"][3] * np.log(pore_conductance(rho, w) / 0.69) + (c["n"][0] + c["n"][1] * w) * np.log(re / 1e4)
         return np.exp(y if pr is None else y + c["m"] * np.log(pr))
 
 
