@@ -1,0 +1,15 @@
+parameter,side,T_hot_wall_K,pressure_drop_Pa,outlet_temperature_K,life_cycles,feasible
+lattice Nu: x0.5 / x2,low,980.596,623914,424.181,96.6313,False
+lattice Nu: x0.5 / x2,high,585.912,784683,473.848,3112.18,True
+lattice friction: x0.7 / x1.4,low,754.004,502020,455.661,609.382,False
+lattice friction: x0.7 / x1.4,high,755.519,1.02182e+06,454.959,600.207,False
+gas-side h (Bartz): x0.8 / x1.2,low,648.057,558226,383.905,1643.32,True
+gas-side h (Bartz): x0.8 / x1.2,high,817.811,885010,518.028,357.625,False
+bare-wall h ratio: 0.5 / 1.5,low,797.629,703925,450.204,410.273,False
+bare-wall h ratio: 0.5 / 1.5,high,717.964,735020,459.681,853.861,True
+cross-gap mixing: 0.03 / 0.3,low,767.235,705150,449.397,537.718,False
+cross-gap mixing: 0.03 / 0.3,high,750.885,725298,457.122,627.461,False
+CuCrZr conductivity: 280 / 350,low,774.925,712555,452.871,493.14,False
+CuCrZr conductivity: 280 / 350,high,741.804,725827,456.932,692.282,True
+property exponents: none / R3,low,584.738,767462,466.821,5335.57,True
+property exponents: none / R3,high,754.652,720683,455.367,605.442,False

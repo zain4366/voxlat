@@ -1,0 +1,205 @@
+{
+ "closure": "interim",
+ "designs": {
+  "uniform gyroid": {
+   "max_hot_wall_temperature": 710.6888937150844,
+   "pressure_drop": 2064616.153239715,
+   "outlet_temperature": 460.4231146717751,
+   "outlet_pressure": 5935383.846760285,
+   "heat_load": 618407.9585178787,
+   "mass": 2.054274372025658,
+   "life_cycles": 914.8453785655425,
+   "max_grading": 1.1368683772161603e-16,
+   "energy_error": 4.3139839478456565e-09,
+   "feasible": true,
+   "constraints": {
+    "hot_wall": -0.052414808379887434,
+    "cell_size": -0.4985389494115524,
+    "grading": -0.9999999999999978,
+    "outlet_pressure": -0.18707676935205697,
+    "life": -8.148453785655425,
+    "outer_hoop": -0.7352256056201452,
+    "lattice_stress": -0.6615239303104504
+   }
+  },
+  "uniform diamond": {
+   "max_hot_wall_temperature": 657.5841969861879,
+   "pressure_drop": 1880916.8351280969,
+   "outlet_temperature": 466.40898837703475,
+   "outlet_pressure": 6119083.164871903,
+   "heat_load": 626604.7427828483,
+   "mass": 2.054274372025658,
+   "life_cycles": 1499.3043003548523,
+   "max_grading": 1.1368683772161603e-16,
+   "energy_error": 6.868917989955037e-09,
+   "feasible": true,
+   "constraints": {
+    "hot_wall": -0.12322107068508281,
+    "cell_size": -0.40865520358549035,
+    "grading": -0.9999999999999978,
+    "outlet_pressure": -0.2238166329743807,
+    "life": -13.993043003548523,
+    "outer_hoop": -0.7346203470583712,
+    "lattice_stress": -0.7810977032772778
+   }
+  },
+  "graded diamond": {
+   "max_hot_wall_temperature": 754.6517092299569,
+   "pressure_drop": 720683.3815800035,
+   "outlet_temperature": 455.3671248324495,
+   "outlet_pressure": 7279316.618419996,
+   "heat_load": 608636.4756924484,
+   "mass": 2.262236881416293,
+   "life_cycles": 605.4418576693257,
+   "max_grading": 1.4886936758367007e-16,
+   "energy_error": 4.0326230799081486e-08,
+   "feasible": false,
+   "constraints": {
+    "hot_wall": 0.006202278973275854,
+    "cell_size": -0.5072209596116697,
+    "grading": -0.999999999999997,
+    "outlet_pressure": -0.4558633236839993,
+    "life": -5.054418576693257,
+    "outer_hoop": -0.7311341683102196,
+    "lattice_stress": -0.7678071256613723
+   }
+  }
+ },
+ "stations_check": {
+  "81": {
+   "max_hot_wall_temperature": 754.6506364400784,
+   "pressure_drop": 720827.2640016787,
+   "life_cycles": 605.4585639246907
+  },
+  "161": {
+   "max_hot_wall_temperature": 754.6517092299569,
+   "pressure_drop": 720683.3815800035,
+   "life_cycles": 605.4418576693257
+  },
+  "321": {
+   "max_hot_wall_temperature": 754.6517283134558,
+   "pressure_drop": 720650.5938864378,
+   "life_cycles": 605.439575311266
+  },
+  "641": {
+   "max_hot_wall_temperature": 754.6516848119572,
+   "pressure_drop": 720643.387249684,
+   "life_cycles": 605.4394290553033
+  }
+ },
+ "seconds_per_evaluation": [
+  1.145536500000162,
+  0.4318331000104081,
+  0.32889970000542235
+ ],
+ "record": {
+  "params": {
+   "engine": {
+    "oxidizer": "LOX",
+    "fuel": "CH4",
+    "thrust_sea_level": 5000.0,
+    "chamber_pressure": 2500000.0,
+    "mixture_ratio": 3.0,
+    "cstar_efficiency": 0.95,
+    "nozzle_efficiency": 0.98,
+    "ambient_pressure": 101325.0
+   },
+   "chamber": {
+    "characteristic_length": 1.0,
+    "contraction_ratio": 8.0,
+    "convergence_half_angle": 30.0,
+    "shoulder_radius_ratio": 0.5
+   },
+   "nozzle": {
+    "contour": "rao_parabolic",
+    "exit_pressure": 100000.0,
+    "length_fraction": 0.8,
+    "throat_radius_upstream": 1.5,
+    "throat_radius_downstream": 0.382
+   },
+   "coolant": {
+    "fluid": "Methane",
+    "flow_direction": "counterflow",
+    "fuel_fraction": 1.0,
+    "inlet_temperature": 120.0,
+    "inlet_pressure": 8000000.0,
+    "inlet_pressure_sweep": [
+     6000000.0,
+     8000000.0,
+     10000000.0
+    ],
+    "min_outlet_pressure": 5000000.0
+   },
+   "liner": {
+    "name": "CuCrZr (LPBF, solution annealed and aged)",
+    "thickness": 0.0008,
+    "thickness_range": {
+     "lo": 0.0007,
+     "hi": 0.001
+    },
+    "conductivity": 320.0,
+    "density": 8900.0,
+    "poisson_ratio": 0.33,
+    "thermal_expansion": 1.75e-05,
+    "assembly_temperature": 293.15,
+    "min_cycles": 100.0,
+    "max_hot_wall_temperature": 750.0,
+    "youngs_modulus_fit": [
+     -192340.0,
+     -21233000.0,
+     124910000000.0
+    ],
+    "yield_strength_fit": [
+     -228.47,
+     -139310.0,
+     292190000.0
+    ],
+    "ultimate_strength_fit": [
+     0.0,
+     -426310.0,
+     413450000.0
+    ],
+    "lcf_coefficient": 3.5286,
+    "lcf_exponent": -0.26199
+   },
+   "jacket": {
+    "gap": {
+     "lo": 0.0015,
+     "hi": 0.004
+    },
+    "outer_wall_thickness": 0.0015
+   },
+   "design_bounds": {
+    "relative_density": {
+     "lo": 0.25,
+     "hi": 0.55
+    },
+    "blend_w": {
+     "lo": 0.0,
+     "hi": 1.0
+    },
+    "cell_size": {
+     "lo": 0.0015,
+     "hi": 0.003
+    }
+   },
+   "manufacturing": {
+    "min_wall_thickness": 0.00035,
+    "min_pore_size": 0.0005,
+    "max_density_change_per_cell": 0.05
+   }
+  },
+  "params_json": "{\"chamber\": {\"characteristic_length\": 1.0, \"contraction_ratio\": 8.0, \"convergence_half_angle\": 30.0, \"shoulder_radius_ratio\": 0.5}, \"coolant\": {\"flow_direction\": \"counterflow\", \"fluid\": \"Methane\", \"fuel_fraction\": 1.0, \"inlet_pressure\": 8000000.0, \"inlet_pressure_sweep\": [6000000.0, 8000000.0, 10000000.0], \"inlet_temperature\": 120.0, \"min_outlet_pressure\": 5000000.0}, \"design_bounds\": {\"blend_w\": {\"hi\": 1.0, \"lo\": 0.0}, \"cell_size\": {\"hi\": 0.003, \"lo\": 0.0015}, \"relative_density\": {\"hi\": 0.55, \"lo\": 0.25}}, \"engine\": {\"ambient_pressure\": 101325.0, \"chamber_pressure\": 2500000.0, \"cstar_efficiency\": 0.95, \"fuel\": \"CH4\", \"mixture_ratio\": 3.0, \"nozzle_efficiency\": 0.98, \"oxidizer\": \"LOX\", \"thrust_sea_level\": 5000.0}, \"jacket\": {\"gap\": {\"hi\": 0.004, \"lo\": 0.0015}, \"outer_wall_thickness\": 0.0015}, \"liner\": {\"assembly_temperature\": 293.15, \"conductivity\": 320.0, \"density\": 8900.0, \"lcf_coefficient\": 3.5286, \"lcf_exponent\": -0.26199, \"max_hot_wall_temperature\": 750.0, \"min_cycles\": 100.0, \"name\": \"CuCrZr (LPBF, solution annealed and aged)\", \"poisson_ratio\": 0.33, \"thermal_expansion\": 1.75e-05, \"thickness\": 0.0008, \"thickness_range\": {\"hi\": 0.001, \"lo\": 0.0007}, \"ultimate_strength_fit\": [0.0, -426310.0, 413450000.0], \"yield_strength_fit\": [-228.47, -139310.0, 292190000.0], \"youngs_modulus_fit\": [-192340.0, -21233000.0, 124910000000.0]}, \"manufacturing\": {\"max_density_change_per_cell\": 0.05, \"min_pore_size\": 0.0005, \"min_wall_thickness\": 0.00035}, \"nozzle\": {\"contour\": \"rao_parabolic\", \"exit_pressure\": 100000.0, \"length_fraction\": 0.8, \"throat_radius_downstream\": 0.382, \"throat_radius_upstream\": 1.5}}",
+  "voxlat_version": "0.1.0",
+  "git_hash": "f3edf97cfcab+dirty",
+  "resolution": null,
+  "wall_time_s": null,
+  "timestamp_utc": "2026-12-23T07:40:44+00:00",
+  "python": "3.13.7",
+  "numpy": "2.5.4",
+  "platform": "Windows-11",
+  "extra": {
+   "script": "rocket_r6_jacket"
+  }
+ }
+}

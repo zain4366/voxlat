@@ -30,7 +30,10 @@ Plan: project doc `claude/voxlat_task_plan.md`. Reference numbers: `configs/refe
 | R1 | Combustion and nozzle module | **done** (2026-12-23) |
 | R2 | Gas-side heat transfer | **done** (2026-12-23) |
 | R3 | 1D regen channel model + validation | **done** (2026-12-23) |
-| R4–R11 | see plan | not started |
+| R4 | Turbulent TPMS closures | **in progress**: literature and interim closure done, periodic-cell CFD waits for OpenFOAM |
+| R5 | Finite-gap study at turbulent Re | not started (needs OpenFOAM) |
+| R6 | Lattice jacket fast model, liner mechanics | **done** with the interim closure (2026-12-23); re-run after R4/R5 |
+| R7–R11 | see plan | not started |
 
 ---
 
@@ -2334,3 +2337,51 @@ strong baseline in R7. Max q/G is still 1.4 times the highest tested value, so t
 **Open issues**: Jackson, Bishop and Gnielinski formulas are quoted from standard literature without re-reading the originals; curvature enhancement is
 implemented but off (conservative at the throat); no 2D rib conduction.
 **Tests**: `tests/test_rocket_regen1d.py` 8 passed (15 s).
+
+## Task R4 (part 1) — turbulent TPMS closures from the literature
+
+**Built**: `voxlat.rocket.closures` (`TurbulentClosure.load()`: CFD fit if `models/rocket_turbulent_closure.json` exists, otherwise "interim";
+`LITERATURE_TURBULENT`, table in `results/rocket_r4_literature.csv`). Definitions as in Task 8 (Darcy f, D_h = 4φ/a_sf, pore velocity).
+
+| Source | Cell | Re | Result | Access |
+|---|---|---|---|---|
+| Prusack et al. 2024 (INL, OSTI 2396699) | G, D **sheet**, experiment, air | 500–7,000 | f = 13.6 Re^−0.24 (G), 12.2 Re^−0.27 (D); Nu = 0.267 / 0.273 Re^0.8 Pr^0.4 | full text |
+| Brambati et al. 2024 | G, P, D sheet, φ 0.7–0.9, RANS | 5,000–50,000 | Nu = 0.0964 Re^0.7136 Pr^0.4 | full text |
+| Reynolds et al. 2023 | G sheet, experiment | 100–2,500 | Nu = 0.49 Re^0.62 Pr^0.4 | quoted |
+| Balderrama Prieto et al. 2025 (INL, OSTI 3011703) | G sheet, RANS vs experiment | turbulent | k-ω SST steady within ~12 % of the measured Δp, better than k-ε | full text |
+| Xu, Rao & Yeranee 2026 | G, D channels | 9,000–33,400 | not read | listing |
+
+**No turbulent f or Nu for skeletal (network) cells like ours was found**, which is what our CFD must supply. The published Nusselt numbers differ by a
+factor of 6 at Re = 10⁴ (60 to 367 in air). Table 1 of Prusack et al. is inconsistent with itself (porosity and D_h vs A_s and V_f).
+**Interim closure**: f = skeletal Darcy–Forchheimer (Gajetti) up to Re 1,000, then × (Re/1000)^−0.2 (within 20 % of Prusack at Re 2,000–7,000);
+Nu = Gnielinski packed bed with d_p = 6(1−φ)/a_sf (between Brambati and Prusack at Re 5,000–7,000).
+**Change to the plan**: the throat runs at pore Re ≈ 2–2.8×10⁵, so the CFD matrix must reach 3×10⁵, not 10⁵.
+
+## Task R6 — lattice jacket fast model  ✅ (interim closure)
+
+**Built**
+- `voxlat.rocket.lattice_jacket`: `LatticeJacket(cfg).evaluate(LatticeDesign(rho, w, cell_size, gap)) -> JacketResult`; each argument is a scalar or
+  B-spline control values along the wall, nozzle exit first. `ChannelJacket(cfg).evaluate(ChannelDesign(width, gap, channels))` runs milled channels
+  through the same march, mechanics and checks (baseline C1 of R7).
+- `voxlat.rocket.mechanics.wall_mechanics`: biaxial thermal strain by force balance of liner, core and jacket, Coffin–Manson life, hoop stress of two
+  rings tied by the lattice, lattice peak stress (Task 3 stiffness and concentration).
+- Heat path: liner conduction → bare liner surface + lattice fin (closed-form two-equation model, k_eff of Task 2) → cross-gap mixing → methane.
+- Config: `liner.thermal_expansion` 17.5e-6, `assembly_temperature`, `min_cycles` 100 (all ASSUMED).
+- Outputs: peak hot wall, Δp, outlet state, mass, life, and seven constraints g ≤ 0. A too large Δp is reported as a violation, not an error.
+
+**Results** (`scripts/rocket_r6_jacket.py`, ~20 s; 0.25–0.3 s per evaluation)
+| Design | peak hot wall | Δp | mass | life (mean curve) |
+|---|---|---|---|---|
+| uniform gyroid, ρ* 0.4, L = h = 2 mm | 711 K | 20.7 bar | 2.05 kg | 915 |
+| uniform diamond, same | 658 K | 18.8 bar | 2.05 kg | 1,500 |
+| diamond, 3 mm outside and ~2 mm near the throat | 755 K | 7.2 bar | 2.26 kg | 605 |
+| 100 milled channels, 1.0 mm high, 0.6 mm ribs, no entrance effect | 677 K | 3.0 bar | 1.65 kg | 1,330 |
+
+**With the interim closure milled channels are better than these hand-made lattices** in every column. R7/R8 decide after optimization.
+**Verification**: hand calculation at the throat; channels written as a homogenized core agree with the independent R3 solver within 4.2 K, 0.2 % in Δp and
+heat load; energy balance < 1e-5; 81 → 641 stations change the peak temperature by < 0.01 K.
+**Sensitivity of the graded diamond** (peak hot wall 755 K): Nu ×0.5 / ×2 → 981 / 586 K; property factor off → 585 K; Bartz ×0.8 / ×1.2 → 648 / 818 K;
+bare-wall h ×0.5 / ×1.5 → 798 / 718 K; mixing constant and k_s ≤ 20 K. **Nu and the supercritical property factor decide the comparison.** The factor
+was calibrated on smooth channels; its use on a lattice is an assumption that R10 must test.
+**Not modelled**: creep, ratcheting, chill-down, axial loads, conduction along the wall, friction change with wall temperature, stress in the wall-lattice joint.
+**Tests**: `tests/test_rocket_closures.py`, `tests/test_rocket_lattice_jacket.py`.

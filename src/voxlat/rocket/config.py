@@ -86,6 +86,9 @@ class LinerConfig:
     conductivity: float  # W/(m K)
     density: float  # kg/m^3
     poisson_ratio: float
+    thermal_expansion: float  # 1/K
+    assembly_temperature: float  # K
+    min_cycles: float
     max_hot_wall_temperature: float  # K
     youngs_modulus_fit: tuple[float, ...]  # Pa
     yield_strength_fit: tuple[float, ...]  # Pa
@@ -113,7 +116,7 @@ class LinerConfig:
 
     def lcf_cycles(self, strain_range: Any) -> Any:
         """Cycles to failure for a total strain range (-, not %)."""
-        de = np.asarray(strain_range, dtype=float)
+        de = np.maximum(np.asarray(strain_range, dtype=float), 1e-9)
         out = (de * 100.0 / (2.0 * self.lcf_coefficient)) ** (1.0 / self.lcf_exponent)
         return float(out) if out.ndim == 0 else out
 
@@ -178,6 +181,9 @@ def _validate(cfg: RocketConfig) -> None:
         "liner.thickness": li.thickness,
         "liner.conductivity": li.conductivity,
         "liner.density": li.density,
+        "liner.thermal_expansion": li.thermal_expansion,
+        "liner.assembly_temperature": li.assembly_temperature,
+        "liner.min_cycles": li.min_cycles,
         "liner.lcf_coefficient": li.lcf_coefficient,
         "jacket.gap.lo": j.gap.lo,
         "jacket.outer_wall_thickness": j.outer_wall_thickness,
