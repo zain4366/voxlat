@@ -72,6 +72,29 @@ def test_metal_and_coolant_share_their_faces():
     area = np.linalg.norm(g["area"][:n][wet], axis=1).sum()
     assert lattice < area < lattice + 2.0
 
+    # the two regions of the conjugate case: closed cells, all faces used once, wetted patches that sample each other
+    from voxlat.rocket.periodic_mesh import split_regions
+
+    part = split_regions(m, 0.5)
+    centre, face_area = {}, {}
+    for name, p in part.items():
+        h, k = p.geometry(), len(p.neighbour)
+        total = np.zeros((p.n_cells, 3))
+        np.add.at(total, p.owner, h["area"])
+        np.add.at(total, p.neighbour, -h["area"][:k])
+        assert np.abs(total).max() < 1e-12 and (h["volume"] > 0).all()
+        assert p.patches[-1]["start"] + p.patches[-1]["n"] == len(p.faces)
+        centre[name] = {q["name"]: h["face_centre"][q["start"]:q["start"] + q["n"]] for q in p.patches}
+        face_area[name] = {q["name"]: h["area"][q["start"]:q["start"] + q["n"]] for q in p.patches}
+    assert sum(p.geometry()["volume"].sum() for p in part.values()) == pytest.approx(g["volume"].sum() / 8)
+    pairs = [q for q in part["fluid"].patches if q["type"] == "mappedWall"]
+    assert len(pairs) > 1 and {q["name"] for q in pairs} == {q["name"] for q in part["solid"].patches if q["type"] == "mappedWall"}
+    for q in pairs:
+        offset = np.array([float(v) for v in q["entry"].split("offset (")[1].split(")")[0].split()])
+        assert centre["fluid"][q["name"]] + offset == pytest.approx(centre["solid"][q["name"]], abs=1e-12)
+        assert face_area["fluid"][q["name"]] == pytest.approx(-face_area["solid"][q["name"]], abs=1e-12)
+    assert face_area["fluid"]["inlet"][:, 2].sum() == pytest.approx(-face_area["fluid"]["outlet"][:, 2].sum())
+
 
 def test_wall_layers():
     case = CellCase("t", w=0.0, rho=0.4, reynolds=(1e3, 1e5))

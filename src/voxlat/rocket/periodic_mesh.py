@@ -29,7 +29,7 @@ import scipy.sparse as sp
 from scipy.sparse.linalg import cg
 from scipy.spatial import cKDTree
 
-__all__ = ["HexMesh", "build_mesh", "layer_heights"]
+__all__ = ["HexMesh", "build_mesh", "layer_heights", "split_regions"]
 
 # vertices of a cell and its faces (outward normals: x-, x+, y-, y+, z-, z+)
 _CORNER = np.array([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0), (0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)])
@@ -100,13 +100,13 @@ class HexMesh:
                 "wall_area": {p["name"]: float(np.linalg.norm(g["area"][p["start"]:p["start"] + p["n"]], axis=1).sum())
                               for p in self.patches if p["type"] == "wall"}}
 
-    def write(self, folder: str | Path) -> None:
-        """constant/polyMesh of an OpenFOAM case."""
-        root = Path(folder) / "constant" / "polyMesh"
+    def write(self, folder: str | Path, region: str = "") -> None:
+        """constant/polyMesh of an OpenFOAM case (constant/<region>/polyMesh with a region name)."""
+        root = Path(folder) / "constant" / region / "polyMesh"
         root.mkdir(parents=True, exist_ok=True)
 
         def put(name: str, cls: str, body: str, note: str = "") -> None:
-            head = f'FoamFile {{ version 2.0; format ascii; class {cls}; {note} location "constant/polyMesh"; object {name}; }}\n'
+            head = f'FoamFile {{ version 2.0; format ascii; class {cls}; {note} location "{'/'.join(['constant', *([region] if region else []), 'polyMesh'])}"; object {name}; }}\n'
             (root / name).write_text(head + body, encoding="utf-8", newline="\n")
 
         note = (f'note "nPoints:{len(self.points)} nCells:{self.n_cells} nFaces:{len(self.faces)} nInternalFaces:{len(self.neighbour)}";')
@@ -116,8 +116,77 @@ class HexMesh:
         put("neighbour", "labelList", f"{len(self.neighbour)}\n(\n" + "\n".join(map(str, self.neighbour)) + "\n)\n", note)
         body = "".join(f"{p['name']} {{ type {p['type']}; nFaces {p['n']}; startFace {p['start']};" + (
             f" neighbourPatch {p['partner']}; matchTolerance 1e-4;"
-            if p["type"] == "cyclic" else " inGroups (wall);") + " }\n" for p in self.patches)
+            if p["type"] == "cyclic" else p.get("entry", " inGroups (wall);" if p["type"] == "wall" else "")) + " }\n" for p in self.patches)
         put("boundary", "polyBoundaryMesh", f"{len(self.patches)}\n(\n{body})\n")
+
+
+def split_regions(mesh: HexMesh, scale: float = 1.0) -> dict[str, HexMesh]:
+    """Fluid and solid of a mesh with ``liner`` as two meshes for conjugate heat transfer, open along z, lengths times ``scale``.
+
+    Patches: ``inlet`` and ``outlet`` (z ends of the fluid), ``solid_end`` (z ends of the metal), ``cut`` (fluid faces at the z ends whose
+    metal neighbour would lie outside), ``wet*`` (wetted surface, mappedWall pairs of the same name; across the periodic side in y
+    they sample with an offset), and the y pairs, cold wall, gas side and cold end of the lattice as before."""
+    nf, n = mesh.info["zones"]["fluid"], len(mesh.neighbour)
+    length = mesh.info["length"]
+    own, nb, faces = mesh.owner, mesh.neighbour, mesh.faces
+    parts: dict[str, list[tuple[str, str, np.ndarray, np.ndarray, dict[str, Any]]]] = {"fluid": [], "solid": []}
+
+    def add(region: str, name: str, kind: str, f: np.ndarray, o: np.ndarray, **more: Any) -> None:
+        if len(f):
+            parts[region].append((name, kind, f, o, more))
+
+    def wet(name: str, f_fluid: np.ndarray, o_fluid: np.ndarray, f_solid: np.ndarray, o_solid: np.ndarray, offset: np.ndarray) -> None:
+        for region, other, f, o, sign in (("fluid", "solid", f_fluid, o_fluid, 1), ("solid", "fluid", f_solid, o_solid, -1)):
+            v = " ".join(f"{sign * scale * a + 0.0:.12g}" for a in offset)
+            add(region, name, "mappedWall", f, o, entry=f" inGroups (wall wet); sampleMode nearestPatchFace; sampleRegion {other}; samplePatch {name}; offsetMode uniform; offset ({v});")
+
+    touch = (own[:n] < nf) & (nb >= nf)
+    wet("wet", faces[:n][touch], own[:n][touch], faces[:n][touch][:, [0, 3, 2, 1]], nb[touch], np.zeros(3))
+    ends: dict[tuple[str, str], list[tuple[np.ndarray, np.ndarray]]] = {}
+    by_name = {p["name"]: p for p in mesh.patches}
+    for p in mesh.patches:
+        i0 = np.arange(p["start"], p["start"] + p["n"])
+        if p["type"] != "cyclic":
+            for region, sel in (("fluid", own[i0] < nf), ("solid", own[i0] >= nf)):
+                add(region, p["name"], "wall", faces[i0[sel]], own[i0[sel]])
+            continue
+        if not p["name"].endswith("_0"):
+            continue
+        q = by_name[p["partner"]]
+        i1 = np.arange(q["start"], q["start"] + q["n"])
+        d = np.array(p["shift"]) * [1.0, 1.0, length]  # from the faces i0 to their images i1
+        s0, s1 = own[i0] >= nf, own[i1] >= nf
+        if d[2] != 0:
+            low, high = (i0, i1) if d[2] > 0 else (i1, i0)
+            for here, there, end in ((low, high, "inlet"), (high, low, "outlet")):
+                a, b = own[here] >= nf, own[there] >= nf
+                for region, name, sel in (("fluid", end, ~a & ~b), ("fluid", "cut", ~a & b), ("solid", "solid_end", a)):
+                    ends.setdefault((region, name), []).append((faces[here[sel]], own[here[sel]]))
+            continue
+        tag = p["name"][4:-2]
+        for region, sel in (("fluid", ~s0 & ~s1), ("solid", s0 & s1)):
+            if sel.any():
+                add(region, p["name"], "cyclic", faces[i0[sel]], own[i0[sel]], partner=q["name"])
+                add(region, q["name"], "cyclic", faces[i1[sel]], own[i1[sel]], partner=p["name"])
+        m = ~s0 & s1
+        wet(f"wet_{tag}_a", faces[i0[m]], own[i0[m]], faces[i1[m]], own[i1[m]], d)
+        m = s0 & ~s1
+        wet(f"wet_{tag}_b", faces[i1[m]], own[i1[m]], faces[i0[m]], own[i0[m]], -d)
+    for (region, name), group in ends.items():
+        add(region, name, "patch" if name in ("inlet", "outlet") else "wall", np.vstack([g[0] for g in group]), np.concatenate([g[1] for g in group]))
+
+    out = {}
+    for region, lo, hi in (("fluid", 0, nf), ("solid", nf, mesh.n_cells)):
+        inside = (own[:n] >= lo) & (own[:n] < hi) & (nb >= lo) & (nb < hi)
+        f, o, patches, start = [faces[:n][inside]], [own[:n][inside]], [], int(inside.sum())
+        for name, kind, pf, po, more in parts[region]:
+            f.append(pf)
+            o.append(po)
+            patches.append({"name": name, "type": kind, "n": len(po), "start": start, **more})
+            start += len(po)
+        used, new = np.unique(np.vstack(f), return_inverse=True)
+        out[region] = HexMesh(mesh.points[used] * scale, new.reshape(-1, 4), np.concatenate(o) - lo, nb[inside] - lo, patches, hi - lo)
+    return out
 
 
 def _manifold_table() -> np.ndarray:
@@ -702,7 +771,7 @@ def build_mesh(phi: Callable[[np.ndarray], np.ndarray], *, n: int, layers: np.nd
     uniq, inv = np.unique(code, return_inverse=True)
     img = uniq // npt
     xyz = pts[uniq % npt] + np.stack([img & 1, img >> 1 & 1, img >> 2 & 1], -1) * period
-    info = {"n": n, "layers": nl, "layer_thickness": t, "first_layer": float(layers[1]), "core_cells": n_core, "surface_quads": len(Q), "thin_layer_share": float((scale[surface] < 0.99).mean()), "min_layer_scale": float(scale.min()),
+    info = {"n": n, "length": length, "layers": nl, "layer_thickness": t, "first_layer": float(layers[1]), "core_cells": n_core, "surface_quads": len(Q), "thin_layer_share": float((scale[surface] < 0.99).mean()), "min_layer_scale": float(scale.min()),
             "repaired_cells": bad0, "repair_sweeps": sweeps, "cells_below_target": int((score < 1).sum())}
     if liner is not None:
         info["zones"] = {"fluid": n_fluid, "solid": nc - n_fluid}
