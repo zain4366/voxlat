@@ -24,36 +24,26 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from CoolProp.CoolProp import PropsSI  # noqa: E402
-from rocketcea.cea_obj_w_units import CEA_Obj  # noqa: E402
 
 from voxlat.geometry import min_cell_size  # noqa: E402
 from voxlat.rocket import htd_threshold, load_rocket_config  # noqa: E402
+from voxlat.rocket.combustion import Combustion  # noqa: E402
 from voxlat.utils import results_dir, run_record, save_figure  # noqa: E402
 
 G0 = 9.80665
 T_WALL = 700.0  # K, wall temperature of the scoping heat flux
 
 
-def cea(cfg):
-    return CEA_Obj(
-        oxName=cfg.engine.oxidizer, fuelName=cfg.engine.fuel, pressure_units="bar", cstar_units="m/s",
-        temperature_units="K", isp_units="sec", specific_heat_units="J/kg-K", viscosity_units="millipoise",
-        thermal_cond_units="W/cm-degC",
-    )
-
-
-def performance(c, cfg, mr, frozen=0):
+def performance(cfg, mr):
     """Ideal c* (m/s), T_c (K), sea-level Isp (s) and exit area ratio."""
-    pc, pa = cfg.engine.chamber_pressure / 1e5, cfg.engine.ambient_pressure / 1e5
-    eps = c.get_eps_at_PcOvPe(Pc=pc, MR=mr, PcOvPe=cfg.engine.chamber_pressure / cfg.nozzle.exit_pressure)
-    isp = c.estimate_Ambient_Isp(Pc=pc, MR=mr, eps=eps, Pamb=pa, frozen=frozen, frozenAtThroat=frozen)[0]
-    return c.get_Cstar(Pc=pc, MR=mr), c.get_Tcomb(Pc=pc, MR=mr), isp, eps
+    p = Combustion(cfg, mixture_ratio=mr).performance
+    return p.cstar, p.chamber_temperature, p.isp_sea_level, p.expansion_ratio
 
 
-def scoping(c, cfg):
+def scoping(cfg):
     e, li, co = cfg.engine, cfg.liner, cfg.coolant
     mr, pc = e.mixture_ratio, e.chamber_pressure
-    cstar, tc, isp, eps = performance(c, cfg, mr)
+    cstar, tc, isp, eps = performance(cfg, mr)
     cstar_d = cstar * e.cstar_efficiency
     mdot = e.thrust_sea_level / (isp * e.cstar_efficiency * e.nozzle_efficiency * G0)
     m_fuel = mdot / (1 + mr)
@@ -61,9 +51,8 @@ def scoping(c, cfg):
     rt = math.sqrt(at / math.pi)
     rc, re = rt * math.sqrt(cfg.chamber.contraction_ratio), rt * math.sqrt(eps)
 
-    cp, mu, _, pr = c.get_Throat_Transport(Pc=pc / 1e5, MR=mr, eps=eps, frozen=1)
-    mu *= 1e-4  # millipoise -> Pa s
-    gam = c.get_Throat_MolWt_gamma(Pc=pc / 1e5, MR=mr, eps=eps)[1]
+    throat = Combustion(cfg).state("throat")
+    cp, mu, pr, gam = throat.frozen.cp, throat.frozen.viscosity, throat.frozen.prandtl, throat.gamma
     t0 = tc * e.cstar_efficiency**2
     f = 1 + (gam - 1) / 2
     sigma = 1 / ((0.5 * T_WALL / t0 * f + 0.5) ** 0.68 * f**0.12)
@@ -126,17 +115,15 @@ def min_cell_sizes(cfg):
 
 def main():
     cfg = load_rocket_config()
-    c = cea(cfg)
     mrs = np.round(np.arange(2.4, 4.01, 0.1), 2)
     rows = []
     for mr in mrs:
-        cs, tc, isp, eps = performance(c, cfg, mr)
-        rows.append(dict(mixture_ratio=mr, cstar=cs, T_c=tc, isp_sl_equilibrium=isp,
-                         isp_sl_frozen=performance(c, cfg, mr, frozen=1)[2], expansion_ratio=eps))
+        cs, tc, isp, eps = performance(cfg, float(mr))
+        rows.append(dict(mixture_ratio=mr, cstar=cs, T_c=tc, isp_sl_equilibrium=isp, expansion_ratio=eps))
     df = pd.DataFrame(rows)
     df.round(4).to_csv(results_dir() / "rocket_r0_of_sweep.csv", index=False)
 
-    s = scoping(c, cfg)
+    s = scoping(cfg)
     s["isp_optimum_mixture_ratio"] = float(df.loc[df.isp_sl_equilibrium.idxmax(), "mixture_ratio"])
     fl = methane(cfg)
     s["pseudocritical_temperature"] = {f"{p / 1e5:.0f}bar": float(t[np.argmax(cp)]) for p, (t, cp) in fl.items()}
@@ -149,7 +136,6 @@ def main():
     blue, orange, aqua, ink, grid = "#2a78d6", "#eb6834", "#1baf7a", "#52514e", "#d9d8d4"
     fig, (a, b) = plt.subplots(1, 2, figsize=(8.4, 3.3), constrained_layout=True)
     a.plot(df.mixture_ratio, df.isp_sl_equilibrium, color=blue, label="equilibrium flow")
-    a.plot(df.mixture_ratio, df.isp_sl_frozen, color=orange, ls="--", label="frozen from the throat")
     a.axvline(cfg.engine.mixture_ratio, color=ink, lw=0.9, ls=":")
     a.set(xlabel="mixture ratio O/F", ylabel="ideal sea-level Isp (s)", title="CEA, LOX/CH$_4$, 25 bar", ylim=(254, 281))
     for (p, (t, cp)), col in zip(fl.items(), (orange, blue, aqua), strict=True):

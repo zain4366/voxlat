@@ -32,7 +32,7 @@ def test_limits():
 
 @pytest.fixture(scope="module")
 def gas():
-    pytest.importorskip("rocketcea")
+    pytest.importorskip("cea")
     return HotGas.from_config(load_rocket_config())
 
 
@@ -49,7 +49,7 @@ def test_peak_is_at_the_throat(gas):
 
 def test_pressure_scaling():
     """h_g ~ p_c^0.8 at a fixed chamber geometry; c* and the transport properties change little."""
-    pytest.importorskip("rocketcea")
+    pytest.importorskip("cea")
     from voxlat.rocket.combustion import Combustion
 
     cfg = load_rocket_config()

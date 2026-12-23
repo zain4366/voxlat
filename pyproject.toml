@@ -35,7 +35,7 @@ opt = ["pymoo>=0.6.1", "botorch>=0.11"]
 # Task 12: PicoGK export through pythonnet (coreclr); the .NET 9 SDK is needed to build the C# library
 export = ["pythonnet>=3.0"]
 # VoxLat-R (Task R0+): NASA CEA wrapper and real-fluid properties
-rocket = ["rocketcea>=1.2.3", "CoolProp>=6.6"]
+rocket = ["cea>=3.3", "CoolProp>=6.6"]
 # optional AMG preconditioner for the homogenization solvers (Task 2+); Jacobi is used without it
 amg = ["pyamg>=5.0"]
 

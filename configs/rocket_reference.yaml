@@ -9,7 +9,7 @@
 # =============================================================================
 
 engine:
-  oxidizer: LOX                    # rocketcea propellant names
+  oxidizer: LOX                    # names of combustion.REACTANTS
   fuel: CH4
   thrust_sea_level: 5000.0         # N    delivered, at ambient_pressure
   chamber_pressure: 2.5e+6         # Pa   (25 bar)

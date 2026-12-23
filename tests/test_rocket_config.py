@@ -88,17 +88,12 @@ def test_overrides_and_env(tmp_path, monkeypatch, cfg):
 
 
 def test_mixture_ratio_is_the_cea_optimum(cfg):
-    """O/F of the config maximizes the ideal equilibrium sea-level Isp (needs rocketcea)."""
-    pytest.importorskip("rocketcea")
-    from rocketcea.cea_obj import CEA_Obj
-
-    c = CEA_Obj(oxName=cfg.engine.oxidizer, fuelName=cfg.engine.fuel)
-    psia = 1.0 / 6894.757
-    pc, pa = cfg.engine.chamber_pressure * psia, cfg.engine.ambient_pressure * psia
+    """O/F of the config maximizes the ideal equilibrium sea-level Isp (needs cea)."""
+    pytest.importorskip("cea")
+    from voxlat.rocket.combustion import Combustion
 
     def isp(mr):
-        eps = c.get_eps_at_PcOvPe(Pc=pc, MR=mr, PcOvPe=cfg.engine.chamber_pressure / cfg.nozzle.exit_pressure)
-        return c.estimate_Ambient_Isp(Pc=pc, MR=mr, eps=eps, Pamb=pa)[0]
+        return Combustion(cfg, mixture_ratio=mr).performance.isp_sea_level
 
     best = isp(cfg.engine.mixture_ratio)
     assert best > isp(cfg.engine.mixture_ratio - 0.2) and best > isp(cfg.engine.mixture_ratio + 0.2)

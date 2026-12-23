@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 pytest.importorskip("CoolProp")
-pytest.importorskip("rocketcea")
+pytest.importorskip("cea")
 
 from voxlat.rocket import optimize as ro  # noqa: E402
 from voxlat.rocket.lattice_jacket import ChannelDesign, LatticeDesign  # noqa: E402

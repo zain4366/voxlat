@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 pytest.importorskip("CoolProp")
-pytest.importorskip("rocketcea")
+pytest.importorskip("cea")
 
 from voxlat.rocket import load_rocket_config  # noqa: E402
 from voxlat.rocket.closures import TurbulentClosure  # noqa: E402

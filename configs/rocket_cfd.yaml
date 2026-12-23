@@ -1,7 +1,7 @@
 # OpenFOAM runs of Tasks R4 and R5. A push that changes this file starts the GitHub Actions workflow rocket-cfd,
 # one job per case of the selected stage. Results: results/rocket_cfd/<case>.json.
-stage: r5
-revision: 8       # raise to repeat a stage
+stage: r4b
+revision: 9       # raise to repeat a stage
 
 stages:
   smoke:      # short check of the workflow after a change of the solver or the case files
@@ -20,6 +20,18 @@ stages:
 
     cases:    # time-resolved check at a higher Reynolds number
       - {name: r4_check_pimple_3e4, w: 0.0, rho: 0.40, reynolds: [30000], base: 32, solver: pimple, iterations: 24, average: 12}
+
+  r4b:        # more cells between those of r4: friction of the dense blend is three times that of its neighbours
+    defaults: {base: 40, iterations: 4000, average: 2000, reynolds: [30000, 100000, 300000]}
+    grids:
+      - {name: "r4_w{w:03d}_r{rho}_hi", w: [0.25, 0.75], rho: [0.25, 0.40, 0.55]}
+      - {name: "r4_w{w:03d}_r{rho}_hi", w: [0.0, 0.25, 0.5, 0.75, 1.0], rho: [0.325, 0.475]}
+
+  r5fix:      # replaces the seven strips of r5 whose wall is tangent to the lattice (no valid mesh): slightly shifted cut
+    defaults: {base: 36, reynolds: [3000, 10000, 30000], iterations: 4000, average: 2000, w: 0.5, rho: 0.40}
+    grids:
+      - {name: "r5_w050_r40_n{n_across:03d}_p{phase:02d}", n_across: [0.75, 1.0, 1.5, 2.0, 3.0, 4.0], phase: [0.16]}
+      - {name: "r5_w050_r40_n{n_across:03d}_p{phase:02d}", n_across: [1.5], phase: [0.04]}
 
   r5:         # Task R5: strips between a heated and an adiabatic wall; phase = position of the hot wall in the cell
     defaults: {base: 36, reynolds: [3000, 10000, 30000], iterations: 4000, average: 2000}

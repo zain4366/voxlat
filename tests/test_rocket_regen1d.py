@@ -111,7 +111,7 @@ def test_validation_against_the_dlr_tests(methane):
 
 
 def test_reference_engine_with_milled_channels(methane):
-    pytest.importorskip("rocketcea")
+    pytest.importorskip("cea")
     from voxlat.rocket.hotgas import HotGas
     from voxlat.rocket.nozzle import design_engine
 

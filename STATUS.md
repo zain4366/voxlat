@@ -2229,7 +2229,7 @@ Every R-task appends here. Numbers: `configs/rocket_reference.yaml`. Reasoning a
 - `scripts/rocket_r0_reference_check.py` (CEA + Bartz scoping, ~10 s; needs the extra) → `results/rocket_r0_of_sweep.csv`,
   `rocket_r0_summary.json`, `figures/rocket_r0_reference.png`. `scripts/rocket_r0_digitize_haemisch.py` (figure points; needs
   pypdfium2 and the paper's PDF, which is not in the repo).
-- `pyproject.toml`: extra `rocket` = rocketcea, CoolProp. Install: `pip install -e ".[rocket]"`.
+- `pyproject.toml`: extra `rocket` = cea, CoolProp (until 2026-12-23 RocketCEA, which is GPLv3 while this project is MIT). Install: `pip install -e ".[rocket]"`.
 
 **Public API (`voxlat.rocket`)**
 ```python
@@ -2402,7 +2402,7 @@ Everything heavy runs on GitHub Actions; the laptop only edits and reads.
   other jobs, one runner per entry, Windows runner with PicoGK if asked. **Pushing a change of the yaml starts the runs**; raise `revision` to repeat.
 - The last job commits the results to the branch: `results/rocket_cfd/<case>.json|.log|.npz`, `results/rocket_jobs/<name>.log`, and whatever
   the job wrote in `results/` and `models/`. STL files stay in the artifact `stl-<name>` of the run.
-- CEA (`rocketcea`) uses shared scratch files: never build an engine in two processes on one machine; build once and pass the object.
+- NASA's `cea` (Apache 2.0) replaced RocketCEA (GPLv3): same values within 0.1 % at chamber and throat; only the frozen exit transport of RocketCEA differs (viscosity 22 %, not used). The frozen-flow Isp curve of R0 was dropped.
 
 ## Task R4 (part 2) — periodic-cell CFD  (running)
 
@@ -2423,6 +2423,11 @@ Everything heavy runs on GitHub Actions; the laptop only edits and reads.
 The flow does not become steady: the mean velocity keeps oscillating (friction ± 10 %), also in the time-resolved run. Hence 4,000 iterations with the
 last 2,000 averaged. `meanVelocityForce` was dropped (it corrects the gradient twice per iteration), the pressure gradient is fixed instead.
 **Early warning**: at Re 2.9×10⁵ the CFD gives f ≈ 1.1, twice the interim closure (0.55), so pressure drops of all lattice designs will rise.
+
+**Results of the 9 cells (2026-12-23)**: mesh of 40 cells per L against 56: friction within 6 %, Nu within 7.4 % (`results/rocket_r4_cells.csv`).
+Nu fits the planned form (rms 8 %, largest 21 %; leave one geometry out 14 %): Re^0.75 Pr^0.41, nearly independent of cell type and density.
+**Friction does not** (rms 29 %, largest 67 %): the blend w = 0.5 at density 0.55 has f of 3.3 to 4.1, about three times its neighbours (narrow necks).
+So no model file yet; stage `r4b` adds 16 cells between the first nine, then the density and type dependence gets a richer form.
 
 ## Task R5 — finite-gap study  (running)
 

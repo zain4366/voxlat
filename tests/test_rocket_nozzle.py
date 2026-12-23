@@ -81,7 +81,7 @@ def test_flow_matches_the_exact_area_mach_relation(gamma):
 # ---- against CEA ---------------------------------------------------------------------------------
 @pytest.fixture(scope="module")
 def engine():
-    pytest.importorskip("rocketcea")
+    pytest.importorskip("cea")
     from voxlat.rocket.nozzle import design_engine
 
     return design_engine(load_rocket_config())
