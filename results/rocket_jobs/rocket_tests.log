@@ -23,4 +23,4 @@ tests/test_rocket_cfd.py: 12 warnings
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ============================
 SKIPPED [1] tests/test_rocket_export.py:83: VoxLat.Export.Probe is not built
-99 passed, 1 skipped, 97 warnings in 76.31s (0:01:16)
+99 passed, 1 skipped, 97 warnings in 65.75s (0:01:05)
