@@ -7,6 +7,9 @@
 One evaluation takes about 0.1 s of wall time with 5 processes, so 80 x 30 proposals need about 5 min. Finished runs are skipped
 unless --overwrite is given. Runs are stored as results/rocket_opt/<closure>/<family>_<method>_s<seed>.csv.
 
+--property-scale S (before the command) scales the supercritical property exponents of the lattice families (Task R10 finds about 0.76);
+such runs are kept under <closure>_property76, and the report takes the channels from the normal runs.
+
 Report: results/rocket_r7_r8_<closure>.json, rocket_r7_table_<closure>.csv, results/rocket_designs/<closure>_<family>_<which>.json,
 results/figures/rocket_r8_fronts_<closure>.png, rocket_r8_designs_<closure>.png
 """
@@ -27,6 +30,7 @@ import pandas as pd  # noqa: E402
 from voxlat.rocket import load_rocket_config  # noqa: E402
 from voxlat.rocket import optimize as ro  # noqa: E402
 from voxlat.rocket.closures import TurbulentClosure  # noqa: E402
+from voxlat.rocket.lattice_jacket import JacketOptions  # noqa: E402
 from voxlat.utils import results_dir, run_record, save_figure  # noqa: E402
 
 BLUE, ORANGE, AQUA, YELLOW, INK, GRID = "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#52514e", "#d9d8d4"
@@ -35,6 +39,14 @@ LABEL = {"graded": "graded lattice (this work)", "c1_channels": "C1 milled chann
 STYLE = {"graded": (BLUE, "o"), "c1_channels": (ORANGE, "s"), "c2_gyroid": (AQUA, "^"), "c3_density": (YELLOW, "D")}
 CLOSURE = TurbulentClosure.load().source
 RUNS = results_dir() / "rocket_opt" / CLOSURE
+SCALE = 1.0
+
+
+def options(family):
+    """Keyword arguments of the evaluation; the scale never applies to channels, whose correction was fitted to smooth tubes."""
+    if SCALE == 1.0 or family == "c1_channels":
+        return {}
+    return {"options": JacketOptions(stations=101, exponents=tuple(SCALE * e for e in JacketOptions().exponents))}
 
 
 def run(a):
@@ -46,7 +58,7 @@ def run(a):
                 if path.exists() and not a.overwrite:
                     print("exists", path.name)
                     continue
-                t, p = time.time(), ro.RocketProblem(family, n_jobs=a.jobs)
+                t, p = time.time(), ro.RocketProblem(family, n_jobs=a.jobs, **options(family))
                 if method == "nsga2":
                     ro.run_nsga2(p, pop_size=a.pop, n_gen=a.gen, seed=seed)
                 elif method == "sobol":
@@ -63,6 +75,8 @@ def x_of(row, family):
 
 def report(_):
     files = sorted(RUNS.glob("*.csv"))
+    if SCALE != 1.0:
+        files = [p for p in files if not p.name.startswith("c1_")] + sorted((RUNS.parent / TurbulentClosure.load().source).glob("c1_*.csv"))
     if not files:
         raise SystemExit("no runs yet")
     runs = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
@@ -80,13 +94,13 @@ def report(_):
                 pick[f"coolest_{cap / 1e5:.0f}bar"] = s.loc[s.max_hot_wall_temperature.idxmin()]
         for which, row in pick.items():
             x = x_of(row, f)
-            designs[f, which] = ro.save_design(results_dir() / "rocket_designs" / f"{CLOSURE}_{f}_{which}.json", f, x, selection=which)
+            designs[f, which] = ro.save_design(results_dir() / "rocket_designs" / f"{CLOSURE}_{f}_{which}.json", f, x, selection=which, **options(f))
             for flow in (0.8, 1.0, 1.2):
-                r = ro.evaluate_design(ro.FAMILIES[f].design(x), flow=flow)
+                r = ro.evaluate_design(ro.FAMILIES[f].design(x), flow=flow, **options(f))
                 rows.append({"family": f, "design": which, "flow": flow, **r.summary(), "worst_constraint": max(r.constraints, key=r.constraints.get)})
     table = pd.DataFrame(rows)
     table.to_csv(results_dir() / f"rocket_r7_table_{CLOSURE}.csv", index=False, float_format="%.6g")
-    out = {"closure": CLOSURE, "hypervolume": hv.to_dict("records"), "front_sizes": {f: len(t) for f, t in fronts.items()},
+    out = {"closure": CLOSURE, "property_scale": SCALE, "hypervolume": hv.to_dict("records"), "front_sizes": {f: len(t) for f, t in fronts.items()},
            "evaluations": runs.groupby(["family", "method"]).size().unstack(fill_value=0).to_dict("index"),
            "record": run_record(load_rocket_config(), script="rocket_r7_r8_optimize")}
     (results_dir() / f"rocket_r7_r8_{CLOSURE}.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
@@ -103,7 +117,7 @@ def report(_):
         a.set_axisbelow(True)
         a.spines[["top", "right"]].set_visible(False)
     fig.legend(*ax[0].get_legend_handles_labels(), frameon=False, loc="outside lower center", ncols=4, fontsize=9)
-    note = "" if CLOSURE == "cfd" else " (interim lattice closures)"
+    note = "" if CLOSURE == "cfd" else " (interim lattice closures)" if SCALE == 1.0 else f", property correction of the lattices x {SCALE:g}"
     fig.suptitle(f"Non-dominated designs of three objectives{note}", fontsize=11)
     save_figure(fig, f"rocket_r8_fronts_{CLOSURE}")
 
@@ -129,6 +143,7 @@ def report(_):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--property-scale", type=float, default=1.0)
     sub = ap.add_subparsers(dest="command", required=True)
     r = sub.add_parser("run")
     r.add_argument("--families", nargs="+", default=list(ro.FAMILIES), choices=list(ro.FAMILIES))
@@ -142,4 +157,8 @@ if __name__ == "__main__":
     r.set_defaults(f=run)
     sub.add_parser("report").set_defaults(f=report)
     a = ap.parse_args()
+    if a.property_scale != 1.0:
+        SCALE = a.property_scale
+        CLOSURE = f"{CLOSURE}_property{100 * SCALE:.0f}"
+        RUNS = RUNS.parent / CLOSURE
     a.f(a)

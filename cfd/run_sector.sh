@@ -4,7 +4,7 @@
 set -e
 design=$1; name=$2; shift 2
 python scripts/rocket_r10_sector.py write "$design" run/case "$@"
-docker run --rm --user root --entrypoint bash -v "$PWD:/w" -w /w -e OMPI_ALLOW_RUN_AS_ROOT=1 -e OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1 opencfd/openfoam-dev:2512 -c '
+docker run --rm --shm-size=2g --user root --entrypoint bash -v "$PWD:/w" -w /w -e OMPI_ALLOW_RUN_AS_ROOT=1 -e OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1 opencfd/openfoam-dev:2512 -c '
   source /usr/lib/openfoam/openfoam*/etc/bashrc || true
   timeout 300m bash run/case/run.sh 4' || echo "OpenFOAM stopped with an error"
 sudo chown -R "$USER" run

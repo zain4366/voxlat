@@ -83,7 +83,8 @@ def sector_from_design(path: str | Path, x: float = 0.0, **options: Any) -> Sect
         fluid=model.cfg.coolant.fluid, **options)
 
 
-def planar_model(case: SectorCase, *, closure: Any = None, gap: Any = None, steps_per_cell: int = 8) -> dict[str, np.ndarray]:
+def planar_model(case: SectorCase, *, closure: Any = None, gap: Any = None, steps_per_cell: int = 8,
+                 exponents: tuple[float, float] | None = None) -> dict[str, np.ndarray]:
     """Homogenized flat sector: same relations as ``LatticeJacket``, marched along the flow."""
     from scipy.optimize import brentq
 
@@ -92,7 +93,7 @@ def planar_model(case: SectorCase, *, closure: Any = None, gap: Any = None, step
     from voxlat.rocket.lattice_jacket import JacketOptions, lattice_properties
     from voxlat.rocket.regen1d import property_factor
 
-    closure, gap, ex = closure or TurbulentClosure.load(), gap or GapCorrection.load(), JacketOptions().exponents
+    closure, gap, ex = closure or TurbulentClosure.load(), gap or GapCorrection.load(), exponents or JacketOptions().exponents
     fluid, dh, phi, n = coolant(case.fluid), case.hydraulic_diameter, 1 - case.rho, case.n_across
     a_sf, k_solid = 4 * phi / dh, float(lattice_properties(case.rho, case.w)["k"]) * case.conductivity
     G, resist = case.mass_flux, case.liner_thickness / case.conductivity
@@ -172,6 +173,20 @@ bash take_field.sh precursor/$last/p 0/fluid/p_rgh $(cat precursor/density) PREF
 for f in U k omega nut; do bash take_field.sh precursor/$last/$f 0/fluid/$f; done
 decomposePar -allRegions -force > log.decompose 2>&1
 # temperature with the flow held, first-order schemes, then the real settings
+# one solver run; the solver sometimes hangs on long sectors: without new output for 5 minutes it is stopped and continued from the last fields
+march() {
+  for try in 1 2 3 4 5 6 7 8; do
+    mpirun --oversubscribe -np $NP chtMultiRegionSimpleFoam -parallel < /dev/null >> $1 2>&1 &
+    pid=$!; stalled=0
+    while kill -0 $pid 2> /dev/null; do
+      sleep 5
+      if [ $(($(date +%s) - $(stat -c %Y $1))) -gt 300 ]; then stalled=1; echo "=== stalled, attempt $try" >> $1; kill -9 $pid; pkill -9 -f chtMultiRegionSimpleFoam || true; fi
+    done
+    if [ $stalled = 0 ]; then wait $pid; return; fi
+    wait $pid || true
+  done
+  return 1
+}
 swap() { for f in controlDict fluid/fvSchemes fluid/fvSolution; do cp "$1/$f" "system/$f"; done; }
 mkdir -p final/fluid; for f in controlDict fluid/fvSchemes fluid/fvSolution; do cp "system/$f" "final/$f"; done
 : > log.start
@@ -179,10 +194,11 @@ for phase in frozen start; do
   [ -d $phase ] || continue
   echo "=== $phase" >> log.start
   swap $phase
-  mpirun --oversubscribe -np $NP chtMultiRegionSimpleFoam -parallel < /dev/null >> log.start 2>&1
+  march log.start
 done
 swap final
-mpirun --oversubscribe -np $NP chtMultiRegionSimpleFoam -parallel < /dev/null > log.flow 2>&1
+: > log.flow
+march log.flow
 """.replace("PREF", f"{P_REF:g}")
 _TAKE = r"""#!/bin/bash
 # usage: bash take_field.sh SOURCE TARGET [factor offset]: cell values of SOURCE (ascii) into TARGET, which keeps its header and boundary
@@ -256,7 +272,7 @@ mixture {{ specie {{ nMoles 1; molWeight 63.5; }} equationOfState {{ rho 8900; }
     planes = {"p_first": 0.5, "p_last": case.cells - 0.5}  # cells between: cells - 1
     dictionary("system/controlDict", f"""
 application chtMultiRegionSimpleFoam; startFrom latestTime; startTime 0; stopAt endTime; endTime {case.iterations}; deltaT 1;
-writeControl timeStep; writeInterval {case.iterations}; purgeWrite 1; writeFormat binary; writePrecision 10; timeFormat general; runTimeModifiable false;
+writeControl timeStep; writeInterval {min(250, case.iterations)}; purgeWrite 1; writeFormat binary; writePrecision 10; timeFormat general; runTimeModifiable false;
 functions
 {{
     mean_solid {{ type fieldAverage; libs (fieldFunctionObjects); region solid; writeControl writeTime; timeStart {case.iterations - case.average};
@@ -370,7 +386,7 @@ writeFormat ascii; writePrecision 10; timeFormat general; runTimeModifiable fals
     begin = case.frozen + min(300, case.iterations // 3)
     control = lambda begin: f"""
 application chtMultiRegionSimpleFoam; startFrom latestTime; startTime 0; stopAt endTime; endTime {begin}; deltaT 1;
-writeControl timeStep; writeInterval {begin}; purgeWrite 1; writeFormat binary; writePrecision 10; timeFormat general; runTimeModifiable false;
+writeControl timeStep; writeInterval 50; purgeWrite 1; writeFormat binary; writePrecision 10; timeFormat general; runTimeModifiable false;
 functions {{ {extremes.format("region fluid;", "U p_rgh T")} }}"""  # noqa: E731
     dictionary("start/controlDict", control(begin))
     put("start/fluid/fvSchemes", first_order((root / "system/fluid/fvSchemes").read_text(encoding="utf-8")))
@@ -386,7 +402,7 @@ functions {{ {extremes.format("region fluid;", "U p_rgh T")} }}"""  # noqa: E731
 
 
 def _raw(root: Path, name: str, contains: str) -> np.ndarray | None:
-    files = sorted(p for p in (root / "postProcessing" / name).rglob("*.raw") if contains in p.name)
+    files = sorted((p for p in (root / "postProcessing" / name).rglob("*.raw") if contains in p.name), key=lambda p: float(p.parent.name))
     return np.loadtxt(files[-1], ndmin=2) if files else None
 
 
@@ -400,10 +416,16 @@ def read_sector(folder: str | Path) -> dict[str, Any]:
 
     def series(name: str) -> np.ndarray | None:
         files = sorted(p for r in ("", "fluid", "solid") for p in (root / "postProcessing" / r / name).rglob("*.dat"))
+        files.sort(key=lambda p: float(p.parent.name))  # one folder for every (re)start
         if not files:
             return None
-        rows = [q.replace("(", " ").replace(")", " ").split() for q in files[-1].read_text(errors="replace").splitlines() if q.strip() and not q.startswith("#")]
-        return np.array([[float(v) for v in q] for q in rows]) if rows else None
+        rows = {}
+        for f in files:
+            for q in f.read_text(errors="replace").splitlines():
+                if q.strip() and not q.startswith("#"):
+                    v = [float(x) for x in q.replace("(", " ").replace(")", " ").split()]
+                    rows[v[0]] = v
+        return np.array([rows[k] for k in sorted(rows)]) if rows else None
 
     s = _raw(root, "hot_side", "TMean_gas_side")
     if s is None:

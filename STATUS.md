@@ -2475,22 +2475,36 @@ Closures of R4 and R5, five seeds, NSGA-II 200 x 100 (20,000 evaluations), qNEHV
 - NSGA-II with 2,400 evaluations was not converged for the graded lattice (0.031); one of five seeds still ends lower (0.039) with 20,000.
 - The model is pessimistic for lattice wall temperature by 55 to 70 K in the first conjugate runs (Task R10); the difference in Δp is far larger than its error.
 
-## Task R9 — printable geometry  (exporter done, interim design)
+## Task R9 — printable geometry  ✅
 
 - `voxlat.export.rocket.RocketField` (numpy) and `RocketField.cs` (PicoGK) build liner, conformal graded TPMS, outer jacket, ring manifolds, ports and flanges
   from one design JSON. ShapeKernel is not used. `scripts/rocket_r9_export.py checks | build | figure`.
+- **Final knee design** (`cfd_graded_knee`): every checked place passes; smallest wall 0.380 mm (limit 0.35), smallest throat 0.684 mm in the sections (limit 0.5); inlet and outlet
+  connected, 0 trapped pockets, 0 enclosed voids, density error -0.26 % on average. The check reports 4 loose specks of at most 0.0012 mm³, less than one voxel of the check (0.0017 mm³).
+  PicoGK 30° sector at 0.1 mm: 15.0 M triangles, volume within 0.09 % of the numpy field, 121 s. Figures `rocket_r9_cfd_graded_knee.png`, `_render.png`.
 - Interim knee design: 30 places checked at 0.07 mm; smallest wall 0.380 mm (limit 0.35), smallest throat 0.605 mm (limit 0.5); inlet and outlet connected;
   0 trapped pockets, 0 enclosed voids, 0 loose pieces; density error −0.05 % on average.
 - First PicoGK build (GitHub, Windows runner): 30° sector at 0.1 mm, 16.2 M triangles, 37,039 mm³, 164 s. `build` now also compares the volume with the numpy field;
   that comparison has not been run on the full sector yet. `render` draws the part with a quarter cut away.
 - Found by looking at the section figure and closed: a sealed powder pocket between outlet ring and flange. `check_enclosed_voids` now tests for this.
 
-## Task R10 — conjugate CFD at the throat  (trial)
+## Task R10 — conjugate CFD at the throat  (six-cell runs repeated)
 
 `voxlat.rocket.conjugate`: flat sector with the local w, ρ*, L, h and liner of a design; `build_mesh(..., liner=, length=)` meshes coolant, lattice and plate with
 common faces, `split_regions` writes the two regions; chtMultiRegionSimpleFoam with tabulated methane at the local pressure. `planar_model` marches the closures of the
 jacket model through the same sector. `cfd/run_sector.sh` runs it on a runner. Checked against the v2512 sources: the thermo combination (tabulated, hTabulated,
 icoTabulated) is compiled in, table syntax, fields read at the start. Not checked: the two coupled wall conditions (moved out of `src/TurbulenceModels`). Open: mesh of blended cells at high density (few folded cells left after the repair).
+
+**Results, two cells at the throat of the final knee design** (`results/rocket_cfd/r10_*.json`, `rocket_r10_property.json`)
+| run | hot wall CFD | model | Δp CFD / model | property factor needed |
+|---|---|---|---|---|
+| cut 0, base 32 / 44 | 624 / 631 K | 681 K | 1.11 / 1.04 | 0.79 / 0.81 |
+| cut 0.30, base 32 / 44 | 611 / 616 K | 681 K | 1.27 / 1.16 | 0.73 / 0.75 |
+| a tenth of the heating, cut 0 / 0.30 | 244.4 / 243.6 K | 246.3 K | 0.91 / 1.06 | (no information) |
+- The model wall is 50 to 70 K too hot. With nearly constant properties it agrees within 3 K, so the closures hold and the **property correction taken from smooth tubes is too strong for the
+  lattice**: a factor of 0.70 to 0.81 on its exponents (mean 0.76, six runs, two designs) reproduces the CFD wall. The CFD is k-omega SST with wall functions at y+ 5 and is itself not validated here.
+- What made the runs work: flow stepped up in Reynolds number, 100 iterations with the flow held, usual relaxation. The first cell at y+ 1 and strong damping diverge.
+- Six-cell runs hung in the solver after 5 to 90 min (cause unknown); `run.sh` now continues from the last fields when nothing is written for 5 min. Cut 0.15 has no valid mesh.
 
 ## Task R11 — reproducibility and manuscript  (started)
 

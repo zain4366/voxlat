@@ -295,13 +295,14 @@ def _sampler(n: int, seed: int) -> Any:
     return SobolQMCNormalSampler(sample_shape=torch.Size([n]), seed=seed)
 
 
-def save_design(path: str | Path, family: str, x: Any, **extra: Any) -> dict[str, Any]:
+def save_design(path: str | Path, family: str, x: Any, *, options: JacketOptions | None = None, **extra: Any) -> dict[str, Any]:
     """Design JSON: control values, fields along the wall and results; the input of the geometry export (Task R9)."""
     d = FAMILIES[family].design(x)
-    r = evaluate_design(d, options=JacketOptions())
+    o = JacketOptions() if options is None else dataclasses.replace(options, stations=JacketOptions().stations)
+    r = evaluate_design(d, options=o)
     out = {"family": family, "x_unit": [float(v) for v in np.asarray(x)], "design": dataclasses.asdict(d), "results": r.summary(),
            "constraints": r.constraints, "axial_position_m": r.x.tolist(), "fields": {k: v.tolist() for k, v in r.fields.items()},
-           "closure": TurbulentClosure.load().source, **extra}
+           "closure": TurbulentClosure.load().source, "property_exponents": list(o.exponents), **extra}
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     Path(path).write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
     return out
