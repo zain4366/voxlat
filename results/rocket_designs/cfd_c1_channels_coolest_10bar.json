@@ -545,5 +545,9 @@
   ]
  },
  "closure": "cfd",
+ "property_exponents": [
+  0.19,
+  0.85
+ ],
  "selection": "coolest_10bar"
 }

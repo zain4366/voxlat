@@ -25,26 +25,26 @@
   "gap": 0.0039991044
  },
  "results": {
-  "max_hot_wall_temperature": 749.8156707612857,
-  "pressure_drop": 404223.51640349627,
-  "outlet_temperature": 432.6649825419271,
-  "outlet_pressure": 7595776.483596504,
-  "heat_load": 575818.4370876221,
+  "max_hot_wall_temperature": 749.8156707574635,
+  "pressure_drop": 404223.5163306985,
+  "outlet_temperature": 432.6649824918275,
+  "outlet_pressure": 7595776.4836693015,
+  "heat_load": 575818.4370041068,
   "mass": 2.38610061432266,
-  "life_cycles": 584.7641069337727,
+  "life_cycles": 584.7641069254573,
   "max_grading": 0.006285664424411931,
-  "energy_error": 6.313871248053715e-08,
+  "energy_error": 6.316170297893109e-08,
   "feasible": true
  },
  "constraints": {
-  "hot_wall": -0.0002457723182858196,
+  "hot_wall": -0.0002457723233819653,
   "cell_size": -0.35999652205516497,
   "grading": -0.8742867115117614,
-  "outlet_pressure": -0.5191552967193007,
-  "life": -4.847641069337727,
-  "outer_hoop": -0.7163499800652938,
-  "liner_bending": -0.8949906145983743,
-  "lattice_stress": -0.5857584960578148
+  "outlet_pressure": -0.5191552967338604,
+  "life": -4.847641069254573,
+  "outer_hoop": -0.7163499800794427,
+  "liner_bending": -0.89499061459842,
+  "lattice_stress": -0.5857584960578153
  },
  "axial_position_m": [
   0.07273374012074461,

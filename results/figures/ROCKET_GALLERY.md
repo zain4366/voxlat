@@ -28,15 +28,21 @@ Gas-side heat flux (Bartz) along the wall. Script: `scripts/rocket_r1_r2_engine.
 
 ## rocket_r4_closure
 
-Friction factor and Nusselt number of the periodic cells with the fitted closures. Not made yet.
+Friction factor and Nusselt number of the periodic cells with the fitted closures. Script: `scripts/rocket_r4_closure.py`
+
+![rocket_r4_closure](rocket_r4_closure.png)
 
 ## rocket_r5_error_vs_n
 
-Error of the bulk closures against the number of cells across the gap. Not made yet.
+Error of the bulk closures against the number of cells across the gap. Script: `scripts/rocket_r5_gap.py`
+
+![rocket_r5_error_vs_n](rocket_r5_error_vs_n.png)
 
 ## rocket_r5_slices
 
-Velocity and temperature near the walls of thin gaps. Not made yet.
+Velocity and temperature near the walls of thin gaps. Script: `scripts/rocket_r5_gap.py`
+
+![rocket_r5_slices](rocket_r5_slices.png)
 
 ## rocket_r6_profiles
 
@@ -52,16 +58,42 @@ Sensitivity of the peak wall temperature. Script: `scripts/rocket_r6_jacket.py`
 
 ## rocket_r8_fronts_cfd
 
-Non-dominated designs of the four families. Not made yet.
+Non-dominated designs of the four families. Script: `scripts/rocket_r7_r8_optimize.py report`
+
+![rocket_r8_fronts_cfd](rocket_r8_fronts_cfd.png)
 
 ## rocket_r8_designs_cfd
 
-Knee designs along the wall. Not made yet.
+Knee designs along the wall. Script: `scripts/rocket_r7_r8_optimize.py report`
+
+![rocket_r8_designs_cfd](rocket_r8_designs_cfd.png)
+
+## rocket_r8_fronts_cfd_property76
+
+The same with the weaker property correction that the conjugate CFD supports for lattices. Script: `scripts/rocket_r7_r8_optimize.py --property-scale 0.76 report`
+
+![rocket_r8_fronts_cfd_property76](rocket_r8_fronts_cfd_property76.png)
+
+## rocket_r8_designs_cfd_property76
+
+Knee designs with that correction. Script: `scripts/rocket_r7_r8_optimize.py --property-scale 0.76 report`
+
+![rocket_r8_designs_cfd_property76](rocket_r8_designs_cfd_property76.png)
 
 ## rocket_r9_final
 
-Printable geometry of the chosen design. Not made yet.
+Printable geometry of the chosen design. Script: `scripts/rocket_r9_export.py figure results/rocket_designs/cfd_graded_knee.json --name final`
+
+![rocket_r9_final](rocket_r9_final.png)
 
 ## rocket_r9_final_render
 
-The chosen design with a quarter cut away. Not made yet.
+The chosen design with a quarter cut away. Script: `scripts/rocket_r9_export.py render results/rocket_designs/cfd_graded_knee.json --name final`
+
+![rocket_r9_final_render](rocket_r9_final_render.png)
+
+## rocket_r10_wall
+
+Hot wall at the throat: conjugate CFD against the jacket model. Script: `scripts/rocket_r10_property.py`
+
+![rocket_r10_wall](rocket_r10_wall.png)
