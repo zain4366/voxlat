@@ -1,0 +1,711 @@
+{
+ "design": "cfd_graded_knee.json",
+ "geometry": {
+  "cells_around": [
+   132,
+   144,
+   156,
+   168,
+   156,
+   144,
+   132,
+   120,
+   108,
+   96,
+   84,
+   96,
+   108,
+   120,
+   132,
+   120
+  ],
+  "borders_mm": [
+   26.154782149230144,
+   51.4066075349907,
+   72.05810037522656,
+   106.26057277891019,
+   119.81155234235791,
+   131.51239816467074,
+   141.66313193360023,
+   150.66378256614854,
+   158.61435729156622,
+   169.6151525091253,
+   179.06583567330102,
+   188.2665007643504,
+   199.91734297203794,
+   221.01886834390126,
+   247.9708166269209
+  ],
+  "circumferential_stretch": [
+   0.9373817089703979,
+   1.0714895067156631
+  ],
+  "wall_length_mm": 252.62404448728563,
+  "cells_along": 121.48342655473373,
+  "cells_across": [
+   0.5949241710538157,
+   1.517643483149057
+  ],
+  "flange_radius_mm": 92.28995270353545,
+  "rings": [
+   {
+    "name": "outlet",
+    "x": -156.3283071101509,
+    "r": 68.28995270353545,
+    "radius": 8.0,
+    "windows": 48,
+    "window_r": 62.38995270353544,
+    "window_half": 5.6
+   },
+   {
+    "name": "inlet",
+    "x": 63.16267230887914,
+    "r": 51.19549174002183,
+    "radius": 5.0,
+    "windows": 36,
+    "window_r": 46.89117367191027,
+    "window_half": 3.5
+   }
+  ]
+ },
+ "topology": {
+  "step_mm": 0.12,
+  "connected": true,
+  "trapped_pockets": 0,
+  "largest_pockets_mm3": [],
+  "loose_pieces": 4,
+  "largest_loose_mm3": [
+   0.001186214185259028,
+   0.0010823343205463732,
+   0.0010660144337175542,
+   0.000647805631861335
+  ],
+  "density_error_mean": -0.002607211254797283,
+  "density_error_range": [
+   -0.015626001896309943,
+   0.004447838322089337
+  ]
+ },
+ "enclosed_voids": {
+  "step_mm": 0.4,
+  "count": 0,
+  "largest": []
+ },
+ "windows": {
+  "inlet end": {
+   "s_mm": 242.4327598616884,
+   "x_mm": 62.86034294449322,
+   "cell_mm": 2.2210950810673804,
+   "gap_mm": 3.2383320236889235,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 160696,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.38046875,
+   "throat_mm": 0.966796875,
+   "density": 0.27915282738302044,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "injector end": {
+   "s_mm": 12.076864030695464,
+   "x_mm": -154.2514430794554,
+   "cell_mm": 2.9100959680804106,
+   "gap_mm": 2.080359659629487,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 150242,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.5734375,
+   "throat_mm": 1.2890625,
+   "density": 0.2544745012288258,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "throat": {
+   "s_mm": 175.8894890816441,
+   "x_mm": 6.425849435887088e-15,
+   "cell_mm": 1.6276832002105648,
+   "gap_mm": 1.9578039620626733,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 76309,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.36015624999999996,
+   "throat_mm": 0.673828125,
+   "density": 0.34998509413626255,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "border 1": {
+   "s_mm": 26.154782149230144,
+   "x_mm": -140.17352496092076,
+   "cell_mm": 2.801211532184154,
+   "gap_mm": 2.3384079734189753,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 204331,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.5328124999999999,
+   "throat_mm": 1.279296875,
+   "density": 0.265199615823902,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "border 2": {
+   "s_mm": 51.4066075349907,
+   "x_mm": -114.92169957516019,
+   "cell_mm": 2.582206685945763,
+   "gap_mm": 2.5898285053748076,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 191202,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.4820312499999999,
+   "throat_mm": 1.19140625,
+   "density": 0.2635596724836655,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "border 3": {
+   "s_mm": 72.05810037522656,
+   "x_mm": -94.27020673492433,
+   "cell_mm": 2.391612944328383,
+   "gap_mm": 2.6333682027422336,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 171743,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.44140625,
+   "throat_mm": 1.123046875,
+   "density": 0.2694861744427254,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "border 4": {
+   "s_mm": 106.26057277891019,
+   "x_mm": -61.77066148508069,
+   "cell_mm": 2.079200897631167,
+   "gap_mm": 2.48708127890535,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 124146,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.40078125,
+   "throat_mm": 0.9375,
+   "density": 0.2836423455224648,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "border 5": {
+   "s_mm": 119.81155234235791,
+   "x_mm": -50.03516893697005,
+   "cell_mm": 1.9597737497837948,
+   "gap_mm": 2.3779998826329027,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 109630,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.38046875,
+   "throat_mm": 0.859375,
+   "density": 0.2961796259323998,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "border 6": {
+   "s_mm": 131.51239816467074,
+   "x_mm": -39.90193920908114,
+   "cell_mm": 1.8619002109966638,
+   "gap_mm": 2.27034369235419,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 98611,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.38046875,
+   "throat_mm": 0.830078125,
+   "density": 0.3071649285438393,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "border 7": {
+   "s_mm": 141.66313193360023,
+   "x_mm": -31.111145898133547,
+   "cell_mm": 1.7837141786333754,
+   "gap_mm": 2.1733475721763185,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 89831,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.38046875,
+   "throat_mm": 0.78125,
+   "density": 0.3159625618605109,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "border 8": {
+   "s_mm": 150.66378256614854,
+   "x_mm": -23.316353799756087,
+   "cell_mm": 1.7223281025377462,
+   "gap_mm": 2.090704029434669,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 82829,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.38046875,
+   "throat_mm": 0.7421875,
+   "density": 0.3257226899678717,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "border 9": {
+   "s_mm": 158.61435729156622,
+   "x_mm": -16.431802726484737,
+   "cell_mm": 1.6770897451283466,
+   "gap_mm": 2.0264228455516284,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 79787,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.38046875,
+   "throat_mm": 0.732421875,
+   "density": 0.33316630546890985,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "border 10": {
+   "s_mm": 169.6151525091253,
+   "x_mm": -6.233139970658411,
+   "cell_mm": 1.6356161583288436,
+   "gap_mm": 1.966521545682339,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 76245,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.36015624999999996,
+   "throat_mm": 0.712890625,
+   "density": 0.34457123488871316,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "border 11": {
+   "s_mm": 179.06583567330102,
+   "x_mm": 3.094680288367282,
+   "cell_mm": 1.6288194781889576,
+   "gap_mm": 1.9624465935351565,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 77791,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.36015624999999996,
+   "throat_mm": 0.68359375,
+   "density": 0.35159138365860054,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "border 12": {
+   "s_mm": 188.2665007643504,
+   "x_mm": 11.621228238780935,
+   "cell_mm": 1.6506274834371397,
+   "gap_mm": 2.0102500147889057,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 80876,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.38046875,
+   "throat_mm": 0.68359375,
+   "density": 0.3554223485930503,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "border 13": {
+   "s_mm": 199.91734297203794,
+   "x_mm": 22.485355635598214,
+   "cell_mm": 1.7132001750008703,
+   "gap_mm": 2.1402314802830564,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 92760,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.38046875,
+   "throat_mm": 0.732421875,
+   "density": 0.35336739008697043,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "border 14": {
+   "s_mm": 221.01886834390126,
+   "x_mm": 42.37057234522051,
+   "cell_mm": 1.9133561565787607,
+   "gap_mm": 2.5638763660788166,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 130738,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.38046875,
+   "throat_mm": 0.830078125,
+   "density": 0.3306499543496789,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "border 15": {
+   "s_mm": 247.9708166269209,
+   "x_mm": 68.21546305003702,
+   "cell_mm": 2.317363762974862,
+   "gap_mm": 3.4536033729181215,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 254792,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.38046875,
+   "throat_mm": 1.03515625,
+   "density": 0.4011108032543261,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "section 1": {
+   "s_mm": 13.077391074615072,
+   "x_mm": -153.25091603553582,
+   "cell_mm": 2.902767794321343,
+   "gap_mm": 2.101835907067893,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 155060,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.5734375,
+   "throat_mm": 1.2890625,
+   "density": 0.2553445158400548,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "section 2": {
+   "s_mm": 38.78069484211042,
+   "x_mm": -127.54761226804047,
+   "cell_mm": 2.694679185214997,
+   "gap_mm": 2.49508331135553,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 191489,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.5328124999999999,
+   "throat_mm": 1.240234375,
+   "density": 0.25134506869399376,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "section 3": {
+   "s_mm": 61.73235395510863,
+   "x_mm": -104.59595315504225,
+   "cell_mm": 2.487459293118664,
+   "gap_mm": 2.6271714649697335,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 176723,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.4820312499999999,
+   "throat_mm": 1.171875,
+   "density": 0.2590798073060673,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "section 4": {
+   "s_mm": 89.15933657706837,
+   "x_mm": -77.20864832150326,
+   "cell_mm": 2.2338679219986095,
+   "gap_mm": 2.587480888255686,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 142190,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.42109374999999993,
+   "throat_mm": 1.044921875,
+   "density": 0.26546855133966496,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "section 5": {
+   "s_mm": 113.03606256063405,
+   "x_mm": -55.90291521102537,
+   "cell_mm": 2.0189157792630086,
+   "gap_mm": 2.435212988278998,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 114117,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.40078125,
+   "throat_mm": 0.927734375,
+   "density": 0.2798322727774304,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "section 6": {
+   "s_mm": 125.66197525351433,
+   "x_mm": -44.9685540730256,
+   "cell_mm": 1.9100214866176193,
+   "gap_mm": 2.3252417608046416,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 102590,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.38046875,
+   "throat_mm": 0.849609375,
+   "density": 0.29394404776913113,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "section 7": {
+   "s_mm": 136.5877650491355,
+   "x_mm": -35.50654255360745,
+   "cell_mm": 1.8218352959194517,
+   "gap_mm": 2.2218225075269125,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 91544,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.38046875,
+   "throat_mm": 0.8203125,
+   "density": 0.3048519764227913,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "section 8": {
+   "s_mm": 146.1634572498744,
+   "x_mm": -27.213749848944794,
+   "cell_mm": 1.7518945385261298,
+   "gap_mm": 2.131202770076812,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 84805,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.38046875,
+   "throat_mm": 0.78125,
+   "density": 0.31740892809689386,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "section 9": {
+   "s_mm": 154.6390699288574,
+   "x_mm": -19.87365395630602,
+   "cell_mm": 1.6984550383856067,
+   "gap_mm": 2.0571051407398038,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 78807,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.38046875,
+   "throat_mm": 0.732421875,
+   "density": 0.32755317070737716,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "section 10": {
+   "s_mm": 164.11475490034576,
+   "x_mm": -11.503874010552906,
+   "cell_mm": 1.6525838320369577,
+   "gap_mm": 1.9907728826529247,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 76033,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.38046875,
+   "throat_mm": 0.712890625,
+   "density": 0.333201863367647,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "section 11": {
+   "s_mm": 174.34049409121315,
+   "x_mm": -1.5483839402055477,
+   "cell_mm": 1.6284060722084535,
+   "gap_mm": 1.957812704125685,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 74887,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.38046875,
+   "throat_mm": 0.712890625,
+   "density": 0.34493447870845906,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "section 12": {
+   "s_mm": 183.6661682188257,
+   "x_mm": 7.352241407302616,
+   "cell_mm": 1.6364444964168385,
+   "gap_mm": 1.980108069495746,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 76607,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.38046875,
+   "throat_mm": 0.68359375,
+   "density": 0.3482991279677739,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "section 13": {
+   "s_mm": 194.09192186819416,
+   "x_mm": 17.04366797748666,
+   "cell_mm": 1.677330652973315,
+   "gap_mm": 2.0657793220542517,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 84811,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.38046875,
+   "throat_mm": 0.712890625,
+   "density": 0.3493557529122934,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "section 14": {
+   "s_mm": 210.4681056579696,
+   "x_mm": 32.39265610499114,
+   "cell_mm": 1.799999563607358,
+   "gap_mm": 2.322165355760939,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 108171,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.38046875,
+   "throat_mm": 0.78125,
+   "density": 0.3397725238171521,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "section 15": {
+   "s_mm": 234.49484248541108,
+   "x_mm": 55.22580645461272,
+   "cell_mm": 2.095054775901243,
+   "gap_mm": 2.9593290104876075,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 163421,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.38046875,
+   "throat_mm": 0.927734375,
+   "density": 0.29640586060920443,
+   "wall_ok": true,
+   "pore_ok": true
+  },
+  "section 16": {
+   "s_mm": 250.29743055710327,
+   "x_mm": 70.47244096457824,
+   "cell_mm": 2.3598603410055485,
+   "gap_mm": 3.549173606136634,
+   "voxel_mm": 0.07,
+   "evaluated_voxels": 211328,
+   "resolution_mm": [
+    -0.052500000000000005,
+    0.052500000000000005
+   ],
+   "thin_voxels_at_limit": 0,
+   "min_wall_mm": 0.38046875,
+   "throat_mm": 1.044921875,
+   "density": 0.444669824322931,
+   "wall_ok": true,
+   "pore_ok": true
+  }
+ },
+ "wall_ok": true,
+ "pore_ok": true,
+ "seconds": 50.54161715507507
+}

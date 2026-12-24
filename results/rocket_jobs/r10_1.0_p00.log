@@ -1,0 +1,701 @@
+SectorCase(w=0.965354601700683, rho=0.34612014014950476, cell_size=0.001627683104692843, gap=0.0019578037119449333, liner_thickness=0.0008, conductivity=320.0, pressure=7637982.380052008, temperature=210.2296732976617, mass_flux=2698.9857782438908, gas_coefficient=12090.372436481635, gas_temperature=3001.396125526082, cells=2, base=32, phase=0.0, iterations=3000, average=1000, yplus=5.0, correction=0.33, frozen=100, start_relaxation=(1.0, 0.3, 0.6, 0.5), fluid='Methane')
+repair 1 bad cells 730 vertices 5042
+repair 2 bad cells 10 vertices 44
+repair 3 bad cells 0 vertices 0
+cells below target before and after the repair: 730 0 invalid: 0
+{
+ "mesh": {
+  "n": 32,
+  "length": 2,
+  "layers": 15,
+  "layer_thickness": 0.040625,
+  "first_layer": 0.0002554938161049171,
+  "core_cells": 36954,
+  "surface_quads": 15864,
+  "thin_layer_share": 0.18895348837209303,
+  "min_layer_scale": 0.16795428413370392,
+  "repaired_cells": 730,
+  "repair_sweeps": 3,
+  "cells_below_target": 0,
+  "zones": {
+   "fluid": 274914,
+   "solid": 66708
+  },
+  "variant": [
+   0,
+   1.0
+  ],
+  "cells": 341622,
+  "volume": 3.3886248545479045,
+  "min_volume": 3.6298106145381035e-08,
+  "bad_pyramids": 0,
+  "max_non_orthogonality": 83.8908428621594,
+  "mean_non_orthogonality": 12.844920696208856,
+  "share_above_70": 0.0007355335984422131,
+  "max_skewness": 5.362036775602254,
+  "skew_faces": 814,
+  "wall_area": {
+   "cold": 1.2654996050707825,
+   "gas_side": 1.9999999999999998,
+   "lattice_end": 0.7345003949292174
+  }
+ },
+ "cells": {
+  "fluid": 274914,
+  "solid": 66708
+ },
+ "mass_flow": 0.005623899616024882,
+ "inlet_velocity": 17.798370333313716
+} 15 s
+Unable to find image 'opencfd/openfoam-dev:2512' locally
+2512: Pulling from opencfd/openfoam-dev
+da1de3abf8bd: Pulling fs layer
+a3629ac5b9f4: Pulling fs layer
+b48bd076bb9c: Pulling fs layer
+f48c670c8a7a: Pulling fs layer
+b4a2ae79edc9: Pulling fs layer
+350bdd4c6443: Pulling fs layer
+350bdd4c6443: Download complete
+f48c670c8a7a: Download complete
+b48bd076bb9c: Download complete
+a3629ac5b9f4: Download complete
+cdde5c8c3be0: Download complete
+da1de3abf8bd: Download complete
+a3629ac5b9f4: Pull complete
+350bdd4c6443: Pull complete
+b4a2ae79edc9: Download complete
+b4a2ae79edc9: Pull complete
+b48bd076bb9c: Pull complete
+f48c670c8a7a: Pull complete
+da1de3abf8bd: Pull complete
+Digest: sha256:780d7c1ce9d3d8c46a42ea8455a2652f165463d20f0d86195555359f9a2a042c
+Status: Downloaded newer image for opencfd/openfoam-dev:2512
+nu              6.87996e-05;
+endTime         200;
+nu              6.87996e-06;
+endTime         400;
+nu              6.87996e-07;
+endTime         600;
+nu              1.0035e-07;
+endTime         800;
+=== extremes in precursor
+Time = 1
+time step continuity errors : sum local = 634.6696641, global = 18.49080194, cumulative = 18.49080194
+    max(mag(U)) = 22.6223425 in cell 9193 at location (0.001866653914 0.00140174644 0.001402189737) on processor 1
+Time = 2
+time step continuity errors : sum local = 228.5681051, global = 5.849487916, cumulative = 24.34028986
+    max(mag(U)) = 28.61222012 in cell 9208 at location (0.001879856289 0.001485032596 0.001360567947) on processor 1
+Time = 3
+time step continuity errors : sum local = 310.8289236, global = 8.764434993, cumulative = 33.10472485
+    max(mag(U)) = 38.18271509 in cell 9208 at location (0.001879856289 0.001485032596 0.001360567947) on processor 1
+Time = 4
+time step continuity errors : sum local = 558.1170747, global = -12.16991262, cumulative = 20.93481223
+    max(mag(U)) = 44.52641222 in cell 9208 at location (0.001879856289 0.001485032596 0.001360567947) on processor 1
+Time = 5
+time step continuity errors : sum local = 547.7919555, global = -13.32672771, cumulative = 7.608084521
+    max(mag(U)) = 45.58484528 in cell 9209 at location (0.001872508815 0.001447276257 0.001443813211) on processor 1
+Time = 6
+...
+Time = 25
+time step continuity errors : sum local = 34.65770248, global = -0.814118087, cumulative = 2.817422677
+    max(mag(U)) = 31.70138729 in cell 9630 at location (0.001434391808 0.000284013249 0.0002838281878) on processor 1
+Time = 50
+time step continuity errors : sum local = 2.491370429, global = 0.09256426706, cumulative = 3.045043113
+    max(mag(U)) = 32.3932562 in cell 11476 at location (0.0005927216943 0.0001488285245 0.0003313251518) on processor 0
+Time = 75
+time step continuity errors : sum local = 0.5248119021, global = -0.01823156958, cumulative = 2.94596208
+    max(mag(U)) = 32.56835932 in cell 12844 at location (0.00146855303 0.0002890208874 0.0003600987491) on processor 1
+Time = 100
+time step continuity errors : sum local = 0.3315626176, global = -0.005210780946, cumulative = 2.833965632
+    max(mag(U)) = 32.69042902 in cell 12844 at location (0.00146855303 0.0002890208874 0.0003600987491) on processor 1
+Time = 125
+time step continuity errors : sum local = 0.1998646998, global = -0.002695294799, cumulative = 2.741771235
+    max(mag(U)) = 32.76392596 in cell 12844 at location (0.00146855303 0.0002890208874 0.0003600987491) on processor 1
+Time = 150
+time step continuity errors : sum local = 0.1173396354, global = -0.0009418301508, cumulative = 2.692208879
+    max(mag(U)) = 32.89659562 in cell 6110 at location (0.001629671674 0.0008034915802 0.003147768048) on processor 3
+Time = 175
+time step continuity errors : sum local = 0.0701576785, global = -0.0003457519452, cumulative = 2.674939608
+    max(mag(U)) = 33.28579269 in cell 6110 at location (0.001629671674 0.0008034915802 0.003147768048) on processor 3
+Time = 200
+time step continuity errors : sum local = 0.07378748683, global = -6.558192468e-05, cumulative = 2.656021523
+    max(mag(U)) = 33.51267364 in cell 6110 at location (0.001629671674 0.0008034915802 0.003147768048) on processor 3
+Time = 225
+time step continuity errors : sum local = 2.336336869, global = -0.01202046459, cumulative = 4.559388474
+    max(mag(U)) = 35.34243816 in cell 19529 at location (0.0006131002027 0.000137487587 0.0003367947873) on processor 0
+Time = 250
+time step continuity errors : sum local = 2.074495067, global = 0.008244017851, cumulative = 4.831279246
+    max(mag(U)) = 35.41636893 in cell 23536 at location (0.0006199681367 0.0001336651163 0.0003386388996) on processor 0
+Time = 275
+time step continuity errors : sum local = 1.023614291, global = 0.02321551429, cumulative = 5.13339234
+    max(mag(U)) = 35.61367771 in cell 23536 at location (0.0006199681367 0.0001336651163 0.0003386388996) on processor 0
+Time = 300
+time step continuity errors : sum local = 0.5737898241, global = 0.001112839077, cumulative = 5.26567301
+    max(mag(U)) = 35.64625838 in cell 23536 at location (0.0006199681367 0.0001336651163 0.0003386388996) on processor 0
+Time = 325
+time step continuity errors : sum local = 0.3175672188, global = 0.002661316862, cumulative = 5.36648109
+    max(mag(U)) = 35.66360302 in cell 23536 at location (0.0006199681367 0.0001336651163 0.0003386388996) on processor 0
+Time = 350
+time step continuity errors : sum local = 0.184765526, global = -0.0001083166115, cumulative = 5.372544701
+    max(mag(U)) = 35.67252685 in cell 23536 at location (0.0006199681367 0.0001336651163 0.0003386388996) on processor 0
+Time = 375
+time step continuity errors : sum local = 0.1087630623, global = 0.001368844084, cumulative = 5.382971362
+    max(mag(U)) = 35.67256283 in cell 23536 at location (0.0006199681367 0.0001336651163 0.0003386388996) on processor 0
+Time = 400
+time step continuity errors : sum local = 0.06233155065, global = 0.000750341495, cumulative = 5.411343382
+    max(mag(U)) = 35.67066516 in cell 23536 at location (0.0006199681367 0.0001336651163 0.0003386388996) on processor 0
+Time = 425
+time step continuity errors : sum local = 1.935479734, global = -0.00616684489, cumulative = 5.46583057
+    max(mag(U)) = 36.46455942 in cell 35520 at location (0.0006419144187 0.0001248332479 0.0003043782358) on processor 0
+Time = 450
+time step continuity errors : sum local = 1.059900749, global = 0.0001297786689, cumulative = 5.551589767
+    max(mag(U)) = 36.54517611 in cell 35521 at location (0.0006325491627 0.0001266622585 0.000342018095) on processor 0
+Time = 475
+time step continuity errors : sum local = 0.8851860081, global = 0.0002956239606, cumulative = 5.521435732
+    max(mag(U)) = 36.65519935 in cell 35521 at location (0.0006325491627 0.0001266622585 0.000342018095) on processor 0
+Time = 500
+time step continuity errors : sum local = 0.6842546775, global = -0.001010002698, cumulative = 5.54073061
+    max(mag(U)) = 36.68210503 in cell 35521 at location (0.0006325491627 0.0001266622585 0.000342018095) on processor 0
+Time = 525
+time step continuity errors : sum local = 0.4689177391, global = -0.0006216889466, cumulative = 5.519752101
+    max(mag(U)) = 36.69110649 in cell 35521 at location (0.0006325491627 0.0001266622585 0.000342018095) on processor 0
+Time = 550
+time step continuity errors : sum local = 0.3292235226, global = -0.0002355729747, cumulative = 5.511439909
+    max(mag(U)) = 36.70025903 in cell 35521 at location (0.0006325491627 0.0001266622585 0.000342018095) on processor 0
+Time = 575
+time step continuity errors : sum local = 0.2537148518, global = -0.0001928856933, cumulative = 5.510403373
+    max(mag(U)) = 36.70564833 in cell 35521 at location (0.0006325491627 0.0001266622585 0.000342018095) on processor 0
+Time = 600
+time step continuity errors : sum local = 0.1911516984, global = -0.0008671804614, cumulative = 5.500901634
+    max(mag(U)) = 36.70637224 in cell 35521 at location (0.0006325491627 0.0001266622585 0.000342018095) on processor 0
+Time = 625
+time step continuity errors : sum local = 0.7684777983, global = 0.001134395239, cumulative = 5.498108638
+    max(mag(U)) = 36.95029307 in cell 43510 at location (0.000646547104 0.0001231228431 0.0003056702855) on processor 0
+Time = 650
+time step continuity errors : sum local = 0.8479874308, global = -0.001791083448, cumulative = 5.506736436
+    max(mag(U)) = 37.00659994 in cell 39516 at location (0.0006349993484 0.000125298317 0.000342676371) on processor 0
+Time = 675
+time step continuity errors : sum local = 0.7504417686, global = -0.001105684694, cumulative = 5.471467121
+    max(mag(U)) = 37.01354241 in cell 39516 at location (0.0006349993484 0.000125298317 0.000342676371) on processor 0
+Time = 700
+time step continuity errors : sum local = 0.5877620107, global = -0.0009659968325, cumulative = 5.444840426
+    max(mag(U)) = 36.98092395 in cell 39516 at location (0.0006349993484 0.000125298317 0.000342676371) on processor 0
+Time = 725
+time step continuity errors : sum local = 0.4100599432, global = -0.0004373587209, cumulative = 5.429042321
+    max(mag(U)) = 36.94015723 in cell 39516 at location (0.0006349993484 0.000125298317 0.000342676371) on processor 0
+Time = 750
+time step continuity errors : sum local = 0.2879559525, global = -0.0003173209371, cumulative = 5.419772836
+    max(mag(U)) = 36.91307459 in cell 39516 at location (0.0006349993484 0.000125298317 0.000342676371) on processor 0
+Time = 775
+time step continuity errors : sum local = 0.202631506, global = -0.0002049453125, cumulative = 5.413520404
+    max(mag(U)) = 36.89593922 in cell 39516 at location (0.0006349993484 0.000125298317 0.000342676371) on processor 0
+Time = 800
+time step continuity errors : sum local = 0.1388655568, global = -7.688587885e-05, cumulative = 5.410326745
+    max(mag(U)) = 36.88471438 in cell 39516 at location (0.0006349993484 0.000125298317 0.000342676371) on processor 0
+=== extremes in start
+Time = 1
+Min/max T:210.2107686 609.0668389
+Min/max T:561.5427552 623.9019022
+Min/max T:547.0920705 628.1845628
+    max(mag(U)) = 36.88471438 in cell 39352 at location (0.0006349993484 0.000125298317 0.000342676371) on processor 2
+Time = 2
+Min/max T:210.2037903 595.4484073
+Min/max T:545.5288928 631.0821177
+Min/max T:556.334527 633.1809687
+    max(mag(U)) = 36.88471438 in cell 39352 at location (0.0006349993484 0.000125298317 0.000342676371) on processor 2
+Time = 3
+Min/max T:210.2021117 594.0356735
+Min/max T:555.699658 634.8028102
+Min/max T:555.6326949 636.2865597
+    max(mag(U)) = 36.88471438 in cell 39352 at location (0.0006349993484 0.000125298317 0.000342676371) on processor 2
+Time = 4
+...
+Time = 25
+Min/max T:210.2051976 596.2877121
+Min/max T:487.2618713 653.9890083
+Min/max T:486.0086402 654.1363064
+    max(mag(U)) = 36.88471438 in cell 39352 at location (0.0006349993484 0.000125298317 0.000342676371) on processor 2
+Time = 50
+Min/max T:210.2043717 596.3055991
+Min/max T:428.4004226 656.3247043
+Min/max T:427.4782314 656.3027619
+    max(mag(U)) = 36.88471438 in cell 39352 at location (0.0006349993484 0.000125298317 0.000342676371) on processor 2
+Time = 75
+Min/max T:210.2034727 591.6176949
+Min/max T:385.5241333 653.0921349
+Min/max T:384.8266448 652.992796
+    max(mag(U)) = 36.88471438 in cell 39352 at location (0.0006349993484 0.000125298317 0.000342676371) on processor 2
+Time = 100
+Min/max T:210.2028856 584.8140591
+Min/max T:354.0289611 646.932323
+Min/max T:353.467629 646.7901519
+    max(mag(U)) = 36.88471438 in cell 39352 at location (0.0006349993484 0.000125298317 0.000342676371) on processor 2
+Time = 125
+Min/max T:210.1681487 589.9560542
+time step continuity errors : sum local = 562.0637305, global = -0.2957908227, cumulative = -16.53118972
+Min/max T:341.168347 644.4719955
+Min/max T:340.9592899 644.5123444
+    max(mag(U)) = 37.54800653 in cell 51144 at location (0.000649313881 0.0001221012535 0.0003064419876) on processor 2
+Time = 150
+Min/max T:210.1751058 592.9252279
+time step continuity errors : sum local = 83.08844599, global = 0.03085784686, cumulative = -18.6332985
+Min/max T:332.4993683 647.0409703
+Min/max T:332.3403932 647.0913832
+    max(mag(U)) = 38.10716353 in cell 47715 at location (3.569666689e-05 0.0007452209993 0.0001476029481) on processor 2
+Time = 175
+Min/max T:210.1964515 594.7723472
+time step continuity errors : sum local = 51.96567734, global = -0.03968050255, cumulative = -18.56904951
+Min/max T:325.8071351 649.1575629
+Min/max T:325.6833035 649.1913159
+    max(mag(U)) = 38.37072324 in cell 47715 at location (3.569666689e-05 0.0007452209993 0.0001476029481) on processor 2
+Time = 200
+Min/max T:210.2168087 595.867417
+time step continuity errors : sum local = 30.93436688, global = -0.0475042063, cumulative = -19.79921492
+Min/max T:320.5510924 650.500764
+Min/max T:320.4530804 650.521352
+    max(mag(U)) = 38.45339355 in cell 47715 at location (3.569666689e-05 0.0007452209993 0.0001476029481) on processor 2
+Time = 225
+Min/max T:210.2238079 596.4978584
+time step continuity errors : sum local = 21.18925644, global = -0.03129724863, cumulative = -20.72852679
+Min/max T:316.3614226 651.2995325
+Min/max T:316.2829646 651.3112229
+    max(mag(U)) = 38.49570125 in cell 47715 at location (3.569666689e-05 0.0007452209993 0.0001476029481) on processor 2
+Time = 250
+Min/max T:210.223749 596.794178
+time step continuity errors : sum local = 14.94525989, global = -0.01253708084, cumulative = -21.21869788
+Min/max T:312.9918188 651.7173027
+Min/max T:312.9284895 651.7225053
+    max(mag(U)) = 38.51956396 in cell 47715 at location (3.569666689e-05 0.0007452209993 0.0001476029481) on processor 2
+Time = 275
+Min/max T:210.2237073 596.8393642
+time step continuity errors : sum local = 10.59468731, global = -0.01658817139, cumulative = -21.54251788
+Min/max T:310.2689937 651.8513705
+Min/max T:310.2177061 651.8516408
+    max(mag(U)) = 38.53142151 in cell 47715 at location (3.569666689e-05 0.0007452209993 0.0001476029481) on processor 2
+Time = 300
+Min/max T:210.223672 596.6983722
+time step continuity errors : sum local = 7.123815325, global = -0.01364759443, cumulative = -21.89362563
+Min/max T:308.0566694 651.7679065
+Min/max T:308.0148856 651.7644112
+    max(mag(U)) = 38.53485085 in cell 47715 at location (3.569666689e-05 0.0007452209993 0.0001476029481) on processor 2
+Time = 325
+Min/max T:210.2236447 596.4237389
+time step continuity errors : sum local = 4.968574804, global = -0.01211340023, cumulative = -22.21626894
+Min/max T:306.2477812 651.5238977
+Min/max T:306.2135073 651.5177718
+    max(mag(U)) = 38.53230009 in cell 47715 at location (3.569666689e-05 0.0007452209993 0.0001476029481) on processor 2
+Time = 350
+Min/max T:210.2236237 596.0647598
+time step continuity errors : sum local = 3.507228125, global = -0.009211872099, cumulative = -22.4850002
+Min/max T:304.7586373 651.1748337
+Min/max T:304.7303333 651.1671202
+    max(mag(U)) = 38.52554173 in cell 47715 at location (3.569666689e-05 0.0007452209993 0.0001476029481) on processor 2
+Time = 375
+Min/max T:210.2236051 595.6568502
+time step continuity errors : sum local = 2.556472318, global = -0.005175624213, cumulative = -22.65968001
+Min/max T:303.5243185 650.7660257
+Min/max T:303.5007783 650.7574683
+    max(mag(U)) = 38.51582717 in cell 47715 at location (3.569666689e-05 0.0007452209993 0.0001476029481) on processor 2
+Time = 400
+Min/max T:210.2235872 595.2212783
+time step continuity errors : sum local = 2.156720736, global = -0.002827923372, cumulative = -22.75398955
+Min/max T:302.49382 650.3269158
+Min/max T:302.4740957 650.31796
+    max(mag(U)) = 38.50409715 in cell 47715 at location (3.569666689e-05 0.0007452209993 0.0001476029481) on processor 2
+=== run/case/log.checkMesh_fluid
+    Face vertices OK.
+    Number of regions: 1 (OK).
+
+Checking patch topology for multiply connected surfaces...
+    Patch               Faces    Points     Surface topology
+    wet                 14824    15389    ok (non-closed singly connected)  
+    cold                1040     1222     ok (non-closed singly connected)  
+    per_y_0             6299     6555     ok (non-closed singly connected)  
+    per_y_1             6299     6555     ok (non-closed singly connected)  
+    inlet               3159     3328     ok (non-closed singly connected)  
+    outlet              3159     3327     ok (non-closed singly connected)  
+    ".*"                34780    34750    ok (closed singly connected)      
+
+
+Checking faceZone topology for multiply connected surfaces...
+    No faceZones found.
+
+Checking basic cellZone addressing...
+    No cellZones found.
+
+Checking basic pointZone addressing...
+    No pointZones found.
+
+Checking geometry...
+    Overall domain bounding box (0 -5.631238573e-05 -5.639809245e-05) (0.001957803712 0.001726295589 0.003355453538)
+    Mesh has 3 geometric (non-empty/wedge) directions (1 1 1)
+    Mesh has 3 solution (non-empty) directions (1 1 1)
+    Boundary openness (6.413024006e-16 -1.794264335e-16 1.801759026e-16) OK.
+    Max cell openness = 2.66713525e-15 OK.
+    Max aspect ratio = 544.9808444 OK.
+    Minimum face area = 3.409167764e-12. Maximum face area = 1.324802758e-08.  Face area magnitudes OK.
+    Min volume = 1.565285395e-16. Max volume = 8.175903388e-13.  Total volume = 6.783356983e-09.  Cell volumes OK.
+    Mesh non-orthogonality Max: 78.53067874 average: 16.27104749
+   *Number of severely non-orthogonal (> 70 degrees) faces: 192.
+    Non-orthogonality check OK.
+  <<Writing 192 non-orthogonal faces to set nonOrthoFaces
+    Face pyramids OK.
+ ***Max skewness = 5.362036776, 814 highly skew faces detected which may impair the quality of the results
+  <<Writing 814 skew faces to set skewFaces
+    Coupled point location match (average 3.333067516e-15) OK.
+
+Failed 1 mesh checks.
+
+End
+
+=== run/case/log.checkMesh_solid
+    Upper triangular ordering OK.
+    Face vertices OK.
+    Number of regions: 1 (OK).
+
+Checking patch topology for multiply connected surfaces...
+    Patch               Faces    Points     Surface topology
+    wet                 14824    15389    ok (non-closed singly connected)  
+    gas_side            2304     2407     ok (non-closed singly connected)  
+    lattice_end         1264     1447     ok (non-closed singly connected)  
+    per_y_0             1969     2205     ok (non-closed singly connected)  
+    per_y_1             1969     2205     ok (non-closed singly connected)  
+    solid_end           1968     2235     ok (non-closed singly connected)  
+    ".*"                24298    24262    ok (closed singly connected)      
+
+
+Checking faceZone topology for multiply connected surfaces...
+    No faceZones found.
+
+Checking basic cellZone addressing...
+    No cellZones found.
+
+Checking basic pointZone addressing...
+    No pointZones found.
+
+Checking geometry...
+    Overall domain bounding box (-0.0008 -7.049631457e-05 -7.058715426e-05) (0.001957803712 0.001744200546 0.003372761362)
+    Mesh has 3 geometric (non-empty/wedge) directions (1 1 1)
+    Mesh has 3 solution (non-empty) directions (1 1 1)
+    Boundary openness (-5.352701099e-16 -3.723160472e-17 -7.934675013e-17) OK.
+    Max cell openness = 2.99667869e-16 OK.
+    Max aspect ratio = 39.84485267 OK.
+    Minimum face area = 4.963183376e-11. Maximum face area = 1.179788929e-08.  Face area magnitudes OK.
+    Min volume = 9.357692986e-15. Max volume = 6.522265048e-13.  Total volume = 7.829430173e-09.  Cell volumes OK.
+    Mesh non-orthogonality Max: 83.89084287 average: 24.7671893
+   *Number of severely non-orthogonal (> 70 degrees) faces: 551.
+    Non-orthogonality check OK.
+  <<Writing 551 non-orthogonal faces to set nonOrthoFaces
+    Face pyramids OK.
+    Max skewness = 1.835166599 OK.
+    Coupled point location match (average 2.854550255e-15) OK.
+
+Mesh OK.
+
+End
+
+=== run/case/log.decompose
+    Number of faces shared with processor 0 = 763
+    Number of faces shared with processor 0 = 9
+    Number of faces shared with processor 2 = 95
+    Number of faces shared with processor 3 = 466
+    Number of processor patches = 4
+    Number of processor faces = 1333
+    Number of boundary faces = 5469
+
+Processor 2
+    Number of cells = 16630
+    Number of points = 20777
+    Number of faces shared with processor 0 = 406
+    Number of faces shared with processor 0 = 8
+    Number of faces shared with processor 1 = 95
+    Number of faces shared with processor 3 = 649
+    Number of faces shared with processor 3 = 5
+    Number of processor patches = 5
+    Number of processor faces = 1163
+    Number of boundary faces = 6691
+
+Processor 3
+    Number of cells = 16664
+    Number of points = 20256
+    Number of faces shared with processor 0 = 106
+    Number of faces shared with processor 1 = 466
+    Number of faces shared with processor 2 = 649
+    Number of faces shared with processor 2 = 5
+    Number of processor patches = 4
+    Number of processor faces = 1226
+    Number of boundary faces = 5674
+
+Number of processor faces = 2507
+Max number of cells = 16821 (0.8634646519% above average 16677)
+Max number of processor patches = 5 (11.11111111% above average 4.5)
+Max number of faces between processors = 1333 (6.342241723% above average 1253.5)
+
+Time = 0
+
+Processor 0: field transfer
+Processor 1: field transfer
+Processor 2: field transfer
+Processor 3: field transfer
+
+End
+
+=== run/case/log.flow
+    Calculating averages
+
+fieldAverage mean_fluid write:
+    Calculating averages
+
+Time = 3000
+
+
+Solving for fluid region fluid
+DILUPBiCGStab:  Solving for Ux, Initial residual = 0.006850196423, Final residual = 6.66582431e-05, No Iterations 1
+DILUPBiCGStab:  Solving for Uy, Initial residual = 0.003681808451, Final residual = 3.565638427e-05, No Iterations 1
+DILUPBiCGStab:  Solving for Uz, Initial residual = 0.006125037366, Final residual = 5.842599138e-05, No Iterations 1
+DILUPBiCGStab:  Solving for h, Initial residual = 0.0008667941032, Final residual = 6.99570486e-06, No Iterations 1
+limitTemperature=limit, Type=Lower, LimitedCells=0, CellsPercent=0, Tmin=102, UnlimitedTmin=210.2144133
+limitTemperature=limit, Type=Upper, LimitedCells=0, CellsPercent=0, Tmax=1198, UnlimitedTmax=561.9843791
+Min/max T:210.2144032 569.9965763
+GAMG:  Solving for p_rgh, Initial residual = 0.0308733647, Final residual = 0.0005901930374, No Iterations 14
+GAMG:  Solving for p_rgh, Initial residual = 0.008162002367, Final residual = 0.0001600158089, No Iterations 28
+time step continuity errors : sum local = 648.3586105, global = -0.3256495877, cumulative = -282.670945
+Min/max rho:25.52734482 167.925722
+DILUPBiCGStab:  Solving for omega, Initial residual = 1.567306847e-08, Final residual = 1.911524833e-11, No Iterations 1
+DILUPBiCGStab:  Solving for k, Initial residual = 0.007110871787, Final residual = 1.76854099e-05, No Iterations 1
+
+Solving for solid region solid
+DICPCG:  Solving for h, Initial residual = 1.544436917e-05, Final residual = 1.170611113e-07, No Iterations 7
+Min/max T:283.3059798 626.0515597
+
+Solving for solid region solid
+DICPCG:  Solving for h, Initial residual = 1.274931655e-05, Final residual = 8.629300806e-08, No Iterations 7
+Min/max T:283.3132465 626.0514535
+ExecutionTime = 1933.59 s  ClockTime = 1949 s
+
+fieldAverage mean_solid write:
+    Calculating averages
+
+    Writing average fields
+
+fieldAverage mean_fluid write:
+    Calculating averages
+
+    Writing average fields
+
+End
+
+Finalising parallel run
+=== run/case/log.precursor
+fieldMinMax extremes write:
+    min(mag(U)) = 0 in cell 65419 at location (0 6.828506777e-06 6.451872525e-06) on processor 0
+    max(mag(U)) = 36.88545656 in cell 39516 at location (0.0006349993484 0.000125298317 0.000342676371) on processor 0
+    min(p) = -229.9113496 in cell 67397 at location (0.0006332225643 0.001103080362 0.002457772398) on processor 2
+    max(p) = 1101.18063 in cell 67727 at location (2.330948946e-05 0.0007941225662 0.000101135537) on processor 0
+
+Time = 799
+
+DILUPBiCGStab:  Solving for Ux, Initial residual = 0.0001887752186, Final residual = 5.408044942e-07, No Iterations 1
+DILUPBiCGStab:  Solving for Uy, Initial residual = 0.0001892578583, Final residual = 4.947663651e-07, No Iterations 1
+DILUPBiCGStab:  Solving for Uz, Initial residual = 0.0001625992905, Final residual = 4.375687414e-07, No Iterations 1
+GAMG:  Solving for p, Initial residual = 0.001477004601, Final residual = 2.883610899e-05, No Iterations 32
+GAMG:  Solving for p, Initial residual = 0.0004188769041, Final residual = 8.178759328e-06, No Iterations 34
+time step continuity errors : sum local = 0.1408198184, global = -8.108132982e-05, cumulative = 5.410403631
+DILUPBiCGStab:  Solving for omega, Initial residual = 2.392996143e-09, Final residual = 7.72234742e-11, No Iterations 1
+DILUPBiCGStab:  Solving for k, Initial residual = 0.0001929625946, Final residual = 4.55258648e-07, No Iterations 1
+ExecutionTime = 145.53 s  ClockTime = 146 s
+
+fieldMinMax extremes write:
+    min(mag(U)) = 0 in cell 65419 at location (0 6.828506777e-06 6.451872525e-06) on processor 0
+    max(mag(U)) = 36.88508263 in cell 39516 at location (0.0006349993484 0.000125298317 0.000342676371) on processor 0
+    min(p) = -229.8790211 in cell 67397 at location (0.0006332225643 0.001103080362 0.002457772398) on processor 2
+    max(p) = 1101.204443 in cell 67727 at location (2.330948946e-05 0.0007941225662 0.000101135537) on processor 0
+
+Time = 800
+
+DILUPBiCGStab:  Solving for Ux, Initial residual = 0.0001855003777, Final residual = 5.307714997e-07, No Iterations 1
+DILUPBiCGStab:  Solving for Uy, Initial residual = 0.0001864941993, Final residual = 4.873609004e-07, No Iterations 1
+DILUPBiCGStab:  Solving for Uz, Initial residual = 0.0001603525057, Final residual = 4.307612799e-07, No Iterations 1
+GAMG:  Solving for p, Initial residual = 0.001455147131, Final residual = 2.843974215e-05, No Iterations 32
+GAMG:  Solving for p, Initial residual = 0.000412694046, Final residual = 8.065057633e-06, No Iterations 34
+time step continuity errors : sum local = 0.1388655568, global = -7.688587885e-05, cumulative = 5.410326745
+DILUPBiCGStab:  Solving for omega, Initial residual = 2.370510372e-09, Final residual = 7.658634884e-11, No Iterations 1
+DILUPBiCGStab:  Solving for k, Initial residual = 0.0001907521197, Final residual = 4.497186429e-07, No Iterations 1
+ExecutionTime = 146.49 s  ClockTime = 146 s
+
+fieldMinMax extremes write:
+    min(mag(U)) = 0 in cell 65419 at location (0 6.828506777e-06 6.451872525e-06) on processor 0
+    max(mag(U)) = 36.88471438 in cell 39516 at location (0.0006349993484 0.000125298317 0.000342676371) on processor 0
+    min(p) = -229.8471263 in cell 67397 at location (0.0006332225643 0.001103080362 0.002457772398) on processor 2
+    max(p) = 1101.2284 in cell 67727 at location (2.330948946e-05 0.0007941225662 0.000101135537) on processor 0
+
+End
+
+Finalising parallel run
+=== run/case/log.precursor_decompose
+    Number of faces shared with processor 0 = 15
+    Number of faces shared with processor 2 = 185
+    Number of faces shared with processor 3 = 1627
+    Number of processor patches = 4
+    Number of processor faces = 4555
+    Number of boundary faces = 8431
+
+Processor 2
+    Number of cells = 68824
+    Number of points = 75306
+    Number of faces shared with processor 0 = 1295
+    Number of faces shared with processor 1 = 185
+    Number of faces shared with processor 3 = 2485
+    Number of faces shared with processor 3 = 18
+    Number of faces shared with processor 3 = 16
+    Number of processor patches = 5
+    Number of processor faces = 3999
+    Number of boundary faces = 8817
+
+Processor 3
+    Number of cells = 68602
+    Number of points = 75152
+    Number of faces shared with processor 0 = 182
+    Number of faces shared with processor 1 = 1627
+    Number of faces shared with processor 2 = 2485
+    Number of faces shared with processor 2 = 18
+    Number of faces shared with processor 2 = 16
+    Number of processor patches = 5
+    Number of processor faces = 4328
+    Number of boundary faces = 8626
+
+Number of processor faces = 8551
+Max number of cells = 69409 (0.9901278218% above average 68728.5)
+Max number of processor patches = 5 (11.11111111% above average 4.5)
+Max number of faces between processors = 4555 (6.537247106% above average 4275.5)
+
+Time = 0
+
+Processor 0: field transfer
+Processor 1: field transfer
+Processor 2: field transfer
+Processor 3: field transfer
+
+End
+
+=== run/case/log.precursor_reconstruct
+Case   : /w/run/case/precursor
+nProcs : 1
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+memory pool : not available
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+
+
+Reconstructing fields
+region=region0
+
+Time = 800
+
+Reconstructing FV fields
+
+    Reconstructing volScalarFields
+
+        k
+        nut
+        omega
+        p
+
+    Reconstructing volVectorFields
+
+        U
+
+    Reconstructing surfaceScalarFields
+
+        phi
+
+Reconstructing point fields
+
+No point fields
+
+No lagrangian fields
+
+No finite-area fields
+
+
+End
+
+=== run/case/log.start
+    min(T) = 210.2235879 in cell 17293 at location (0.001467415051 0.0007856399696 0.0002116617287) on processor 2
+    max(T) = 595.2390367 in cell 65160 at location (0 0.000991342462 0.002669921505) on processor 0
+    min(mag(U)) = 0 in cell 64976 at location (0 4.464443761e-05 0.002130154767) on processor 0
+    max(mag(U)) = 38.50459684 in cell 47715 at location (3.569666689e-05 0.0007452209993 0.0001476029481) on processor 2
+    min(p_rgh) = 63838.99208 in cell 66257 at location (0.001088285361 0.001395685758 0.002839980583) on processor 0
+    max(p_rgh) = 307527.6631 in cell 67372 at location (2.330948838e-05 0.0007941225658 0.0001011355386) on processor 2
+
+Time = 400
+
+
+Solving for fluid region fluid
+DILUPBiCGStab:  Solving for Ux, Initial residual = 1.961802591e-05, Final residual = 1.874850167e-07, No Iterations 1
+DILUPBiCGStab:  Solving for Uy, Initial residual = 2.119919226e-05, Final residual = 1.811486039e-07, No Iterations 1
+DILUPBiCGStab:  Solving for Uz, Initial residual = 3.563954976e-05, Final residual = 2.924608644e-07, No Iterations 1
+DILUPBiCGStab:  Solving for h, Initial residual = 3.116392617e-05, Final residual = 8.645717129e-08, No Iterations 1
+limitTemperature=limit, Type=Lower, LimitedCells=0, CellsPercent=0, Tmin=102, UnlimitedTmin=210.2235879
+limitTemperature=limit, Type=Upper, LimitedCells=0, CellsPercent=0, Tmax=1198, UnlimitedTmax=585.9376107
+Min/max T:210.2235872 595.2212783
+GAMG:  Solving for p_rgh, Initial residual = 0.0001201678504, Final residual = 2.29697514e-06, No Iterations 18
+GAMG:  Solving for p_rgh, Initial residual = 3.234634956e-05, Final residual = 6.414815293e-07, No Iterations 23
+time step continuity errors : sum local = 2.156720736, global = -0.002827923372, cumulative = -22.75398955
+Min/max rho:24.39185387 167.8629984
+DILUPBiCGStab:  Solving for omega, Initial residual = 3.23351458e-09, Final residual = 8.153238256e-12, No Iterations 1
+DILUPBiCGStab:  Solving for k, Initial residual = 2.840380845e-05, Final residual = 2.165812933e-07, No Iterations 1
+
+Solving for solid region solid
+DICPCG:  Solving for h, Initial residual = 5.994927135e-05, Final residual = 3.878822874e-07, No Iterations 7
+Min/max T:302.49382 650.3269158
+
+Solving for solid region solid
+DICPCG:  Solving for h, Initial residual = 5.841707877e-05, Final residual = 3.695590998e-07, No Iterations 7
+Min/max T:302.4740957 650.31796
+ExecutionTime = 190.51 s  ClockTime = 193 s
+
+fieldMinMax extremes write:
+    min(T) = 210.2235872 in cell 17293 at location (0.001467415051 0.0007856399696 0.0002116617287) on processor 2
+    max(T) = 595.2212783 in cell 65160 at location (0 0.000991342462 0.002669921505) on processor 0
+    min(mag(U)) = 0 in cell 64976 at location (0 4.464443761e-05 0.002130154767) on processor 0
+    max(mag(U)) = 38.50409715 in cell 47715 at location (3.569666689e-05 0.0007452209993 0.0001476029481) on processor 2
+    min(p_rgh) = 63838.83422 in cell 66257 at location (0.001088285361 0.001395685758 0.002839980583) on processor 0
+    max(p_rgh) = 307521.1472 in cell 67372 at location (2.330948838e-05 0.0007941225658 0.0001011355386) on processor 2
+
+End
+
+Finalising parallel run
+{
+ "per_cell": [
+  {
+   "cell": 1,
+   "hot_wall_mean": 623.6318580106796,
+   "hot_wall_max": 624.9463484,
+   "heat_flux": 28748055.560419165,
+   "model_hot_wall": 681.6914104868667,
+   "model_heat_flux": 28046093.947486617
+  },
+  {
+   "cell": 2,
+   "hot_wall_mean": 624.6295887465415,
+   "hot_wall_max": 625.8692669,
+   "heat_flux": 28735992.62423127,
+   "model_hot_wall": 681.3751713941276,
+   "model_heat_flux": 28049917.39589682
+  }
+ ],
+ "pressure_loss": {
+  "cfd": 35054.2785591,
+  "std": 1316.0370139552417,
+  "model": 31643.441206839867
+ },
+ "cells": {
+  "fluid": 274914,
+  "solid": 66708
+ }
+}

@@ -1,0 +1,36 @@
+inlet end     s  242.4 cell 2.22 gap 3.24 wall 0.380 ok  throat 0.967 ok  density 0.279
+injector end  s   12.1 cell 2.91 gap 2.08 wall 0.573 ok  throat 1.289 ok  density 0.254
+throat        s  175.9 cell 1.63 gap 1.96 wall 0.360 ok  throat 0.674 ok  density 0.350
+border 1      s   26.2 cell 2.80 gap 2.34 wall 0.533 ok  throat 1.279 ok  density 0.265
+border 2      s   51.4 cell 2.58 gap 2.59 wall 0.482 ok  throat 1.191 ok  density 0.264
+border 3      s   72.1 cell 2.39 gap 2.63 wall 0.441 ok  throat 1.123 ok  density 0.269
+border 4      s  106.3 cell 2.08 gap 2.49 wall 0.401 ok  throat 0.938 ok  density 0.284
+border 5      s  119.8 cell 1.96 gap 2.38 wall 0.380 ok  throat 0.859 ok  density 0.296
+border 6      s  131.5 cell 1.86 gap 2.27 wall 0.380 ok  throat 0.830 ok  density 0.307
+border 7      s  141.7 cell 1.78 gap 2.17 wall 0.380 ok  throat 0.781 ok  density 0.316
+border 8      s  150.7 cell 1.72 gap 2.09 wall 0.380 ok  throat 0.742 ok  density 0.326
+border 9      s  158.6 cell 1.68 gap 2.03 wall 0.380 ok  throat 0.732 ok  density 0.333
+border 10     s  169.6 cell 1.64 gap 1.97 wall 0.360 ok  throat 0.713 ok  density 0.345
+border 11     s  179.1 cell 1.63 gap 1.96 wall 0.360 ok  throat 0.684 ok  density 0.352
+border 12     s  188.3 cell 1.65 gap 2.01 wall 0.380 ok  throat 0.684 ok  density 0.355
+border 13     s  199.9 cell 1.71 gap 2.14 wall 0.380 ok  throat 0.732 ok  density 0.353
+border 14     s  221.0 cell 1.91 gap 2.56 wall 0.380 ok  throat 0.830 ok  density 0.331
+border 15     s  248.0 cell 2.32 gap 3.45 wall 0.380 ok  throat 1.035 ok  density 0.401
+section 1     s   13.1 cell 2.90 gap 2.10 wall 0.573 ok  throat 1.289 ok  density 0.255
+section 2     s   38.8 cell 2.69 gap 2.50 wall 0.533 ok  throat 1.240 ok  density 0.251
+section 3     s   61.7 cell 2.49 gap 2.63 wall 0.482 ok  throat 1.172 ok  density 0.259
+section 4     s   89.2 cell 2.23 gap 2.59 wall 0.421 ok  throat 1.045 ok  density 0.265
+section 5     s  113.0 cell 2.02 gap 2.44 wall 0.401 ok  throat 0.928 ok  density 0.280
+section 6     s  125.7 cell 1.91 gap 2.33 wall 0.380 ok  throat 0.850 ok  density 0.294
+section 7     s  136.6 cell 1.82 gap 2.22 wall 0.380 ok  throat 0.820 ok  density 0.305
+section 8     s  146.2 cell 1.75 gap 2.13 wall 0.380 ok  throat 0.781 ok  density 0.317
+section 9     s  154.6 cell 1.70 gap 2.06 wall 0.380 ok  throat 0.732 ok  density 0.328
+section 10    s  164.1 cell 1.65 gap 1.99 wall 0.380 ok  throat 0.713 ok  density 0.333
+section 11    s  174.3 cell 1.63 gap 1.96 wall 0.380 ok  throat 0.713 ok  density 0.345
+section 12    s  183.7 cell 1.64 gap 1.98 wall 0.380 ok  throat 0.684 ok  density 0.348
+section 13    s  194.1 cell 1.68 gap 2.07 wall 0.380 ok  throat 0.713 ok  density 0.349
+section 14    s  210.5 cell 1.80 gap 2.32 wall 0.380 ok  throat 0.781 ok  density 0.340
+section 15    s  234.5 cell 2.10 gap 2.96 wall 0.380 ok  throat 0.928 ok  density 0.296
+section 16    s  250.3 cell 2.36 gap 3.55 wall 0.380 ok  throat 1.045 ok  density 0.445
+enclosed voids {'step_mm': 0.4, 'count': 0, 'largest': []}
+{'step_mm': 0.12, 'connected': True, 'trapped_pockets': 0, 'largest_pockets_mm3': [], 'loose_pieces': 4, 'largest_loose_mm3': [0.001186214185259028, 0.0010823343205463732, 0.0010660144337175542, 0.000647805631861335], 'density_error_mean': -0.002607211254797283, 'density_error_range': [-0.015626001896309943, 0.004447838322089337]} 51 s

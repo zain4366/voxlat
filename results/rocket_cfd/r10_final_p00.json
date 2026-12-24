@@ -1,0 +1,75 @@
+{
+ "case": {
+  "w": 0.965354601700683,
+  "rho": 0.34612014014950476,
+  "cell_size": 0.001627683104692843,
+  "gap": 0.0019578037119449333,
+  "liner_thickness": 0.0008,
+  "conductivity": 320.0,
+  "pressure": 7637982.380052008,
+  "temperature": 210.2296732976617,
+  "mass_flux": 2698.9857782438908,
+  "gas_coefficient": 12090.372436481635,
+  "gas_temperature": 3001.396125526082,
+  "cells": 6,
+  "base": 32,
+  "phase": 0.0,
+  "iterations": 3000,
+  "average": 1000,
+  "yplus": 5.0,
+  "correction": 0.33,
+  "frozen": 100,
+  "start_relaxation": [
+   1.0,
+   0.3,
+   0.6,
+   0.5
+  ],
+  "fluid": "Methane"
+ },
+ "cells": {
+  "fluid": 824742,
+  "solid": 200124
+ },
+ "mesh": {
+  "n": 32,
+  "length": 6,
+  "layers": 15,
+  "layer_thickness": 0.040625,
+  "first_layer": 0.0002554938161049171,
+  "core_cells": 110862,
+  "surface_quads": 47592,
+  "thin_layer_share": 0.18895348837209303,
+  "min_layer_scale": 0.16795428413356178,
+  "repaired_cells": 2190,
+  "repair_sweeps": 3,
+  "cells_below_target": 0,
+  "zones": {
+   "fluid": 824742,
+   "solid": 200124
+  },
+  "variant": [
+   0,
+   1.0
+  ],
+  "cells": 1024866,
+  "volume": 10.165874563643714,
+  "min_volume": 3.6298106145366636e-08,
+  "bad_pyramids": 0,
+  "max_non_orthogonality": 83.89199861046332,
+  "mean_non_orthogonality": 12.844875464893263,
+  "share_above_70": 0.0007420919489769827,
+  "max_skewness": 5.362036775603235,
+  "skew_faces": 2442,
+  "wall_area": {
+   "cold": 3.7964988152123476,
+   "gas_side": 6.0,
+   "lattice_end": 2.2035011847876524
+  }
+ },
+ "mass_flow": 0.005623899616024882,
+ "inlet_velocity": 17.798370333313265,
+ "dh": 0.0011596504646412121,
+ "mesh_ok_fluid": false,
+ "mesh_ok_solid": true
+}
