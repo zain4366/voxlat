@@ -2492,12 +2492,20 @@ Closures of R4 and R5, five seeds, NSGA-II 200 x 100 (20,000 evaluations), qNEHV
   that comparison has not been run on the full sector yet. `render` draws the part with a quarter cut away.
 - Found by looking at the section figure and closed: a sealed powder pocket between outlet ring and flange. `check_enclosed_voids` now tests for this.
 
-## Task R10 — conjugate CFD at the throat  (six-cell runs repeated)
+## Task R10 — conjugate CFD at the throat   ✅
 
 `voxlat.rocket.conjugate`: flat sector with the local w, ρ*, L, h and liner of a design; `build_mesh(..., liner=, length=)` meshes coolant, lattice and plate with
 common faces, `split_regions` writes the two regions; chtMultiRegionSimpleFoam with tabulated methane at the local pressure. `planar_model` marches the closures of the
 jacket model through the same sector. `cfd/run_sector.sh` runs it on a runner. Checked against the v2512 sources: the thermo combination (tabulated, hTabulated,
 icoTabulated) is compiled in, table syntax, fields read at the start. Not checked: the two coupled wall conditions (moved out of `src/TurbulenceModels`). Open: mesh of blended cells at high density (few folded cells left after the repair).
+
+**Results, six cells at the throat of the final knee design** (3 cut positions, 2,500 iterations, figure `rocket_r10_wall.png`)
+| cut position | mean hot wall CFD, cell 1 to 6 | model | Δp over five cells, CFD / model | property factor needed |
+|---|---|---|---|---|
+| 0 | 624 to 626 K | 682 to 677 K | 1.95 / 1.76 bar | 0.76 |
+| 0.30 | 615 to 637 K | same | 2.01 / 1.76 bar | 0.78 |
+| 0.45 | 627 to 637 K | same | 1.94 / 1.76 bar | 0.80 |
+The model is 46 to 55 K too hot on average and 10 to 15 % low in Δp. With the correction x 0.77 it follows the CFD within 10 K in every cell.
 
 **Results, two cells at the throat of the final knee design** (`results/rocket_cfd/r10_*.json`, `rocket_r10_property.json`)
 | run | hot wall CFD | model | Δp CFD / model | property factor needed |
@@ -2505,13 +2513,14 @@ icoTabulated) is compiled in, table syntax, fields read at the start. Not checke
 | cut 0, base 32 / 44 | 624 / 631 K | 681 K | 1.11 / 1.04 | 0.79 / 0.81 |
 | cut 0.30, base 32 / 44 | 611 / 616 K | 681 K | 1.27 / 1.16 | 0.73 / 0.75 |
 | a tenth of the heating, cut 0 / 0.30 | 244.4 / 243.6 K | 246.3 K | 0.91 / 1.06 | (no information) |
-- The model wall is 50 to 70 K too hot. With nearly constant properties it agrees within 3 K, so the closures hold and the **property correction taken from smooth tubes is too strong for the
-  lattice**: a factor of 0.70 to 0.81 on its exponents (mean 0.76, six runs, two designs) reproduces the CFD wall. The CFD is k-omega SST with wall functions at y+ 5 and is itself not validated here.
+- In two cells the model wall is 50 to 70 K too hot. With nearly constant properties it agrees within 3 K, so the closures hold and the **property correction taken from smooth tubes is too strong for the
+  lattice**: a factor of 0.70 to 0.81 on its exponents (mean 0.77, nine runs, two graded designs and one gyroid; 0.76 before the six-cell runs, the value used in R8) reproduces the CFD wall. The CFD is k-omega SST with wall functions at y+ 5 and is itself not validated here.
 - What made the runs work: flow stepped up in Reynolds number, 100 iterations with the flow held, usual relaxation. The first cell at y+ 1 and strong damping diverge.
 - Six-cell runs ran into the 5 h limit twice: `take_field.sh` collected the start fields in one string, quadratic in the number of cells. It now streams (7 s for 825,000 cells).
   `run.sh` also continues from the last fields when the solver writes nothing for 5 min. Cut 0.15 has no valid mesh.
 
-## Task R11 — reproducibility and manuscript  (started)
+## Task R11 — reproducibility and manuscript  ✅ (draft; five statements to verify)
 
 `scripts/rocket_run_all.py [--quick]` remakes all figures and tables from stored results and writes `results/figures/ROCKET_GALLERY.md`.
-Draft: `docs/rocket_manuscript.md`; pending numbers and statements to verify are marked.
+Full pass on a clean GitHub runner (2026-12-24): all 11 steps ok in about 5 min (`results/rocket_run_all.json`), the design tables of R7 and R8 identical to the stored ones; 99 rocket tests pass, 1 skipped (PicoGK probe).
+Draft: `docs/rocket_manuscript.md` with all numbers; the statements to verify before submission are listed at its end.

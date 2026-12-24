@@ -1,6 +1,6 @@
 # Lattice cooling jackets with one to three cells across the gap: finite-size error of turbulent TPMS closures and design of a methane-cooled thrust chamber
 
-*Draft of Task R11. `[R4]`, `[R5]`, `[R8]`, `[R9]`, `[R10]` mark numbers that the running tasks must supply. `[CHECK n]` marks statements
+*Draft of Task R11 with the results of all tasks. `[CHECK n]` marks statements
 that rest on a source we could not read in full; the list is at the end.*
 
 ## Abstract
@@ -12,7 +12,7 @@ and blended network cells (Reynolds numbers 10^3 to 3x10^5, solid fraction 0.25 
 quantify the error of the bulk laws. Heat transfer in the gap follows the bulk law within 6.5 % (rms), friction rises by up to 150 % in the thinnest dense strips. The corrected laws enter a jacket model with
 supercritical methane, liner fatigue and printing limits. Optimized graded lattices are compared with optimized milled
 channels, a uniform gyroid and a density-graded lattice for a 5 kN LOX/methane chamber. For this engine optimized milled channels beat every lattice: 615 K at 2.6 bar against 668 K at 14.4 bar for the graded lattice (knee designs). Among lattices grading helps. A conjugate simulation at
-the throat differs from the model by `[R10]`. All code, data and geometry are open.
+the throat gives a hot wall 46 to 55 K cooler than the model and 10 to 15 % more pressure loss; the cause is the property correction for supercritical methane, which was fitted to smooth tubes and is too strong for lattices. Correcting it does not change the ranking. All code, data and geometry are open.
 
 ## 1. Introduction
 
@@ -84,12 +84,23 @@ built with PicoGK at 0.1 mm (15 million triangles) has the volume of the indepen
 ## 8. Conjugate check at the throat
 
 Flat sector with the local cell, gap and liner; coolant with tabulated methane properties, gas side as coefficient and driving temperature.
-The homogenized model is marched through the same sector. Hot-wall temperature, pressure loss, coolant heating: `[R10]`.
+The homogenized model is marched through the same sector. Hot-wall temperature, pressure loss, heat flux are compared over six cells for three positions of the wall in the cell.
+
+| cut position | mean hot wall, CFD | model | pressure loss over five cells, CFD / model |
+|---|---|---|---|
+| 0 | 625 K | 680 K | 1.95 / 1.76 bar |
+| 0.30 | 628 K | 680 K | 2.01 / 1.76 bar |
+| 0.45 | 633 K | 680 K | 1.94 / 1.76 bar |
+
+Two-cell runs with 44 instead of 32 mesh cells per period change the wall by 5 to 7 K. With a tenth of the gas-side coefficient, where properties are nearly constant, CFD and model agree
+within 3 K. The friction and heat-transfer laws therefore carry over, and the difference comes from the property correction: scaling its exponents by 0.70 to 0.81 (mean 0.77, nine runs)
+reproduces the CFD, and the model then follows the wall temperature within 10 K in every cell (figure `rocket_r10_wall`). The CFD uses k-omega SST with wall functions and was not validated against
+heated supercritical lattice tests, of which we know none; the scale is an indication, not a law.
 
 ## 9. Limitations
 
 - No hot-fire or flow test of the lattice. The closures come from RANS with a constant turbulent Prandtl number; supercritical property
-  effects in the lattice use a factor calibrated on smooth channels.
+  effects in the lattice use a factor calibrated on smooth channels, checked by CFD at the throat only.
 - Smooth walls. As-printed roughness raises friction and heat transfer; tests of printed channels report a pressure drop above models
   (Waugh et al. 2020).
 - Bartz's equation for the gas side; no film cooling, injector effects or combustion instability.
@@ -98,7 +109,12 @@ The homogenized model is marched through the same sector. Hot-wall temperature, 
 
 ## 10. Conclusions
 
-`[after R5, R8, R10]`
+1. **RQ-R1.** In gaps of 0.75 to 4 cells the bulk Nusselt number holds within 6.5 % (rms). Friction depends on where the wall cuts the cell and rises by up to 150 % in dense strips one cell high.
+   The form 1 + b/N does not describe it; an offset that grows with the diamond share and the density does better, with 20 % rms error on lattices left out.
+2. **RQ-R2.** For this 5 kN methane-cooled chamber a graded lattice does not beat optimized milled channels, neither with the property correction of smooth tubes nor with the weaker one the conjugate CFD
+   supports. At up to 10 bar the channels are 104 K and 67 K cooler. Among lattices, grading density, cell size and gap together is best.
+3. **RQ-R3.** 200 evaluations of qNEHVI reach 73 to 92 % of the hypervolume of 20,000 evaluations of NSGA-II.
+4. Property corrections fitted to smooth tubes should not be carried over to lattices unchecked: here they made the wall about 50 K too hot.
 
 ## Statements to verify before submission
 
