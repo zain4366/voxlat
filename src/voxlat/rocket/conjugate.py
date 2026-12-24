@@ -173,7 +173,7 @@ bash take_field.sh precursor/$last/p 0/fluid/p_rgh $(cat precursor/density) PREF
 for f in U k omega nut; do bash take_field.sh precursor/$last/$f 0/fluid/$f; done
 decomposePar -allRegions -force > log.decompose 2>&1
 # temperature with the flow held, first-order schemes, then the real settings
-# one solver run; the solver sometimes hangs on long sectors: without new output for 5 minutes it is stopped and continued from the last fields
+# one solver run; if the solver hangs: without new output for 5 minutes it is stopped and continued from the last fields
 march() {
   for try in 1 2 3 4 5 6 7 8; do
     mpirun --oversubscribe -np $NP chtMultiRegionSimpleFoam -parallel < /dev/null >> $1 2>&1 &
@@ -202,16 +202,22 @@ march log.flow
 """.replace("PREF", f"{P_REF:g}")
 _TAKE = r"""#!/bin/bash
 # usage: bash take_field.sh SOURCE TARGET [factor offset]: cell values of SOURCE (ascii) into TARGET, which keeps its header and boundary
-awk -v a="${3:-1}" -v b="${4:-0}" -v scale="$#" '
-  FNR == NR { if (/^internalField/) on = 1
-              if (on) { if (scale > 2 && inside && $1 != ")") $0 = sprintf("%.10g", $1 * a + b)
-                        if ($1 == "(") inside = 1
-                        if ($1 == ")") inside = 0
-                        text = text $0 "\n"; if (/;[ \t]*$/) on = 0 }
-              next }
-  /^internalField/ { printf "%s", text; next }
-  { print }' "$1" "$2" > "$2.new"
-mv "$2.new" "$2"
+awk -v src="$1" -v a="${3:-1}" -v b="${4:-0}" -v scale="$#" '
+  function copy(   on, inside) {  # line by line: collecting the field in a string takes hours for a million cells
+    while ((getline line < src) > 0) {
+      if (line ~ /^internalField/) on = 1
+      if (!on) continue
+      split(line, part, " ")
+      if (part[1] == ")") inside = 0
+      if (scale > 2 && inside) line = sprintf("%.10g", part[1] * a + b)
+      if (part[1] == "(") inside = 1
+      print line
+      if (line ~ /;[ \t]*$/) return
+    }
+  }
+  /^internalField/ { copy(); if ($0 !~ /;[ \t]*$/) skip = 1; next }
+  skip { if (/;[ \t]*$/) skip = 0; next }
+  { print }' "$2" > "$2.new" && mv "$2.new" "$2"
 """
 
 

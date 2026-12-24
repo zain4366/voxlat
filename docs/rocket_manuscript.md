@@ -69,13 +69,17 @@ homogenized stiffness. Printing limits: wall 0.35 mm, pore 0.5 mm, density chang
 Objectives: peak hot-wall temperature, pressure drop, mass. Families: graded lattice (density, blend, cell size, gap), milled channels
 (rib, height, number), uniform gyroid, density-graded lattice. NSGA-II (20,000 evaluations), qNEHVI (200) and Sobol, five seeds each. Hypervolume (NSGA-II, mean of five seeds): channels 0.293, graded lattice 0.052, density-graded 0.044, uniform gyroid 0.009. Table `rocket_r7_table_cfd.csv`, figures `rocket_r8_fronts_cfd`, `rocket_r8_designs_cfd`.
 
-*Interim result with literature closures, one seed: optimized milled channels gave the largest hypervolume (0.21 against 0.09 for the
-density-graded and 0.07 for the graded lattice). If this holds, the paper says so.*
+At a pressure drop of up to 10 bar the coolest designs reach 562 K (channels), 666 K (graded), 695 K (density-graded); the uniform gyroid has none below 12.9 bar. The conjugate
+check (section 8) supports a weaker property correction for lattices. With it the lattices improve to 630, 656 and 722 K, hypervolumes 0.080, 0.072 and 0.033, and the
+order does not change. The graded lattice buys surface with a friction factor near one; the milled channels reach the same wall temperature with a fraction of the pressure drop.
+
+RQ-R3: 200 evaluations of qNEHVI reach 73 % (channels, graded lattice) to 92 % (the two smaller lattice families) of the hypervolume of 20,000 evaluations of NSGA-II.
 
 ## 7. Printable geometry
 
 Liner, conformal graded lattice, jacket, manifolds and flanges built from one implicit function in PicoGK (Apache 2.0). Checks on voxels:
-smallest wall, smallest pore, connection from inlet to outlet, enclosed voids, loose pieces: `[R9]`.
+smallest wall, smallest pore, connection from inlet to outlet, enclosed voids, loose pieces. The knee design passes: wall 0.360 mm, pore 0.674 mm, one connected passage, no trapped powder pocket; the only loose pieces are four specks smaller than a voxel. A 30 degree sector
+built with PicoGK at 0.1 mm (15 million triangles) has the volume of the independent numpy field within 0.09 %.
 
 ## 8. Conjugate check at the throat
 

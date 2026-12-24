@@ -2473,7 +2473,10 @@ Closures of R4 and R5, five seeds, NSGA-II 200 x 100 (20,000 evaluations), qNEHV
 - Grading helps among lattices: 51 K cooler than the best uniform gyroid at 30 % less Δp (knee designs); cell size and gap grading give 29 K over density grading at 10 bar.
 - The blend is hardly used: the graded knee is nearly pure diamond (w 0.91 to 1).
 - NSGA-II with 2,400 evaluations was not converged for the graded lattice (0.031); one of five seeds still ends lower (0.039) with 20,000.
-- The model is pessimistic for lattice wall temperature by 55 to 70 K in the first conjugate runs (Task R10); the difference in Δp is far larger than its error.
+- **Check with the weaker property correction that Task R10 finds for lattices** (x 0.76, lattices only, NSGA-II 200 x 100, five seeds; `*_cfd_property76*`): hypervolume channels 0.293,
+  graded 0.080, density-graded 0.072, uniform gyroid 0.033. Up to 10 bar: channels 562 K, graded 630 K, density-graded 656 K, uniform gyroid 722 K. **Channels still win**; the correction moves
+  the lattices by 36 to 40 K at 10 bar. The lattice knee is 653 K at 10.6 bar against 615 K at 2.6 bar. The final design of R9 and R10 is the knee with the full correction.
+- 200 qNEHVI evaluations reach 73 % (channels, graded) and 92 % (C2, C3) of the hypervolume of 20,000 NSGA-II evaluations.
 
 ## Task R9 — printable geometry  ✅
 
@@ -2505,7 +2508,8 @@ icoTabulated) is compiled in, table syntax, fields read at the start. Not checke
 - The model wall is 50 to 70 K too hot. With nearly constant properties it agrees within 3 K, so the closures hold and the **property correction taken from smooth tubes is too strong for the
   lattice**: a factor of 0.70 to 0.81 on its exponents (mean 0.76, six runs, two designs) reproduces the CFD wall. The CFD is k-omega SST with wall functions at y+ 5 and is itself not validated here.
 - What made the runs work: flow stepped up in Reynolds number, 100 iterations with the flow held, usual relaxation. The first cell at y+ 1 and strong damping diverge.
-- Six-cell runs hung in the solver after 5 to 90 min (cause unknown); `run.sh` now continues from the last fields when nothing is written for 5 min. Cut 0.15 has no valid mesh.
+- Six-cell runs ran into the 5 h limit twice: `take_field.sh` collected the start fields in one string, quadratic in the number of cells. It now streams (7 s for 825,000 cells).
+  `run.sh` also continues from the last fields when the solver writes nothing for 5 min. Cut 0.15 has no valid mesh.
 
 ## Task R11 — reproducibility and manuscript  (started)
 

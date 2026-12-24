@@ -28,8 +28,10 @@ STEPS = [
     ("rocket_r5_gap.py", [], False, {"rocket_r5_error_vs_n": "Error of the bulk closures against the number of cells across the gap.", "rocket_r5_slices": "Velocity and temperature near the walls of thin gaps."}),
     ("rocket_r6_jacket.py", [], False, {"rocket_r6_profiles": "Profiles of three lattice jackets along the wall.", "rocket_r6_sensitivity": "Sensitivity of the peak wall temperature."}),
     ("rocket_r7_r8_optimize.py", ["report"], False, {"rocket_r8_fronts_cfd": "Non-dominated designs of the four families.", "rocket_r8_designs_cfd": "Knee designs along the wall."}),
+    ("rocket_r7_r8_optimize.py", ["--property-scale", "0.76", "report"], False, {"rocket_r8_fronts_cfd_property76": "The same with the weaker property correction that the conjugate CFD supports for lattices.", "rocket_r8_designs_cfd_property76": "Knee designs with that correction."}),
     ("rocket_r9_export.py", ["figure", "results/rocket_designs/cfd_graded_knee.json", "--name", "final"], True, {"rocket_r9_final": "Printable geometry of the chosen design."}),
     ("rocket_r9_export.py", ["render", "results/rocket_designs/cfd_graded_knee.json", "--name", "final"], True, {"rocket_r9_final_render": "The chosen design with a quarter cut away."}),
+    ("rocket_r10_property.py", [], False, {"rocket_r10_wall": "Hot wall at the throat: conjugate CFD against the jacket model."}),
 ]
 
 
