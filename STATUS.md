@@ -2479,9 +2479,10 @@ Closures of R4 and R5, five seeds, NSGA-II 200 x 100 (20,000 evaluations), qNEHV
 
 - `voxlat.export.rocket.RocketField` (numpy) and `RocketField.cs` (PicoGK) build liner, conformal graded TPMS, outer jacket, ring manifolds, ports and flanges
   from one design JSON. ShapeKernel is not used. `scripts/rocket_r9_export.py checks | build | figure`.
-- **Final knee design** (`cfd_graded_knee`): every checked place passes; smallest wall 0.380 mm (limit 0.35), smallest throat 0.684 mm in the sections (limit 0.5); inlet and outlet
+- **Final knee design** (`cfd_graded_knee`): every checked place passes; smallest wall 0.360 mm (limit 0.35), smallest throat 0.674 mm (limit 0.5); inlet and outlet
   connected, 0 trapped pockets, 0 enclosed voids, density error -0.26 % on average. The check reports 4 loose specks of at most 0.0012 mm³, less than one voxel of the check (0.0017 mm³).
   PicoGK 30° sector at 0.1 mm: 15.0 M triangles, volume within 0.09 % of the numpy field, 121 s. Figures `rocket_r9_cfd_graded_knee.png`, `_render.png`.
+  Limit: over 5 % of the stations, at the injector end, the gap is only 0.59 to 0.75 cells high, below the range of Task R5 (the correction is held at N = 0.75 there).
 - Interim knee design: 30 places checked at 0.07 mm; smallest wall 0.380 mm (limit 0.35), smallest throat 0.605 mm (limit 0.5); inlet and outlet connected;
   0 trapped pockets, 0 enclosed voids, 0 loose pieces; density error −0.05 % on average.
 - First PicoGK build (GitHub, Windows runner): 30° sector at 0.1 mm, 16.2 M triangles, 37,039 mm³, 164 s. `build` now also compares the volume with the numpy field;
