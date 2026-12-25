@@ -212,7 +212,8 @@ class Scene:
                 rr = np.hypot(q[:, 1], q[:, 2])
                 s, d = self.f.meridian(q[:, 0], rr)
                 face = part & (np.abs(d - self.f.options.liner - self.f._tab(s, self.f.h)[0] + 0.03) < 0.05)
-            f0, rough = np.where(face[:, None], CUT, f0), np.where(face, 0.42, rough)
+            if not (self.top[1] and self.cut == "peel"):  # there the bare lattice keeps the colour of the part
+                f0, rough = np.where(face[:, None], CUT, f0), np.where(face, 0.42, rough)
             if bounce == 0:  # the floor fades into the backdrop
                 far = np.linalg.norm(q[:, 1:], axis=1)
                 keep = np.where(part, 1.0, 1 - smooth(70, 330, far))
@@ -273,7 +274,7 @@ def trace(a, f=None):
 
         f = RocketField.from_design(DESIGN)
     scene = Scene(f, a.shot)
-    nx, ny = a.width, a.width * 5 // 4
+    nx, ny = a.width, a.width if a.shot in SIDE and a.shot != "side_section" else a.width * 5 // 4
 
     def tile(first, rows, k):
         rng = np.random.default_rng([a.part, first, k])
