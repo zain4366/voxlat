@@ -1,6 +1,6 @@
 + pip install -q opencv-python-headless
 + python scripts/rocket_studio.py finish
-side_peel 1 parts
-side_cutaway 1 parts
-side_heat 1 parts
-side_section 1 parts
+side_peel 3 parts
+side_cutaway 3 parts
+side_heat 3 parts
+side_section 3 parts
