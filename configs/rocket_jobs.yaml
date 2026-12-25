@@ -1,12 +1,12 @@
 # Heavy jobs of the rocket extension other than OpenFOAM: a push that changes this file starts the GitHub Actions workflow
 # rocket-jobs, one runner per entry (format: scripts/rocket_jobs.py). New or changed files in results/ and models/ and the log of
 # every job (results/rocket_jobs/<name>.log) are committed to the branch; STL files stay in the artifact stl-<name> of the run.
-revision: 23       # raise to repeat the list
+revision: 24       # raise to repeat the list
 jobs:
-  # studio pictures for a post
-  - name: "studio_{shot}_{part}"
-    run: "python scripts/rocket_studio.py trace --shot {shot} --part {part} --spp 32 --width 1440"
-    over: {shot: [peel, lattice, cutaway, section, heat], part: [0, 1, 2]}
+  # studio pictures in the view of the film, preview
+  - name: "studio_{shot}"
+    run: "python scripts/rocket_studio.py trace --shot {shot} --spp 48 --width 432"
+    over: {shot: [side_peel, side_cutaway, side_heat, side_section]}
 after:
   - pip install -q opencv-python-headless
   - python scripts/rocket_studio.py finish

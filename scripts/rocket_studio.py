@@ -27,6 +27,13 @@ SHOTS = {
     "section": ("quarter", 74, 14, (2.0, 0.0), 20.0, 5.0, 0.5),
     "heat": ("quarter", 62, 14, (-58.0, 0.0), 262.0, 3.2, 0.0),
 }
+# the view of the film: engine axis horizontal, floating; azimuth, elevation, centre (x, y), width, focal length, lens
+SIDE = {
+    "side_peel": ("peel", -30, 21, (-51.0, 14.0), 312.0, 3.6, 0.0),
+    "side_cutaway": ("quarter", -30, 21, (-51.0, 14.0), 312.0, 3.6, 0.0),
+    "side_heat": ("quarter", -30, 21, (-51.0, 14.0), 312.0, 3.6, 0.0),
+    "side_section": ("quarter", -14, 18, (0.0, 25.2), 17.0, 6.0, 0.35),
+}
 COPPER, CUT = np.array([0.93, 0.56, 0.40]), np.array([0.96, 0.64, 0.48])
 
 
@@ -38,8 +45,9 @@ def smooth(a, b, x):
 class Scene:
     def __init__(self, f, shot):
         self.f = f
-        self.cut, az, el, (cx, cr), self.width, focal, self.lens = SHOTS[shot]
-        self.heat = wall_temperature() if shot == "heat" else None
+        side = shot in SIDE
+        self.cut, az, el, (cx, cr), self.width, focal, self.lens = (SIDE if side else SHOTS)[shot]
+        self.heat = wall_temperature() if "heat" in shot else None
         az, el = math.radians(az), math.radians(el)
         out = np.array([0.0, math.cos(az), math.sin(az)])
         self.back = math.cos(el) * out + math.sin(el) * np.array([-1.0, 0, 0])
@@ -49,9 +57,18 @@ class Scene:
         self.target = np.array([cx, 0, 0]) + cr * out
         if shot == "section":  # on the cut plane z = 0, y > 0
             self.target = np.array([cx, float(np.interp(cx, f.wall[0], f.wall[1])) + 3.2, 0.0])
+        self.top = np.array([-1.0, 0, 0])  # world up
+        if side:
+            self.top = np.array([0, 1.0, 0])
+            out = np.array([-math.sin(az), 0.0, math.cos(az)])
+            self.back = math.cos(el) * out + math.sin(el) * self.top
+            self.right = np.cross(self.top, out)
+            self.up = np.cross(self.back, self.right)
+            self.out = out
+            self.target = np.array([cx, cr, 0.0])
         self.distance = focal * self.width
         self.eye = self.target + self.distance * self.back
-        self.floor = f.x1 + 0.02
+        self.floor = np.inf if side else f.x1 + 0.02
         outlet, inlet = f.rings
         self.peel = (outlet["x"] + outlet["radius"] + 22.0, inlet["x"] - math.sqrt(2) * inlet["radius"] - 5.0)
         # free distance in the (x, r) plane, a lower bound of the distance in space
@@ -74,7 +91,7 @@ class Scene:
         r = np.hypot(y, z)
         s, dist = self.f.meridian(x, r)
         (h,) = self.f._tab(s, self.f.h)
-        slant = self.peel[0] + 0.35 * (q @ self.right)
+        slant = self.peel[0] + 0.35 * (q @ (self.right if self.top[0] else self.top))
         gone = np.maximum(np.maximum(self.f.options.liner + h - 0.03 - dist, slant - x), x - self.peel[1])
         return np.maximum(d, -gone)
 
@@ -128,7 +145,7 @@ class Scene:
 
     def light(self, v):
         """Studio: large soft box left, narrow strip light right, overhead panel, weak warm and cool fill."""
-        a, b, c = v @ self.right, -v[:, 0], v @ self.out  # right, up, towards the camera
+        a, b, c = v @ self.right, v @ self.top, v @ self.out  # right, up, towards the camera
         w = np.zeros((len(v), 3)) + np.array([0.060, 0.064, 0.074]) * (1 + 0.8 * b)[:, None]
 
         def panel(direction, half_a, half_b, edge):
@@ -148,6 +165,8 @@ class Scene:
         w += panel((-0.75, 0.3, -1.0), 0.14, 1.2, 0.06) * np.array([1.7, 1.6, 1.5])
         w += panel((0.1, 1.0, 0.25), 0.8, 0.5, 0.2) * np.array([0.8, 0.8, 0.82])
         w += panel((0.75, 0.1, 1.0), 0.45, 0.6, 0.3) * np.array([0.40, 0.42, 0.48])
+        if self.top[1]:  # floating engine: weak light from below
+            w += panel((-0.35, -1.0, 0.7), 0.7, 0.5, 0.3) * np.array([0.42, 0.44, 0.50])
         return w
 
     def backdrop(self, u, v):
@@ -276,7 +295,7 @@ def finish(a):
     from PIL import Image
 
     OUT.mkdir(parents=True, exist_ok=True)
-    for shot in SHOTS:
+    for shot in SHOTS | SIDE:
         files = sorted(PARTS.glob(f"{shot}_*_0.npz"))
         if not files:
             continue
@@ -299,7 +318,7 @@ def finish(a):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["trace", "finish"])
-    ap.add_argument("--shot", choices=list(SHOTS), default="peel")
+    ap.add_argument("--shot", choices=list(SHOTS | SIDE), default="peel")
     ap.add_argument("--part", type=int, default=0)
     ap.add_argument("--spp", type=int, default=16)
     ap.add_argument("--width", type=int, default=540)
