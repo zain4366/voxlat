@@ -1,13 +1,12 @@
 # Heavy jobs of the rocket extension other than OpenFOAM: a push that changes this file starts the GitHub Actions workflow
 # rocket-jobs, one runner per entry (format: scripts/rocket_jobs.py). New or changed files in results/ and models/ and the log of
 # every job (results/rocket_jobs/<name>.log) are committed to the branch; STL files stay in the artifact stl-<name> of the run.
-revision: 18       # raise to repeat the list
+revision: 19       # raise to repeat the list
 jobs:
-  - name: rocket_tests
-    run: python -m pytest -q tests/test_rocket_*.py
-  # Task R10: six cells at the throat of the knee design; cut position 0.15 has no valid mesh
-  - name: "r10_final_p{phase}"
-    run: "bash cfd/run_sector.sh results/rocket_designs/cfd_graded_knee.json r10_final_p{phase} --cells 6 --base 32 --iterations 2500 --average 750 --phase 0.{phase}"
-    over: {phase: ["00", "30", "45"]}
+  # film and pictures for a post, preview
+  - name: "social_{part}"
+    run: "python scripts/rocket_social.py frames --part {part} --parts 4 --every 20 --quality 1"
+    over: {part: [0, 1, 2, 3]}
 after:
-  - python scripts/rocket_run_all.py || true      # states in results/rocket_run_all.json
+  - sudo apt-get install -y -q fonts-inter ffmpeg
+  - python scripts/rocket_social.py film --every 20
