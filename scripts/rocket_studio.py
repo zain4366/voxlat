@@ -24,10 +24,10 @@ SHOTS = {
     "peel": ("peel", 20, 12, (-58.0, 0.0), 262.0, 3.2, 0.0),
     "lattice": ("peel", 20, 16, (-6.0, 24.0), 48.0, 3.2, 2.2),
     "cutaway": ("quarter", 62, 14, (-58.0, 0.0), 262.0, 3.2, 0.0),
-    "section": ("quarter", 74, 14, (2.0, 0.0), 26.0, 5.0, 0.7),
+    "section": ("quarter", 74, 14, (2.0, 0.0), 20.0, 5.0, 0.5),
     "heat": ("quarter", 62, 14, (-58.0, 0.0), 262.0, 3.2, 0.0),
 }
-COPPER, CUT = np.array([0.93, 0.56, 0.40]), np.array([0.98, 0.74, 0.60])
+COPPER, CUT = np.array([0.93, 0.56, 0.40]), np.array([0.96, 0.64, 0.48])
 
 
 def smooth(a, b, x):
@@ -48,7 +48,7 @@ class Scene:
         self.out = out
         self.target = np.array([cx, 0, 0]) + cr * out
         if shot == "section":  # on the cut plane z = 0, y > 0
-            self.target = np.array([cx, float(np.interp(cx, f.wall[0], f.wall[1])) + 1.8, 0.0])
+            self.target = np.array([cx, float(np.interp(cx, f.wall[0], f.wall[1])) + 3.2, 0.0])
         self.distance = focal * self.width
         self.eye = self.target + self.distance * self.back
         self.floor = f.x1 + 0.02
@@ -284,7 +284,14 @@ def finish(a):
         c = np.clip(c * (2.51 * c + 0.03) / (c * (2.43 * c + 0.59) + 0.14), 0, 1)  # filmic curve
         c = np.where(c <= 0.0031308, 12.92 * c, 1.055 * c ** (1 / 2.4) - 0.055)
         noise = np.random.default_rng(0).uniform(-0.5, 0.5, c.shape)
-        Image.fromarray(np.clip(255 * c + noise + 0.5, 0, 255).astype(np.uint8)).save(OUT / f"studio_{shot}.jpg", quality=95, subsampling=0)
+        c = np.clip(255 * c + noise + 0.5, 0, 255).astype(np.uint8)
+        try:  # weak filter against the last grain
+            import cv2
+
+            c = cv2.fastNlMeansDenoisingColored(np.ascontiguousarray(c), None, 3, 5, 5, 15)
+        except ImportError:
+            print("no OpenCV, not filtered")
+        Image.fromarray(c).save(OUT / f"studio_{shot}.jpg", quality=95, subsampling=0)
         print(shot, len(files), "parts")
     shutil.rmtree(PARTS)
 
