@@ -162,6 +162,9 @@ def font(size, bold=False):
     for name in (("Inter-SemiBold", "Inter-Bold", "LiberationSans-Bold", "DejaVuSans-Bold") if bold else ("Inter-Regular", "LiberationSans-Regular", "DejaVuSans")):
         for path in sorted(Path("/usr/share/fonts").rglob(f"{name}.*")):
             return ImageFont.truetype(str(path), size)
+    windows = Path("C:/Windows/Fonts") / ("seguisb.ttf" if bold else "segoeui.ttf")
+    if windows.exists():
+        return ImageFont.truetype(str(windows), size)
     import matplotlib
 
     return ImageFont.truetype(str(Path(matplotlib.get_data_path()) / "fonts" / "ttf" / ("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf")), size)

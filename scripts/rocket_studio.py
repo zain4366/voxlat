@@ -30,6 +30,7 @@ SHOTS = {
 # the view of the film: engine axis horizontal, floating; azimuth, elevation, centre (x, y), width, focal length, lens
 SIDE = {
     "side_peel": ("peel", -30, 21, (-58.0, 8.0), 345.0, 3.6, 0.0),
+    "side_lattice": ("peel", -30, 21, (-14.0, 6.0), 122.0, 4.0, 0.6),
     "side_cutaway": ("quarter", -30, 21, (-58.0, 8.0), 345.0, 3.6, 0.0),
     "side_heat": ("quarter", -30, 21, (-58.0, 8.0), 345.0, 3.6, 0.0),
     "side_section": ("quarter", -14, 18, (0.0, 25.2), 17.0, 6.0, 0.35),
@@ -274,7 +275,7 @@ def trace(a, f=None):
 
         f = RocketField.from_design(DESIGN)
     scene = Scene(f, a.shot)
-    nx, ny = a.width, a.width if a.shot in SIDE and a.shot != "side_section" else a.width * 5 // 4
+    nx, ny = a.width, a.width if a.shot in SIDE and a.shot not in ("side_section", "side_lattice") else a.width * 5 // 4
 
     def tile(first, rows, k):
         rng = np.random.default_rng([a.part, first, k])
@@ -306,20 +307,39 @@ def finish(a):
         c = np.where(c <= 0.0031308, 12.92 * c, 1.055 * c ** (1 / 2.4) - 0.055)
         noise = np.random.default_rng(0).uniform(-0.5, 0.5, c.shape)
         c = np.clip(255 * c + noise + 0.5, 0, 255).astype(np.uint8)
-        try:  # weak filter against the last grain
+        try:  # weak filter against the last grain; it would smear the bare lattice
+            if "peel" in shot or "lattice" in shot:
+                raise ImportError
             import cv2
 
             c = cv2.fastNlMeansDenoisingColored(np.ascontiguousarray(c), None, 3, 5, 5, 15)
         except ImportError:
-            print("no OpenCV, not filtered")
+            print("not filtered")
         Image.fromarray(c).save(OUT / f"studio_{shot}.jpg", quality=95, subsampling=0)
         print(shot, len(files), "parts")
     shutil.rmtree(PARTS)
 
 
+def scale(a):
+    """Title and temperature scale on the heat picture."""
+    from matplotlib import colormaps
+    from PIL import Image, ImageDraw
+    from rocket_social import GREY, WHITE, font
+
+    im = Image.open(OUT / "studio_side_heat.jpg")
+    k, d = im.width / 1080, ImageDraw.Draw(im)
+    d.text((60 * k, 52 * k), "Hottest right at the throat", font=font(round(54 * k), True), fill=WHITE)
+    d.text((60 * k, 124 * k), "Simulated temperature of the inner wall", font=font(round(29 * k)), fill=GREY)
+    for i in range(round(500 * k)):
+        d.line((290 * k + i, 980 * k, 290 * k + i, 1000 * k), fill=tuple(int(255 * v) for v in colormaps["inferno"](0.12 + 0.85 * i / (500 * k))[:3]))
+    d.text((276 * k, 990 * k), f"{T_LOW:.0f} K", font=font(round(28 * k)), fill=WHITE, anchor="rm")
+    d.text((804 * k, 990 * k), f"{T_HIGH:.0f} K", font=font(round(28 * k)), fill=WHITE, anchor="lm")
+    im.save(OUT / "studio_side_heat_scale.png")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["trace", "finish"])
+    ap.add_argument("command", choices=["trace", "finish", "scale"])
     ap.add_argument("--shot", choices=list(SHOTS | SIDE), default="peel")
     ap.add_argument("--part", type=int, default=0)
     ap.add_argument("--spp", type=int, default=16)
@@ -327,4 +347,4 @@ if __name__ == "__main__":
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--exposure", type=float, default=0.8)
     a = ap.parse_args()
-    {"trace": trace, "finish": finish}[a.command](a)
+    {"trace": trace, "finish": finish, "scale": scale}[a.command](a)
