@@ -35,6 +35,7 @@ SIDE = {
     "side_heat": ("quarter", -30, 21, (-58.0, 8.0), 345.0, 3.6, 0.0),
     "side_section": ("quarter", -14, 18, (0.0, 25.2), 17.0, 6.0, 0.35),
 }
+SKIN = 0.15  # mm removed below the shell; a thinner layer is taken for a surface by the ray march and closes the pores
 WARM = np.array([0.93, 0.48, 0.30])
 COPPER, CUT = np.array([0.93, 0.56, 0.40]), np.array([0.96, 0.64, 0.48])
 
@@ -94,7 +95,7 @@ class Scene:
         s, dist = self.f.meridian(x, r)
         (h,) = self.f._tab(s, self.f.h)
         slant = self.peel[0] + 0.35 * (q @ (self.right if self.top[0] else self.top))
-        gone = np.maximum(np.maximum(self.f.options.liner + h - 0.03 - dist, slant - x), x - self.peel[1])
+        gone = np.maximum(np.maximum(self.f.options.liner + h - SKIN - dist, slant - x), x - self.peel[1])
         return np.maximum(d, -gone)
 
     def bound(self, q):
@@ -212,7 +213,7 @@ class Scene:
             else:
                 rr = np.hypot(q[:, 1], q[:, 2])
                 s, d = self.f.meridian(q[:, 0], rr)
-                face = part & (np.abs(d - self.f.options.liner - self.f._tab(s, self.f.h)[0] + 0.03) < 0.05)
+                face = part & (np.abs(d - self.f.options.liner - self.f._tab(s, self.f.h)[0] + SKIN) < 0.05)
             if not (self.top[1] and self.cut == "peel"):  # there the bare lattice keeps the colour of the part
                 f0, rough = np.where(face[:, None], CUT, f0), np.where(face, 0.42, rough)
             if bounce == 0:  # the floor fades into the backdrop
