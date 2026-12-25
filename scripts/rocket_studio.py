@@ -29,11 +29,12 @@ SHOTS = {
 }
 # the view of the film: engine axis horizontal, floating; azimuth, elevation, centre (x, y), width, focal length, lens
 SIDE = {
-    "side_peel": ("peel", -30, 21, (-51.0, 14.0), 312.0, 3.6, 0.0),
-    "side_cutaway": ("quarter", -30, 21, (-51.0, 14.0), 312.0, 3.6, 0.0),
-    "side_heat": ("quarter", -30, 21, (-51.0, 14.0), 312.0, 3.6, 0.0),
+    "side_peel": ("peel", -30, 21, (-58.0, 8.0), 345.0, 3.6, 0.0),
+    "side_cutaway": ("quarter", -30, 21, (-58.0, 8.0), 345.0, 3.6, 0.0),
+    "side_heat": ("quarter", -30, 21, (-58.0, 8.0), 345.0, 3.6, 0.0),
     "side_section": ("quarter", -14, 18, (0.0, 25.2), 17.0, 6.0, 0.35),
 }
+WARM = np.array([0.93, 0.48, 0.30])
 COPPER, CUT = np.array([0.93, 0.56, 0.40]), np.array([0.96, 0.64, 0.48])
 
 
@@ -166,7 +167,7 @@ class Scene:
         w += panel((0.1, 1.0, 0.25), 0.8, 0.5, 0.2) * np.array([0.8, 0.8, 0.82])
         w += panel((0.75, 0.1, 1.0), 0.45, 0.6, 0.3) * np.array([0.40, 0.42, 0.48])
         if self.top[1]:  # floating engine: weak light from below
-            w += panel((-0.35, -1.0, 0.7), 0.7, 0.5, 0.3) * np.array([0.42, 0.44, 0.50])
+            w = 0.6 * w + panel((-0.35, -1.0, 0.7), 0.7, 0.5, 0.3) * np.array([0.22, 0.23, 0.27])
         return w
 
     def backdrop(self, u, v):
@@ -204,7 +205,7 @@ class Scene:
                 nrm[part] = self.normal(q[part], e)
             flip = np.einsum("ij,ij->i", nrm, w) > 0
             nrm[flip] -= 2 * np.einsum("ij,ij->i", nrm, w)[flip, None] * w[flip]  # grazing rays only
-            f0, rough = np.where(part[:, None], COPPER, 0.045), np.where(part, 0.34, 0.20)
+            f0, rough = np.where(part[:, None], WARM if self.top[1] else COPPER, 0.045), np.where(part, 0.34, 0.20)
             if self.cut == "quarter":
                 face = part & (np.minimum(q[:, 1], q[:, 2]) > -0.05)
             else:
