@@ -1,0 +1,161 @@
+{
+ "case": {
+  "w": 0.965354601700683,
+  "rho": 0.34612014014950476,
+  "cell_size": 0.001627683104692843,
+  "gap": 0.0019578037119449333,
+  "liner_thickness": 0.0008,
+  "conductivity": 320.0,
+  "pressure": 7637982.380075291,
+  "temperature": 210.22967329494207,
+  "mass_flux": 2698.9857782438908,
+  "gas_coefficient": 12090.372436473861,
+  "gas_temperature": 3001.396125526082,
+  "cells": 1,
+  "base": 24,
+  "phase": 0.3,
+  "iterations": 200,
+  "average": 100,
+  "yplus": 5.0,
+  "correction": 0.33,
+  "frozen": 100,
+  "start_relaxation": [
+   1.0,
+   0.3,
+   0.6,
+   0.5
+  ],
+  "fluid": "Methane"
+ },
+ "cells": {
+  "fluid": 74894,
+  "solid": 15271
+ },
+ "mesh": {
+  "n": 24,
+  "length": 1,
+  "layers": 16,
+  "layer_thickness": 0.05416666666666667,
+  "first_layer": 0.00025549381612963,
+  "core_cells": 6798,
+  "surface_quads": 4256,
+  "thin_layer_share": 0.23608490566037735,
+  "min_layer_scale": 0.16200896461865275,
+  "repaired_cells": 423,
+  "repair_sweeps": 14,
+  "cells_below_target": 0,
+  "zones": {
+   "fluid": 74894,
+   "solid": 15271
+  },
+  "variant": [
+   0,
+   1.0
+  ],
+  "cells": 90165,
+  "volume": 1.6943124272739523,
+  "min_volume": 4.953758000488418e-08,
+  "bad_pyramids": 0,
+  "max_non_orthogonality": 89.2630815692771,
+  "mean_non_orthogonality": 15.442902443102538,
+  "share_above_70": 0.002101134612690853,
+  "max_skewness": 5.868451532349659,
+  "skew_faces": 259,
+  "wall_area": {
+   "cold": 0.6245028929577809,
+   "gas_side": 1.0,
+   "lattice_end": 0.37549710704221895
+  }
+ },
+ "mass_flow": 0.005623899616024882,
+ "inlet_velocity": 18.07162718399248,
+ "dh": 0.0011596504646412121,
+ "per_cell": [
+  {
+   "cell": 1,
+   "hot_wall_mean": 608.0423438251488,
+   "hot_wall_max": 611.0218817,
+   "heat_flux": 28936538.593007438,
+   "model_hot_wall": 681.6914104970701,
+   "model_heat_flux": 28046093.947345227
+  }
+ ],
+ "pressure_loss": {
+  "cfd": 0.0,
+  "std": 0.0,
+  "model": 0.0
+ },
+ "hot_wall_history": [
+  [
+   160.0,
+   608.2291
+  ],
+  [
+   170.0,
+   608.2387
+  ],
+  [
+   180.0,
+   608.2325
+  ],
+  [
+   190.0,
+   608.1257
+  ],
+  [
+   200.0,
+   607.8512
+  ]
+ ],
+ "outlet_history": [
+  [
+   160.0,
+   212.1268,
+   -342556.8914
+  ],
+  [
+   170.0,
+   212.0222,
+   -343569.449
+  ],
+  [
+   180.0,
+   211.9656,
+   -344052.5415
+  ],
+  [
+   190.0,
+   211.9579,
+   -344040.0394
+  ],
+  [
+   200.0,
+   211.9754,
+   -343829.8674
+  ]
+ ],
+ "outflow_history": [
+  [
+   160.0,
+   0.0056
+  ],
+  [
+   170.0,
+   0.0056
+  ],
+  [
+   180.0,
+   0.0056
+  ],
+  [
+   190.0,
+   0.0056
+  ],
+  [
+   200.0,
+   0.0056
+  ]
+ ],
+ "mesh_ok_fluid": false,
+ "mesh_ok_solid": false
+}
