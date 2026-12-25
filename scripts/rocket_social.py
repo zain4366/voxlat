@@ -25,7 +25,7 @@ FRAMES, OUT = results_dir() / "social_frames", results_dir() / "social"
 SIZE, FPS = (1080, 1350), 24
 ORBIT, DIVE, BACK, CARD = 150, 110, 80, 110  # frames
 TRACED = ORBIT + DIVE + BACK
-T_LOW, T_HIGH = 400.0, 700.0
+T_LOW, T_HIGH = 350.0, 650.0
 BACKGROUND = np.array([0.035, 0.045, 0.06])
 
 
@@ -36,8 +36,8 @@ def ease(t):
 
 def camera(i):
     """Azimuth, elevation (deg), picture width (mm), centre, share of the temperature colours."""
-    middle, throat = np.array([-50.0, 0.0, 0.0]), np.array([0.0, 23.2, 0.0])
-    wide, close = 305.0, 17.0
+    middle, throat = np.array([-51.0, 14.0, 0.0]), np.array([0.0, 23.2, 0.0])
+    wide, close = 330.0, 15.0
     if i < ORBIT:
         t = i / ORBIT
         return -62 + 40 * t, 14 + 8 * t, wide, middle, 0.0
@@ -115,7 +115,8 @@ def trace(f, wall, view, size, quality):
             hot = np.hypot(q[:, 1], q[:, 2]) < np.interp(q[:, 0], f.wall[0], f.wall[1]) + 0.08
             hot &= (q[:, 0] > f.x0) & (q[:, 0] < f.x1) & ~cut
             colour = np.where(hot[:, None], (1 - heat) * copper + heat * colormaps["inferno"](0.12 + 0.85 * np.clip((s - T_LOW) / (T_HIGH - T_LOW), 0, 1))[:, :3], copper)
-            diffuse = 0.26 + 0.72 * np.clip(n @ key, 0, 1) + 0.22 * np.clip(n @ rim, 0, 1) + 0.12 * np.clip(n @ up, 0, 1)
+            diffuse = 0.33 + 0.72 * np.clip(n @ key, 0, 1) + 0.22 * np.clip(n @ rim, 0, 1) + 0.12 * np.clip(n @ up, 0, 1)
+            diffuse = np.where(cut, np.maximum(diffuse, 0.78), diffuse)
             diffuse = np.where(hot, diffuse + heat * 0.35, diffuse)
             half = key - look
             half /= np.linalg.norm(half)
@@ -150,9 +151,9 @@ def stills(a):
     from voxlat.export.rocket import RocketField
 
     f, wall = RocketField.from_design(DESIGN), wall_temperature()
-    view = {"hero": (-30, 21, 285.0, np.array([-50.0, 0.0, 0.0]), 0.0), "throat": (-14, 18, 17.0, np.array([0.0, 23.2, 0.0]), 0.0),
-            "heat": (-30, 21, 285.0, np.array([-50.0, 0.0, 0.0]), 1.0)}[a.which]
-    save(OUT / f"{a.which}.jpg", trace(f, wall, view, (1620, 2025), a.quality))
+    view = {"hero": (-30, 21, 320.0, np.array([-51.0, 14.0, 0.0]), 0.0), "throat": (-14, 18, 15.0, np.array([0.0, 23.2, 0.0]), 0.0),
+            "heat": (-30, 21, 320.0, np.array([-51.0, 14.0, 0.0]), 1.0)}[a.which]
+    save(OUT / f"{a.which}.jpg", trace(f, wall, view, SIZE, a.quality))
 
 
 def font(size, bold=False):
@@ -208,8 +209,8 @@ def caption(im, i):
             d.text((80, 180), lines[1], font=font(35), fill=(*GREY, int(255 * a)))
 
     text(("Rocket chamber, lattice cooled", "5 kN methane engine, one quarter cut away"), 4, ORBIT + 10)
-    text(("Methane flows through this", "Walls down to 0.36 mm at the throat region"), ORBIT + 55, ORBIT + DIVE)
-    start = ORBIT + DIVE + 20
+    text(("Methane flows through this", "Walls as thin as 0.36 mm"), ORBIT + 55, ORBIT + DIVE)
+    start = ORBIT + DIVE + 46
     text(("Hottest right at the throat", "Simulated temperature of the inner wall"), start, TRACED + 30)
     a = ease((i - start) / 12)
     if a > 0:
@@ -226,6 +227,9 @@ def film(a):
 
     OUT.mkdir(parents=True, exist_ok=True)
     result_card(1.0).save(OUT / "result.png")
+    if (OUT / "heat.jpg").exists():
+        caption(Image.open(OUT / "heat.jpg"), TRACED).save(OUT / "heat.png")
+        (OUT / "heat.jpg").unlink()
     if a.every > 1:  # preview: one sheet
         done = sorted(FRAMES.glob("*.jpg"))
         pictures = [caption(Image.open(p), int(p.stem)) for p in done] + [result_card(0.4), result_card(1.0)]
