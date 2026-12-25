@@ -44,16 +44,16 @@ def sampler(field, origin, step):
     return at
 
 
-def paths(U, fluid, origin, step, height, cells, inside, n=170, seed=1):
+def paths(U, fluid, origin, step, height, cells, inside, n=520, seed=1):
     """Path lines (points, speed) from the inlet through the field, second-order steps of 1/80 cell."""
     rng = np.random.default_rng(seed)
     u = [sampler(U[..., k], origin, step) for k in range(3)]
     velocity = lambda p: np.stack([f(p) for f in u], -1)  # noqa: E731
-    p = np.column_stack([rng.uniform(0.03, height - 0.03, 40 * n), rng.uniform(0, REPEAT, 40 * n), np.full(40 * n, 0.12)])
+    p = np.column_stack([rng.uniform(0.03, height - 0.03, 40 * n), rng.uniform(-3, REPEAT + 3, 40 * n), np.full(40 * n, 0.12)])
     p = p[~inside(p) & (np.linalg.norm(velocity(p), axis=1) > 8)]
     keep = []  # evenly spread seeds
     for q in p:
-        if all(np.hypot(q[0] - k[0], q[1] - k[1]) > 0.085 for k in keep):
+        if all(np.hypot(q[0] - k[0], q[1] - k[1]) > 0.10 for k in keep):
             keep.append(q)
         if len(keep) == n:
             break
@@ -74,7 +74,13 @@ def paths(U, fluid, origin, step, height, cells, inside, n=170, seed=1):
                 lines[k].append(q)
         p[i[ok]] = new[ok]
         alive[i[~ok]] = False
-    return [np.array(k) for k in lines if len(k) > 60], velocity
+    out = []  # only the parts inside the block
+    for k in map(np.array, lines):
+        within = (k[:, 1] > 0.02) & (k[:, 1] < REPEAT - 0.02)
+        for run in np.split(np.arange(len(k)), np.flatnonzero(np.diff(within.astype(int))) + 1):
+            if within[run[0]] and len(run) > 25:
+                out.append(k[run])
+    return out, velocity
 
 
 def main():
@@ -131,23 +137,20 @@ def main():
     def picture(kind):
         pl = pv.Plotter(off_screen=True, window_size=(2 * a.width, 2 * a.width), lighting="none")
         pl.set_background("#0a0e14", top="#1c2430")
-        front = {"flow": 0.45, "slice": 0.0}[kind]
+        front = 0.0
         solid = np.maximum(np.maximum(body, box), np.where(P[..., 0] > 0, front - P[..., 1], -1.0))
         pl.add_mesh(surface(solid), scalars="T", cmap="inferno", clim=T_RANGE, show_scalar_bar=False, smooth_shading=True, split_sharp_edges=True, feature_angle=35,
-                    ambient=0.32, diffuse=0.75, specular=0.25, specular_power=18)
+                    ambient=0.42, diffuse=0.75, specular=0.25, specular_power=18)
         if kind == "flow":
             for k in lines:
                 q = pv.lines_from_points(turn(k))
                 q["speed"] = np.linalg.norm(velocity(k), axis=1)
-                pl.add_mesh(q.tube(radius=0.0125, n_sides=10), scalars="speed", cmap=ice, clim=V_RANGE, show_scalar_bar=False, smooth_shading=True, ambient=0.5, diffuse=0.6, specular=0.4)
+                pl.add_mesh(q.tube(radius=0.014, n_sides=10), scalars="speed", cmap=ice, clim=V_RANGE, show_scalar_bar=False, smooth_shading=True, ambient=0.5, diffuse=0.6, specular=0.4)
         else:  # speed of the methane on the front face
-            y, z = axes[0][axes[0] > 0], axes[2]
-            Q = np.stack(np.meshgrid(np.linspace(0, height, 6 * n), [0.004], np.linspace(0, cells, 4 * 3 * n), indexing="ij"), -1)
+            Q = np.stack(np.meshgrid(np.linspace(0, height, 6 * n), [0.004], np.linspace(0, cells, 4 * 5 * n), indexing="ij"), -1)
             g = pv.StructuredGrid(*np.moveaxis(turn(Q), -1, 0))
-            v = np.where(inside(Q), np.nan, speed_at(Q))
-            g["speed"] = v.ravel(order="F")
-            pl.add_mesh(g, scalars="speed", cmap=ice, clim=V_RANGE, nan_opacity=0.0, show_scalar_bar=False, lighting=False)
-            del y, z
+            g["speed"] = speed_at(Q).ravel(order="F")  # the metal in front hides the rest
+            pl.add_mesh(g, scalars="speed", cmap=ice, clim=V_RANGE, show_scalar_bar=False, lighting=False)
         centre = np.array([0.5 * cells, 0.5 * REPEAT, 0.5 * (height - plate)])
         eye = centre + 13.5 * np.array([-0.42, -1.0, 0.52]) / np.linalg.norm([-0.42, -1.0, 0.52])
         pl.camera_position = [tuple(eye), tuple(centre), (0, 0, 1)]
