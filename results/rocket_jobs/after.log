@@ -1,3 +1,5 @@
 + python scripts/rocket_studio.py finish
 not filtered
-side_lattice 16 parts
+side_peel 9 parts
+not filtered
+side_lattice 9 parts
