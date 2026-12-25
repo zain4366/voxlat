@@ -1,0 +1,5 @@
+wall temperature 372.0 613.0
+[Parallel(n_jobs=4)]: Using backend LokyBackend with 4 concurrent workers.
+[Parallel(n_jobs=4)]: Done   1 tasks      | elapsed:   27.6s
+[Parallel(n_jobs=4)]: Done   2 out of   4 | elapsed:   27.8s remaining:   27.8s
+[Parallel(n_jobs=4)]: Done   4 out of   4 | elapsed:   55.2s finished
